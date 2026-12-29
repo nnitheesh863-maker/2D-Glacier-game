@@ -1,0 +1,617 @@
+.menu-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px 0;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  background: var(--surface-glass);
+  border: 1px solid var(--border-ice);
+  color: var(--text-secondary);
+  backdrop-filter: blur(10px);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot--online {
+  background: var(--aurora-teal);
+  box-shadow: 0 0 10px var(--aurora-teal);
+}
+
+.status-dot--memory {
+  background: var(--hazard-amber);
+  box-shadow: 0 0 10px var(--hazard-amber);
+}
+
+.status-dot--offline {
+  background: var(--text-muted);
+}
+
+/* Main Menu Hero — Editorial Glassmorphic Overlay framing the 3D Hero & Bridge Diorama */
+.main-menu-layout {
+  width: 100%;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: minmax(320px, 560px) 1fr;
+  gap: 28px;
+  align-items: end;
+  height: 100%;
+  padding-bottom: 10px;
+}
+
+.hero-glass-panel {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, rgba(4, 16, 27, 0.84) 0%, rgba(12, 41, 63, 0.68) 100%);
+  border: 1px solid rgba(104, 225, 242, 0.28);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 28px 75px rgba(2, 9, 16, 0.72), inset 0 1px 0 rgba(237, 248, 252, 0.14);
+}
+
+.hero-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-tagline {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ice-cyan);
+  background: rgba(104, 225, 242, 0.12);
+  border: 1px solid rgba(104, 225, 242, 0.34);
+}
+
+.hero-tech-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--aurora-teal);
+  background: rgba(41, 201, 181, 0.14);
+  border: 1px solid rgba(41, 201, 181, 0.38);
+}
+
+.hero-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #ffffff 10%, #bfefff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(4, 16, 27, 0.85));
+}
+
+.hero-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.7vw, 1.32rem);
+  font-weight: 700;
+  color: var(--aurora-violet);
+  letter-spacing: 0.14em;
+}
+
+.hero-desc {
+  font-size: 0.92rem;
+  line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+.hero-feature-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feature-chip {
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--snow-white);
+  background: rgba(22, 74, 104, 0.48);
+  border: 1px solid rgba(104, 225, 242, 0.2);
+}
+
+.hero-climber-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 26, 43, 0.72);
+  border: 1px solid rgba(104, 225, 242, 0.28);
+}
+
+.hero-climber-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hero-climber-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ice-cyan);
+}
+
+.hero-climber-input {
+  padding: 8px 12px;
+  font-size: 0.92rem;
+  border-color: rgba(104, 225, 242, 0.32);
+}
+
+.hero-climber-input:focus {
+  outline: none;
+  border-color: var(--aurora-teal);
+  box-shadow: 0 0 0 2px rgba(41, 201, 181, 0.25);
+}
+
+.hero-fresh-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(146, 122, 255, 0.14);
+  border: 1px solid rgba(146, 122, 255, 0.35);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--snow-white);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn--hero {
+  padding: 13px 26px;
+  font-size: 1.02rem;
+  box-shadow: 0 10px 30px rgba(41, 201, 181, 0.38), 0 0 18px rgba(104, 225, 242, 0.25);
+}
+
+.stage-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(104, 225, 242, 0.16);
+}
+
+.stage-pill {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(7, 26, 43, 0.72);
+  border: 1px solid rgba(104, 225, 242, 0.18);
+  text-align: left;
+  overflow: hidden;
+  transition: transform 150ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+.stage-pill--active {
+  border-color: var(--aurora-teal);
+  background: rgba(41, 201, 181, 0.16);
+}
+
+.stage-pill--locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.stage-pill-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ice-cyan);
+}
+
+.stage-pill-title {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--snow-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-pill-meta {
+  font-size: 0.7rem;
+  color: var(--hazard-amber);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stage-pill:not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: var(--ice-cyan);
+    background: rgba(22, 74, 104, 0.78);
+  }
+}
+
+/* Expedition Summary Side Card */
+.menu-side-card {
+  background: rgba(4, 16, 27, 0.76);
+  border: 1px solid rgba(104, 225, 242, 0.24);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 24px 60px rgba(4, 16, 27, 0.6);
+  justify-self: end;
+  width: 100%;
+  max-width: 380px;
+}
+
+.side-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.side-card-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--aurora-teal);
+  background: rgba(41, 201, 181, 0.14);
+  border: 1px solid rgba(41, 201, 181, 0.35);
+}
+
+.side-card-title {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--ice-cyan);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.stat-tile {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 26, 43, 0.68);
+  border: 1px solid rgba(104, 225, 242, 0.14);
+}
+
+.stat-tile-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-tile-value {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--snow-white);
+}
+
+/* Modal Panels (Level Select, How To Play, Settings, Pause, Victory, Game Over, Leaderboard) */
+.panel-modal {
+  width: 100%;
+  max-width: 960px;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--surface-glass);
+  border: 1px solid var(--border-ice);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 28px 80px rgba(2, 9, 16, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.panel-modal--compact {
+  max-width: 520px;
+}
+
+.panel-modal--victory {
+  background: linear-gradient(155deg, rgba(6, 15, 32, 0.92) 0%, rgba(16, 36, 64, 0.88) 55%, rgba(34, 24, 68, 0.9) 100%);
+  border: 1.5px solid rgba(41, 201, 181, 0.55);
+  box-shadow: 0 28px 90px rgba(2, 6, 18, 0.88), 0 0 38px rgba(146, 122, 255, 0.25);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(104, 225, 242, 0.16);
+  padding-bottom: 14px;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--snow-white);
+}
+
+.panel-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* Level Select Grid */
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border-ice);
+  text-align: left;
+  transition: transform 160ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.level-card--locked {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.level-card-thumb {
+  width: 100%;
+  height: 92px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(104, 225, 242, 0.2);
+  background: var(--navy-950);
+}
+
+.level-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.level-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ice-cyan);
+}
+
+.diff-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.diff-pill--easy {
+  background: rgba(41, 201, 181, 0.18);
+  color: var(--aurora-teal);
+}
+
+.diff-pill--medium {
+  background: rgba(255, 180, 92, 0.18);
+  color: var(--hazard-amber);
+}
+
+.diff-pill--hard {
+  background: rgba(240, 93, 104, 0.2);
+  color: var(--danger-red);
+}
+
+.level-card-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.level-card-desc {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.level-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(104, 225, 242, 0.12);
+  font-size: 0.84rem;
+}
+
+.stars-row {
+  color: var(--hazard-amber);
+  letter-spacing: 2px;
+}
+
+/* Form Controls & Settings */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 26, 43, 0.65);
+  border: 1px solid rgba(104, 225, 242, 0.14);
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.setting-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.range-input {
+  width: 150px;
+  accent-color: var(--aurora-teal);
+}
+
+.text-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--navy-950);
+  border: 1px solid var(--border-ice);
+  color: var(--snow-white);
+}
+
+/* Leaderboard Table */
+.lb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.lb-table th,
+.lb-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(104, 225, 242, 0.12);
+}
+
+.lb-table th {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.lb-rank {
+  font-family: var(--font-mono);
+  color: var(--ice-cyan);
+}
+
+/* Victory / Game Over Summary */
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.guide-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(7, 26, 43, 0.65);
+  border: 1px solid rgba(104, 225, 242, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-card h3 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--ice-cyan);
+}
+
+.guide-card p {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .level-card:not(.level-card--locked):hover {
+    transform: translateY(-2px);
+    border-color: var(--ice-cyan);
+    background: var(--surface-elevated);
+  }
+}
