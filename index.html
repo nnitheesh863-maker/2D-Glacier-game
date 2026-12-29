@@ -315,6 +315,59 @@
       .help-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: left; }
       .help-box { padding: 12px 14px; border-radius: 12px; background: var(--card-bg); border: 1px solid var(--border); font-size: 12.5px; line-height: 1.5; color: var(--text-dim); }
       .help-box strong { display: block; color: var(--cyan); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+
+      /* Cinematic 4K Alpine Loading Screen */
+      #loading-screen {
+        position: fixed; inset: 0; z-index: 200;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: radial-gradient(circle at 50% 38%, #0e355c 0%, #061830 52%, #020814 100%);
+        transition: opacity 0.55s ease, visibility 0.55s ease;
+        padding: 24px; text-align: center;
+      }
+      #loading-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+      .load-emblem { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+      .load-emblem::before {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+        background: radial-gradient(circle, rgba(91,233,255,0.34), rgba(69,245,194,0.08) 60%, transparent 72%);
+        animation: loadPulse 2s ease-in-out infinite;
+      }
+      .load-ring-outer { animation: loadSpin 6s linear infinite; transform-origin: 56px 56px; }
+      .load-ring-inner { animation: loadSpinRev 3.6s linear infinite; transform-origin: 56px 56px; }
+      .load-core { animation: loadPulse 1.6s ease-in-out infinite; transform-origin: 56px 56px; }
+      .load-title {
+        font-size: clamp(34px, 6vw, 56px); font-weight: 900; letter-spacing: 0.24em; text-indent: 0.24em;
+        background: linear-gradient(180deg, #ffffff 10%, #b5f0ff 55%, #47d8ff 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 6px 26px rgba(72, 224, 255, 0.42));
+      }
+      .load-bar-wrap {
+        width: min(340px, 82vw); height: 8px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(154, 224, 255, 0.34);
+        overflow: hidden; box-shadow: 0 0 24px rgba(72, 224, 255, 0.16);
+      }
+      .load-bar-fill {
+        position: relative; height: 100%; width: 0%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--cyan), var(--teal), #ffe29a);
+        transition: width 0.14s ease-out;
+        box-shadow: 0 0 18px rgba(91, 233, 255, 0.65);
+      }
+      .load-bar-fill::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+        animation: loadSweep 1.2s linear infinite;
+      }
+      .load-meta {
+        width: min(340px, 82vw); display: flex; justify-content: space-between; align-items: center;
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim);
+      }
+      #load-pct { color: var(--cyan); font-weight: 900; }
+      @keyframes loadSpin { to { transform: rotate(360deg); } }
+      @keyframes loadSpinRev { to { transform: rotate(-360deg); } }
+      @keyframes loadPulse { 0%, 100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+      @keyframes loadSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .load-emblem::before, .load-ring-outer, .load-ring-inner, .load-core, .load-bar-fill::after { animation: none; }
+      }
     }
 
     @layer responsive {
@@ -340,6 +393,41 @@
   </style>
 </head>
 <body>
+
+  <!-- CINEMATIC ALPINE LOADING SCREEN -->
+  <div id="loading-screen" role="status" aria-live="polite" aria-label="Loading Glacier">
+    <div class="load-emblem">
+      <svg viewBox="0 0 112 112" width="112" height="112" aria-hidden="true">
+        <g class="load-ring-outer" fill="none" stroke="rgba(91,233,255,0.58)" stroke-width="1.8" stroke-dasharray="10 8">
+          <circle cx="56" cy="56" r="48" />
+        </g>
+        <g class="load-ring-inner" fill="none" stroke="rgba(69,245,194,0.85)" stroke-width="2">
+          <polygon points="56,18 94,56 56,94 18,56" />
+        </g>
+        <g class="load-core">
+          <polygon points="56,30 74,56 56,82 38,56" fill="url(#lgCrystal)" stroke="#ffffff" stroke-width="1.5" />
+          <polygon points="56,30 65,56 56,82" fill="rgba(255,255,255,0.38)" />
+        </g>
+        <defs>
+          <linearGradient id="lgCrystal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e8fbff" />
+            <stop offset="50%" stop-color="#5be9ff" />
+            <stop offset="100%" stop-color="#1976a8" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div>
+      <div class="kicker" style="letter-spacing:0.28em;margin-bottom:4px;">3D Alpine Path Adventure</div>
+      <div class="load-title">GLACIER</div>
+    </div>
+    <div class="load-bar-wrap"><div id="load-bar" class="load-bar-fill"></div></div>
+    <div class="load-meta">
+      <span id="load-stage">Initializing 3D alpine engine…</span>
+      <span id="load-pct">0%</span>
+    </div>
+    <div style="font-size:10.5px;color:rgba(190,224,245,0.52);letter-spacing:0.1em;font-family:var(--font-mono);">Click anywhere to skip</div>
+  </div>
 
   <!-- =====================================================================
        HTML LAYER — Full-Screen 3D Canvas, Menu, 5 Levels, HUD & Modals
@@ -381,11 +469,14 @@
     <span id="tr-action">IDLE</span>
   </div>
 
-  <!-- Visible Frosted-Glass Leaderboard -->
+  <!-- Visible Frosted-Glass Leaderboard (Real Player Runs Only) -->
   <aside id="leaderboard-panel" class="glass strong crystal">
     <div class="lb-head">
-      <h3>🏆 Leaderboard</h3>
-      <button id="btn-lb-close" class="icon-btn" style="height:24px;min-width:24px;padding:0;font-size:11px;">✕</button>
+      <h3>🏆 Real Records</h3>
+      <div style="display:flex;gap:4px;align-items:center;">
+        <button id="btn-lb-clear" class="icon-btn" type="button" title="Clear Saved Runs" style="height:24px;min-width:24px;padding:0 6px;font-size:9.5px;color:var(--text-dim);">Clear</button>
+        <button id="btn-lb-close" class="icon-btn" type="button" style="height:24px;min-width:24px;padding:0;font-size:11px;">✕</button>
+      </div>
     </div>
     <div class="divider"></div>
     <div class="lb-list" id="lb-list"></div>
@@ -557,6 +648,7 @@
       <h2 class="game-title" id="r-title" style="font-size:36px;letter-spacing:0.1em;">HOME REACHED</h2>
       <div class="result-stars" id="r-stars">★★★</div>
       <p class="menu-desc" id="r-sub"></p>
+      <div id="r-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;font-family:var(--font-mono);font-size:11px;"></div>
       <div style="display:flex;gap:8px;">
         <button id="r-next" class="btn-play" style="flex:1;height:46px;font-size:13px;">Next Level</button>
         <button id="r-replay" class="btn-frost" style="flex:1;height:46px;">Replay</button>
@@ -657,22 +749,22 @@
         },
         {
           id: 4, name: "Razor Ridge",
-          sub: "Narrow ice spine • 2 Gears • 2 Squalls",
-          desc: "High winds sweep the narrow razor ridge. Watch every warning flare before leaping toward the cabin.",
+          sub: "High ridge path • 2 Gears • 2 Squalls",
+          desc: "High winds sweep the alpine razor ridge. Watch every warning flare before leaping toward the cabin.",
           skyA: "#16293d", skyB: "#3a5f7d", skyC: "#82aac4", aurora: "#ffffff",
           fog: 0.56, gearSpeed: 1.25, hazardCount: 2,
           segments: [
-            { kind: "plat", len: 6, w: 4.0, y: 0, z: 0 },
-            { kind: "gap", len: 2.6 },
-            { kind: "plat", len: 5, w: 3.3, y: 0.8, z: -1.0 },
-            { kind: "gear", r: 2.8, y: 0.8, z: -1.0, omega: 1.45, dir: 1, sectors: 3 },
-            { kind: "plat", len: 5, w: 3.2, y: 1.4, z: 0.6 },
-            { kind: "bridge", len: 7, w: 2.5, y: 1.4, z: 1.2 },
-            { kind: "plat", len: 5, w: 3.4, y: 2.0, z: 1.2 },
-            { kind: "gear", r: 3.0, y: 2.0, z: 0.2, omega: 1.6, dir: -1, sectors: 3 },
-            { kind: "plat", len: 5, w: 3.4, y: 2.4, z: 0 },
-            { kind: "gap", len: 2.8 },
-            { kind: "plat", len: 10, w: 5.8, y: 2.4, z: 0, isHome: true }
+            { kind: "plat", len: 6, w: 4.4, y: 0, z: 0 },
+            { kind: "gap", len: 2.4 },
+            { kind: "plat", len: 5.5, w: 4.0, y: 0.6, z: -0.4 },
+            { kind: "gear", r: 2.8, y: 0.6, z: -0.4, omega: 1.40, dir: 1, sectors: 3 },
+            { kind: "plat", len: 5.5, w: 4.0, y: 1.0, z: -0.2 },
+            { kind: "bridge", len: 7, w: 3.0, y: 1.4, z: 0.4 },
+            { kind: "plat", len: 5.5, w: 4.0, y: 1.4, z: 0.4 },
+            { kind: "gear", r: 3.0, y: 1.4, z: 0.4, omega: 1.55, dir: -1, sectors: 3 },
+            { kind: "plat", len: 5.5, w: 4.2, y: 1.8, z: 0.0 },
+            { kind: "gap", len: 2.4 },
+            { kind: "plat", len: 10.5, w: 6.0, y: 2.0, z: 0, isHome: true }
           ]
         },
         {
@@ -680,20 +772,20 @@
           sub: "Epic finale • 3 Gears • Polar Night",
           desc: "The final ascent through polar darkness. Master all three spinning gears, arched bridges, and blizzard gusts to finally come home.",
           skyA: "#040311", skyB: "#18133d", skyC: "#452d85", aurora: "#d185ff",
-          fog: 0.66, gearSpeed: 1.42, hazardCount: 2,
+          fog: 0.64, gearSpeed: 1.38, hazardCount: 2,
           segments: [
-            { kind: "plat", len: 6, w: 4.2, y: 0, z: 0 },
-            { kind: "gear", r: 2.9, y: 0, z: 0, omega: 1.5, dir: 1, sectors: 3 },
-            { kind: "plat", len: 5, w: 3.4, y: 0.8, z: 1.2 },
-            { kind: "bridge", len: 7, w: 2.6, y: 1.0, z: 1.2 },
-            { kind: "plat", len: 5, w: 3.2, y: 1.8, z: -0.6 },
-            { kind: "gear", r: 3.0, y: 1.8, z: -0.6, omega: 1.7, dir: -1, sectors: 3 },
-            { kind: "gap", len: 2.8 },
-            { kind: "plat", len: 6, w: 3.6, y: 2.2, z: -0.6 },
-            { kind: "bridge", len: 6, w: 2.6, y: 2.4, z: 0.6 },
-            { kind: "gear", r: 3.2, y: 2.4, z: 0.6, omega: 1.85, dir: 1, sectors: 4 },
-            { kind: "gap", len: 2.5 },
-            { kind: "plat", len: 11, w: 6.2, y: 2.6, z: 0, isHome: true }
+            { kind: "plat", len: 6, w: 4.4, y: 0, z: 0 },
+            { kind: "gear", r: 2.9, y: 0, z: 0, omega: 1.45, dir: 1, sectors: 3 },
+            { kind: "plat", len: 5.5, w: 4.0, y: 0.4, z: 0.4 },
+            { kind: "bridge", len: 7, w: 3.0, y: 1.0, z: -0.2 },
+            { kind: "plat", len: 5.5, w: 4.0, y: 1.0, z: -0.2 },
+            { kind: "gear", r: 3.0, y: 1.0, z: -0.2, omega: 1.62, dir: -1, sectors: 3 },
+            { kind: "gap", len: 2.4 },
+            { kind: "plat", len: 6, w: 4.0, y: 1.4, z: -0.2 },
+            { kind: "bridge", len: 6, w: 3.0, y: 1.8, z: 0.2 },
+            { kind: "gear", r: 3.1, y: 1.8, z: 0.2, omega: 1.75, dir: 1, sectors: 4 },
+            { kind: "gap", len: 2.2 },
+            { kind: "plat", len: 11.5, w: 6.2, y: 2.0, z: 0, isHome: true }
           ]
         }
       ];
@@ -889,7 +981,7 @@
             }
             // Warm Checkpoint Brazier at midpoint platforms (lit automatically when explorer passes!)
             if (!seg.isHome && platforms.length === 2) {
-              braziers.push({ x: p.cx, y: p.y, z: p.z + p.w * 0.5 - 0.9, lit: false });
+              braziers.push({ x: p.cx, y: p.y, z: p.z + p.w * 0.5 - 0.9, platZ: p.z, lit: false });
             }
 
             if (seg.isHome) {
@@ -939,13 +1031,14 @@
           }
         }
 
-        // Periodic Shearing Snow Wind Lanes crossing the path (0 on beginner Level 1!)
+        // Periodic Shearing Snow Wind Lanes safely centered on middle iceberg platforms (0 on Level 1!)
+        const midPlats = platforms.slice(1, Math.max(2, platforms.length - 1));
         for (let i = 0; i < level.hazardCount; i++) {
-          const frac = (i + 1) / (level.hazardCount + 1);
+          const targetPlat = midPlats.length ? midPlats[Math.min(midPlats.length - 1, Math.floor((i + 0.5) * midPlats.length / level.hazardCount))] : null;
           hazards.push({
-            x: cursorX * frac,
-            width: 4.2,
-            cycle: Math.max(5.5, 9.5 - level.id * 0.6),
+            x: targetPlat ? targetPlat.cx : cursorX * ((i + 1) / (level.hazardCount + 1)),
+            width: 3.8,
+            cycle: Math.max(5.8, 9.5 - level.id * 0.6),
             warnSec: 2.2,
             activeSec: 1.5,
             timer: 3.5 + i * 3.8,
@@ -979,7 +1072,7 @@
         snowFric: 12, iceFric: 4.2, airDrag: 1.2,
         gravity: 28, jumpVel: 12.0, maxFall: 22,
         coyoteMax: 0.14, bufferMax: 0.15, jumpLock: 0.08,
-        stepMax: 0.85, rescueY: -7.5, maxFallSec: 2.4
+        stepMax: 0.95, rescueY: -7.5, maxFallSec: 2.4
       };
 
       function sampleSupport(world, x, z, prevY) {
@@ -1179,7 +1272,8 @@
           grounded: true, canJump: true, spaceReleased: true, jumpFull: false,
           coyote: 0, buffer: 0, jumpLock: 0, fallSec: 0,
           landTimer: 0, failTimer: 0, invuln: 0, stepTimer: 0, stepSide: 1,
-          anim: "idle", animTime: 0, squashX: 1, squashY: 1, opacity: 1,
+          anim: "idle", animTime: 0, walkPhase: 0, squashX: 1, squashY: 1, opacity: 1,
+          pose: { bob: 0, lean: 0, lHip: 0, lKnee: 0.05, rHip: 0, rKnee: 0.05, lSho: 0, lElb: -0.22, rSho: 0, rElb: -0.32 },
           safePos: { x, y, z },
           footprints: [],
           breaths: [],
@@ -1190,6 +1284,11 @@
       function updateFX(ch, dt) {
         const t = ch.animTime;
         const fDir = Math.cos(ch.facing) >= 0 ? 1 : -1;
+        // Advance smooth distance-coupled walking stride phase (prevents erratic leg over-running!)
+        const hSpd = Math.hypot(ch.vx, ch.vz);
+        if (ch.anim === "walk" && hSpd > 0.25) {
+          ch.walkPhase = (ch.walkPhase || 0) + Math.min(7.5, hSpd) * dt * 1.15;
+        }
         // 1. Fade stamped snow footprints
         for (let i = ch.footprints.length - 1; i >= 0; i--) {
           ch.footprints[i].life -= dt;
@@ -1267,54 +1366,84 @@
         ctx.save();
         ctx.globalAlpha = op;
 
-        // 2. Natural human skeletal pose solver (clean silhouette — no trailing tail!)
-        let bob = 0, lean = 0, chestBreath = 0, headTilt = 0;
-        let lHip = 0, lKnee = 0, rHip = 0, rKnee = 0;
-        let lSho = 0, lElb = 0, rSho = 0, rElb = 0;
+        // 2. Smooth natural human skeletal pose solver (calm realistic stride, zero over-running!)
+        let tBob = 0, tLean = 0, chestBreath = 0, headTilt = 0;
+        let tLHip = 0, tLKnee = 0, tRHip = 0, tRKnee = 0;
+        let tLSho = 0, tLElb = 0, tRSho = 0, tRElb = 0;
         let flare = false, showPole = true;
 
         if (ch.anim === "idle") {
-          chestBreath = Math.sin(t * 2.2) * 0.025;
-          bob = Math.sin(t * 2.2) * 0.022;
-          headTilt = Math.sin(t * 1.0) * 0.045;
-          lHip = -0.04; lKnee = 0.06; rHip = 0.05; rKnee = 0.05;
-          lSho = 0.08 + Math.sin(t * 2.0) * 0.04; lElb = -0.22;
-          rSho = -0.10 - Math.sin(t * 2.0) * 0.04; rElb = -0.38;
+          chestBreath = Math.sin(t * 2.0) * 0.022;
+          tBob = Math.sin(t * 2.0) * 0.016;
+          headTilt = Math.sin(t * 0.9) * 0.035;
+          tLHip = -0.03; tLKnee = 0.04; tRHip = 0.04; tRKnee = 0.04;
+          tLSho = 0.06 + Math.sin(t * 1.8) * 0.03; tLElb = -0.20;
+          tRSho = -0.08 - Math.sin(t * 1.8) * 0.03; tRElb = -0.34;
         } else if (ch.anim === "walk") {
-          const w = t * (9.2 + speedNorm * 4.2);
-          const amp = 0.54 + speedNorm * 0.20;
-          bob = Math.abs(Math.sin(w)) * 0.11;
-          lean = fDir * (0.06 + speedNorm * 0.09);
-          headTilt = -lean * 0.35;
-          lHip = Math.sin(w) * amp; lKnee = Math.max(0.05, -Math.cos(w) * 0.68);
-          rHip = -Math.sin(w) * amp; rKnee = Math.max(0.05, Math.cos(w) * 0.68);
-          lSho = -Math.sin(w) * (amp * 0.78); lElb = -0.34 - Math.max(0, Math.sin(w)) * 0.32;
-          rSho = Math.sin(w) * (amp * 0.78); rElb = -0.44 - Math.max(0, -Math.sin(w)) * 0.28;
+          // Smooth distance-coupled human gait: gentle ±19–26° thigh swing & subtle heel-toe rise!
+          const w = ch.walkPhase || 0;
+          const amp = 0.32 + speedNorm * 0.13;
+          tBob = (1 - Math.cos(w * 2)) * 0.028;
+          tLean = fDir * (0.04 + speedNorm * 0.055);
+          headTilt = -tLean * 0.4;
+          // Forward swing lifts knee softly; planted back leg stays naturally extended
+          tLHip = Math.sin(w) * amp;
+          tLKnee = Math.max(0.02, -Math.cos(w) * (0.28 + speedNorm * 0.10));
+          tRHip = -Math.sin(w) * amp;
+          tRKnee = Math.max(0.02, Math.cos(w) * (0.28 + speedNorm * 0.10));
+          tLSho = -Math.sin(w) * (amp * 0.72);
+          tLElb = -0.24 - Math.max(0, Math.sin(w)) * 0.18;
+          tRSho = Math.sin(w) * (amp * 0.68);
+          tRElb = -0.30 - Math.max(0, -Math.sin(w)) * 0.16;
         } else if (ch.anim === "jump") {
-          lean = fDir * 0.12; headTilt = -0.06 * fDir;
-          lHip = -0.58 * fDir; lKnee = 0.88;
-          rHip = 0.44 * fDir; rKnee = 0.58;
-          lSho = -1.35 * fDir; lElb = -0.42;
-          rSho = -1.05 * fDir; rElb = -0.56;
+          tLean = fDir * 0.10; headTilt = -0.05 * fDir;
+          tLHip = -0.44 * fDir; tLKnee = 0.66;
+          tRHip = 0.32 * fDir; tRKnee = 0.42;
+          tLSho = -1.05 * fDir; tLElb = -0.38;
+          tRSho = -0.85 * fDir; tRElb = -0.48;
         } else if (ch.anim === "fall") {
-          lean = -fDir * 0.06;
-          lHip = 0.24 * fDir + Math.sin(t * 8) * 0.06; lKnee = 0.38;
-          rHip = -0.28 * fDir - Math.sin(t * 8) * 0.06; rKnee = 0.46;
-          lSho = -1.85 * fDir + Math.sin(t * 9) * 0.10; lElb = -0.28;
-          rSho = -1.55 * fDir - Math.sin(t * 9) * 0.10; rElb = -0.32;
+          tLean = -fDir * 0.05;
+          tLHip = 0.18 * fDir + Math.sin(t * 6) * 0.04; tLKnee = 0.28;
+          tRHip = -0.20 * fDir - Math.sin(t * 6) * 0.04; tRKnee = 0.34;
+          tLSho = -1.45 * fDir + Math.sin(t * 7) * 0.07; tLElb = -0.24;
+          tRSho = -1.25 * fDir - Math.sin(t * 7) * 0.07; tRElb = -0.28;
         } else if (ch.anim === "land") {
-          bob = -0.20; lean = fDir * 0.16; headTilt = 0.06 * fDir;
-          lHip = -0.36 * fDir; lKnee = 0.84;
-          rHip = 0.34 * fDir; rKnee = 0.84;
-          lSho = 0.38 * fDir; lElb = -0.54;
-          rSho = 0.28 * fDir; rElb = -0.52;
+          tBob = -0.14; tLean = fDir * 0.12; headTilt = 0.04 * fDir;
+          tLHip = -0.26 * fDir; tLKnee = 0.62;
+          tRHip = 0.24 * fDir; tRKnee = 0.62;
+          tLSho = 0.28 * fDir; tLElb = -0.42;
+          tRSho = 0.22 * fDir; tRElb = -0.42;
+        } else if (ch.anim === "wave") {
+          // Warm friendly homecoming wave right on the glowing Home Cabin porch!
+          chestBreath = Math.sin(t * 2.6) * 0.024;
+          tBob = 0.02 + Math.sin(t * 4.5) * 0.015;
+          headTilt = 0.06 * fDir;
+          tLHip = -0.04; tLKnee = 0.05; tRHip = 0.04; tRKnee = 0.05;
+          tLSho = 0.08; tLElb = -0.22;
+          tRSho = -2.18 + Math.sin(t * 10.5) * 0.28; tRElb = -0.42;
+          showPole = false;
         } else if (ch.anim === "victory") {
-          bob = Math.abs(Math.sin(t * 7.5)) * 0.20;
-          lHip = -0.10; rHip = 0.10; lKnee = 0.08; rKnee = 0.08;
-          lSho = -2.25 + Math.sin(t * 8) * 0.22; lElb = -0.26;
-          rSho = -2.42 + Math.cos(t * 8) * 0.18; rElb = -0.22;
+          tBob = Math.abs(Math.sin(t * 6)) * 0.14;
+          tLHip = -0.08; tRHip = 0.08; tLKnee = 0.06; tRKnee = 0.06;
+          tLSho = -2.15 + Math.sin(t * 7) * 0.18; tLElb = -0.24;
+          tRSho = -2.30 + Math.cos(t * 7) * 0.14; tRElb = -0.20;
           flare = true; showPole = false;
         }
+
+        // Exponentially smooth joint transitions so legs never snap or jitter between states!
+        const ps = ch.pose || (ch.pose = { bob: 0, lean: 0, lHip: 0, lKnee: 0, rHip: 0, rKnee: 0, lSho: 0, lElb: 0, rSho: 0, rElb: 0 });
+        const sm = 0.24;
+        ps.bob = Utils.lerp(ps.bob, tBob, sm);
+        ps.lean = Utils.lerp(ps.lean, tLean, sm);
+        ps.lHip = Utils.lerp(ps.lHip, tLHip, sm);
+        ps.lKnee = Utils.lerp(ps.lKnee, tLKnee, sm);
+        ps.rHip = Utils.lerp(ps.rHip, tRHip, sm);
+        ps.rKnee = Utils.lerp(ps.rKnee, tRKnee, sm);
+        ps.lSho = Utils.lerp(ps.lSho, tLSho, sm);
+        ps.lElb = Utils.lerp(ps.lElb, tLElb, sm);
+        ps.rSho = Utils.lerp(ps.rSho, tRSho, sm);
+        ps.rElb = Utils.lerp(ps.rElb, tRElb, sm);
+        const { bob, lean, lHip, lKnee, rHip, rKnee, lSho, lElb, rSho, rElb } = ps;
 
         ctx.save();
         ctx.translate(foot.x, foot.y);
@@ -1438,10 +1567,22 @@
         for (const qy of [-1.42, -1.26, -1.10, -0.96]) {
           ctx.beginPath(); ctx.moveTo(-0.30 * s, qy * s); ctx.lineTo(0.30 * s, qy * s); ctx.stroke();
         }
-        // Center zipper storm flap + leather belt + woven shoulder strap
+        // Center zipper storm flap + leather belt + brass buckle + tiny warm glowing belt lantern
         ctx.fillStyle = "#3d1414"; ctx.fillRect(fDir * 0.06 * s, -1.58 * s, 0.075 * s, 0.72 * s);
         ctx.fillStyle = "#5c3b25"; ctx.fillRect(-0.31 * s, -1.04 * s, 0.62 * s, 0.09 * s);
         ctx.fillStyle = "#d9b47a"; ctx.fillRect(fDir * 0.04 * s, -1.055 * s, 0.12 * s, 0.12 * s);
+        // Tiny warm glowing brass pocket lantern clipped to belt
+        ctx.save();
+        ctx.fillStyle = "#ffd980";
+        ctx.beginPath(); ctx.arc(-fDir * 0.22 * s, -0.98 * s, Math.max(1.5, 0.055 * s), 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = "lighter";
+        const blg = ctx.createRadialGradient(-fDir * 0.22 * s, -0.98 * s, 1, -fDir * 0.22 * s, -0.98 * s, 0.26 * s);
+        blg.addColorStop(0, "rgba(255,220,120,0.65)"); blg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = blg; ctx.beginPath(); ctx.arc(-fDir * 0.22 * s, -0.98 * s, 0.26 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // Stitched suede shoulder patch
+        ctx.fillStyle = "#7a4e30";
+        ctx.beginPath(); ctx.roundRect(-0.29 * s, -1.58 * s, 0.22 * s, 0.11 * s, 0.04 * s); ctx.fill();
         // Fluffy natural cream faux-fur hood collar around the neck
         ctx.fillStyle = "#f2e7d5";
         ctx.beginPath(); ctx.ellipse(0, -1.60 * s, 0.30 * s, 0.11 * s, 0, 0, Math.PI * 2); ctx.fill();
@@ -1481,16 +1622,21 @@
         ctx.fillStyle = "rgba(220, 102, 92, 0.34)";
         ctx.beginPath(); ctx.ellipse(fDir * 0.09 * s, 0.10 * s, 0.085 * s, 0.05 * s, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Expressive human eyebrow, eye with catchlight, sculpted nose & warm smile
+        // Expressive human eyebrow, blinking eye with catchlight, sculpted nose & warm smile
         ctx.strokeStyle = "#3b2216"; ctx.lineWidth = Math.max(1, 0.032 * s); ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(fDir * 0.06 * s, -0.03 * s); ctx.lineTo(fDir * 0.20 * s, -0.04 * s); ctx.stroke();
-        // Eye sclera & dark iris with bright catchlight
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.ellipse(fDir * 0.14 * s, 0.03 * s, 0.052 * s, 0.036 * s, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#241610";
-        ctx.beginPath(); ctx.arc(fDir * 0.155 * s, 0.03 * s, 0.028 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(fDir * 0.165 * s, 0.02 * s, 0.011 * s, 0, Math.PI * 2); ctx.fill();
+        const isBlink = ((time + 1.1) % 3.8) < 0.12;
+        if (isBlink) {
+          ctx.strokeStyle = "#3b2216"; ctx.lineWidth = Math.max(1, 0.025 * s);
+          ctx.beginPath(); ctx.moveTo(fDir * 0.09 * s, 0.032 * s); ctx.lineTo(fDir * 0.20 * s, 0.032 * s); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.ellipse(fDir * 0.14 * s, 0.03 * s, 0.052 * s, 0.036 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#241610";
+          ctx.beginPath(); ctx.arc(fDir * 0.155 * s, 0.03 * s, 0.028 * s, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(fDir * 0.165 * s, 0.02 * s, 0.011 * s, 0, Math.PI * 2); ctx.fill();
+        }
         // Sculpted nose bridge
         ctx.strokeStyle = "#b87952"; ctx.lineWidth = Math.max(1, 0.026 * s);
         ctx.beginPath(); ctx.moveTo(fDir * 0.23 * s, 0.02 * s); ctx.lineTo(fDir * 0.28 * s, 0.10 * s); ctx.lineTo(fDir * 0.21 * s, 0.12 * s); ctx.stroke();
@@ -1839,6 +1985,14 @@
         const dEndZ = hingeZ + Math.cos(swingAngle) * doorW;
         poly([p(dx1, doorT, hingeZ), p(dEndX, doorT, dEndZ), p(dEndX, doorB, dEndZ), p(dx1, doorB, hingeZ)],
           "#6b3e22", "#2e190c", 1.6);
+        // Evergreen pine wreath with red bow mounted on the swinging oak door!
+        const wreathPt = p(dx1 + Math.sin(swingAngle) * 0.66, h.y + 1.65, hingeZ + Math.cos(swingAngle) * 0.66);
+        if (wreathPt) {
+          ctx.strokeStyle = "#1f5944"; ctx.lineWidth = Math.max(2.4, 0.14 * wreathPt.scale);
+          ctx.beginPath(); ctx.arc(wreathPt.x, wreathPt.y, Math.max(3, 0.26 * wreathPt.scale), 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "#d93b3b";
+          ctx.beginPath(); ctx.arc(wreathPt.x, wreathPt.y + 0.26 * wreathPt.scale, Math.max(1.8, 0.085 * wreathPt.scale), 0, Math.PI * 2); ctx.fill();
+        }
         // Brass doorknob
         const knob = p(dx1 + Math.sin(swingAngle) * 1.05, h.y + 1.3, hingeZ + Math.cos(swingAngle) * 1.05);
         if (knob) { ctx.fillStyle = "#ffd875"; ctx.beginPath(); ctx.arc(knob.x, knob.y, Math.max(2, 0.08 * knob.scale), 0, Math.PI * 2); ctx.fill(); }
@@ -1902,6 +2056,25 @@
           if (it && ib) { ctx.strokeStyle = "rgba(210, 244, 255, 0.85)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(it.x, it.y); ctx.lineTo(ib.x, ib.y); ctx.stroke(); }
         }
 
+        // Stacked chopped firewood pile tucked beside the front wall under the eaves
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4 - r; c++) {
+            const fx = x1 + 2.0 + c * 0.28 + r * 0.14, fy = h.y + 0.18 + r * 0.22;
+            const logP = p(fx, fy, z1 - 0.34);
+            if (logP) {
+              ctx.fillStyle = "#8a5a36"; ctx.beginPath(); ctx.arc(logP.x, logP.y, Math.max(2, 0.12 * logP.scale), 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "#3b2314"; ctx.lineWidth = 0.7; ctx.stroke();
+            }
+          }
+        }
+        // Carved wooden "HOME" welcome plaque over front porch beam
+        const signP = p(porchX1 + 0.15, h.y + h.h + 0.35, h.z);
+        if (signP) {
+          ctx.fillStyle = "#4d2f1a"; ctx.strokeStyle = "#ffd88a"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.roundRect(signP.x - 24, signP.y - 9, 48, 17, 4); ctx.fill(); ctx.stroke();
+          ctx.font = "900 9.5px Georgia, serif"; ctx.textAlign = "center"; ctx.fillStyle = "#ffe8ad";
+          ctx.fillText("HOME", signP.x, signP.y + 3);
+        }
         // 9. River-stone chimney + soft warm curling hearth smoke
         drawBox3D(x2 - 1.45, x2 - 0.6, h.y + h.h + 2.85, h.y + h.h + 0.8, h.z - 0.4, h.z + 0.4, "#e6f2fa", "#6e7a85", "#4c5661", "#333a42");
         for (let i = 0; i < 6; i++) {
@@ -2595,6 +2768,7 @@
         $("btn-p-menu").onclick = () => { $("pause-overlay").classList.add("is-hidden"); Game.showMenu(); };
         $("btn-lb-toggle").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
         $("btn-menu-lb").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
+        $("btn-lb-clear").onclick = clearLeaderboard;
         $("btn-lb-close").onclick = () => $("leaderboard-panel").classList.add("is-hidden");
         $("btn-audio").onclick = () => { Config.set("muted", !Config.get().muted); Audio.sync(); syncHUD(); };
         $("btn-flash").onclick = () => { $("btn-flash").blur(); Audio.unlock(); Game.triggerFlash("target"); };
@@ -2644,36 +2818,46 @@
         }
       }
 
-      const LB_KEY = "glacier_3d_leaderboard_v1";
-      const SEED_LB = [
-        { name: "Nova", lvl: 5, time: 68.4, stars: 15, me: false },
-        { name: "Kael", lvl: 4, time: 52.1, stars: 11, me: false },
-        { name: "Freya", lvl: 3, time: 41.7, stars: 8, me: false },
-        { name: "Soren", lvl: 2, time: 29.3, stars: 5, me: false },
-        { name: "Lyra", lvl: 1, time: 18.6, stars: 3, me: false }
-      ];
+      const LB_KEY = "glacier_3d_real_runs_v1";
+      // Purge any legacy fake-seeded leaderboard data from older versions
+      try { localStorage.removeItem("glacier_3d_leaderboard_v1"); } catch (_) {}
+
       function loadLB() {
         try {
           const saved = JSON.parse(localStorage.getItem(LB_KEY) || "null");
-          return Array.isArray(saved) && saved.length ? saved : [...SEED_LB];
-        } catch (_) { return [...SEED_LB]; }
+          return Array.isArray(saved) ? saved : [];
+        } catch (_) { return []; }
       }
-      function recordRun(lvlId, timeSec, starsEarned) {
-        const list = loadLB().filter(x => !x.me);
-        list.push({ name: "YOU", lvl: lvlId, time: Number(timeSec.toFixed(1)), stars: Math.max(starsEarned, Config.totalStars()), me: true });
-        list.sort((a, b) => b.stars - a.stars || b.lvl - a.lvl || a.time - b.time);
-        const top = list.slice(0, 6);
+      function recordRun(lvlId, timeSec, starsEarned, score = 0) {
+        const list = loadLB();
+        list.push({
+          lvl: lvlId,
+          time: Number(timeSec.toFixed(1)),
+          score: Math.round(score),
+          stars: starsEarned
+        });
+        list.sort((a, b) => b.stars - a.stars || b.score - a.score || a.time - b.time);
+        const top = list.slice(0, 8);
         try { localStorage.setItem(LB_KEY, JSON.stringify(top)); } catch (_) {}
         renderLeaderboard();
+      }
+      function clearLeaderboard() {
+        try { localStorage.removeItem(LB_KEY); } catch (_) {}
+        renderLeaderboard();
+        showBanner("SAVED RECORDS CLEARED", "teal", 1.4);
       }
       function renderLeaderboard() {
         const el = $("lb-list");
         if (!el) return;
         const rows = loadLB();
+        if (!rows.length) {
+          el.innerHTML = `<div style="padding:10px 6px;font-size:11px;line-height:1.45;color:var(--text-dim);text-align:center;">No completed runs yet.<br/>Finish a level to record your real time &amp; score.</div>`;
+          return;
+        }
         el.innerHTML = rows.map((r, i) => `
-          <div class="lb-row ${r.me ? "me" : ""}">
+          <div class="lb-row me">
             <span class="lb-rank">#${i + 1}</span>
-            <span class="lb-name">${r.name} • L${r.lvl}</span>
+            <span class="lb-name">L${r.lvl} • ${r.score || 0} pts</span>
             <span class="lb-time">${r.time.toFixed(1)}s</span>
             <span class="lb-stars">${r.stars}★</span>
           </div>
@@ -2755,10 +2939,24 @@
       }
 
       function showResult(win, stars, lvl) {
+        const st = Game.state;
+        const shards = st.world?.shards || [];
+        const gotShards = shards.filter(s => s.got).length;
         $("r-kicker").textContent = win ? `Level ${lvl.id} Clear` : `Level ${lvl.id} Failed`;
         $("r-title").textContent = win ? "HOME REACHED!" : "TRY AGAIN";
         $("r-stars").textContent = win ? starStr(stars) : "☆☆☆";
-        $("r-sub").textContent = win ? `You safely walked ${lvl.name} and entered the Last Home Cabin.` : "The storm caught up—dodge shearing snow and freeze the gears!";
+        $("r-sub").textContent = win ? `You safely walked ${lvl.name} and entered the Home Cabin.` : "The storm caught up—dodge shearing snow and freeze the gears!";
+        const statsEl = $("r-stats");
+        if (statsEl) {
+          const box = (k, v, c) => `<div style="padding:7px 6px;border-radius:10px;background:var(--card-bg);border:1px solid var(--border);"><div style="font-size:9px;color:var(--text-dim);letter-spacing:0.1em;">${k}</div><div style="font-size:13px;font-weight:900;color:${c};">${v}</div></div>`;
+          statsEl.innerHTML =
+            box("SCORE", `${st.score || 0}`, "var(--amber)") +
+            box("TIME", `${st.runTime.toFixed(1)}s`, "var(--cyan)") +
+            box("STEPS", `${st.steps || 0}`, "var(--text)") +
+            box("SHARDS", `${gotShards}/${shards.length}`, "var(--teal)") +
+            box("HEARTS", `${st.hearts}/3`, "#ff7a9d") +
+            box("LEVEL", `${lvl.id}/5`, "var(--cyan)");
+        }
         $("r-next").classList.toggle("is-hidden", !(win && lvl.id < 5));
         $("result-modal").classList.remove("is-hidden");
         syncMenu();
@@ -2962,32 +3160,47 @@
           Character3D.updateFX(state.ch, dt);
           Camera3D.follow(state.ch, dt, "menu", state.time);
         } else if (state.mode === "entering_home") {
-          // Proper walked-in home entry cinematic: door opens, explorer walks up steps and straight inside!
+          // Proper 4-beat realistic walk-in Home Cabin cinematic (2.6s):
+          // 1) Door opens wide  2) Walks smoothly up Step 1 -> Step 2 -> Porch Deck
+          // 3) Crosses open threshold into warm hearth glow  4) Door closes softly behind!
           const hm = state.world.home;
-          state.enterProgress = Math.min(1, (state.enterProgress || 0) + dt / 1.9);
+          state.enterProgress = Math.min(1, (state.enterProgress || 0) + dt / 2.6);
           const u = state.enterProgress;
-          // Phase 1 (0..0.3): door swings smoothly open; Phase 2 (0.2..0.85): walk up porch steps into doorway
-          hm.doorOpen = u < 0.78 ? Utils.clamp(u / 0.30, 0, 1) : Utils.clamp((1 - u) / 0.22, 0, 1);
-          const entryStartX = hm.x - hm.w * 0.5 - 2.6;
-          const entryEndX = hm.x - hm.w * 0.5 + 0.15;
-          const walkU = Utils.clamp((u - 0.08) / 0.68, 0, 1);
-          state.ch.x = Utils.lerp(entryStartX, entryEndX, walkU);
-          state.ch.z = Utils.lerp(state.enterStartZ || hm.z, hm.z, Math.min(1, walkU * 2));
-          // Gently step up the wooden porch steps onto the deck!
-          const stepUp = walkU < 0.35 ? 0 : walkU < 0.60 ? ((walkU - 0.35) / 0.25) * 0.42 : 0.42;
-          state.ch.y = hm.y + stepUp;
-          state.ch.vx = walkU < 1 ? 3.2 : 0; state.ch.vz = 0; state.ch.facing = 0; state.ch.grounded = true;
-          state.ch.anim = walkU < 1 ? "walk" : "idle";
+          hm.doorOpen = u < 0.82 ? Utils.clamp(u / 0.22, 0, 1) : Utils.clamp((1 - u) / 0.18, 0, 1);
+
+          const x1 = hm.x - hm.w * 0.5;
+          const entryStartX = x1 - 3.3;     // clearly before porch steps
+          const step1X = x1 - 2.65;         // wooden bottom step
+          const porchEdgeX = x1 - 1.95;     // top of porch deck
+          const thresholdX = x1 - 0.15;     // open cabin doorway
+          const insideX = x1 + 0.55;        // cleanly inside home!
+
+          const walkU = Utils.clamp((u - 0.06) / 0.74, 0, 1);
+          const curX = Utils.lerp(entryStartX, insideX, walkU);
+          state.ch.x = curX;
+          state.ch.z = Utils.lerp(state.enterStartZ || hm.z, hm.z, Utils.clamp(walkU * 2.2, 0, 1));
+
+          // Accurate physical elevation matching Step 1 (0.14), Step 2 (0.28), Porch Deck (0.42)
+          let targetY = hm.y;
+          if (curX >= porchEdgeX) targetY = hm.y + 0.42;
+          else if (curX >= step1X) targetY = hm.y + Utils.lerp(0.14, 0.42, (curX - step1X) / Math.max(0.01, porchEdgeX - step1X));
+          else if (curX >= entryStartX + 0.25) targetY = hm.y + Utils.lerp(0, 0.14, (curX - (entryStartX + 0.25)) / Math.max(0.01, step1X - (entryStartX + 0.25)));
+          state.ch.y = targetY;
+
+          state.ch.vx = (walkU < 0.42 || walkU > 0.56) && walkU < 0.96 ? 2.2 : 0; // gentle walk with brief porch pause to wave!
+          state.ch.vz = 0; state.ch.facing = 0; state.ch.grounded = true;
+          state.ch.anim = (walkU >= 0.42 && walkU <= 0.56) ? "wave" : (walkU < 0.96 ? "walk" : "idle");
           state.ch.animTime += dt;
-          // Softly fade inside the warm golden doorway interior once across the threshold
-          state.ch.opacity = walkU < 0.72 ? 1 : Utils.clamp(1 - (walkU - 0.72) / 0.28, 0, 1);
+          // Smoothly disappear inside the glowing open doorway once past thresholdX!
+          state.ch.opacity = curX < thresholdX ? 1 : Utils.clamp(1 - (curX - thresholdX) / Math.max(0.01, insideX - thresholdX), 0, 1);
+
           Character3D.updateFX(state.ch, dt);
           Camera3D.follow(hm, dt, "victory", state.time);
           if (state.enterProgress >= 1) {
-            state.mode = "victory"; state.victoryTimer = 0.6;
+            state.mode = "victory"; state.victoryTimer = 0.7;
             state.ch.opacity = 0; hm.doorOpen = 0;
-            burst(hm.x - 1.2, hm.y + 2.4, hm.z, "#ffd88a", 28);
-            burst(hm.x - 1.2, hm.y + 2.4, hm.z, "#45f5c2", 16);
+            burst(x1, hm.y + 2.2, hm.z, "#ffd88a", 24);
+            burst(x1, hm.y + 2.2, hm.z, "#45f5c2", 14);
           }
         } else if (state.mode === "victory") {
           state.ch.anim = "victory"; state.ch.animTime += dt;
@@ -2997,7 +3210,7 @@
           if (state.victoryTimer <= 0 && document.getElementById("result-modal").classList.contains("is-hidden")) {
             const st = state.hearts >= 3 ? 3 : state.hearts === 2 ? 2 : 1;
             Config.saveStar(state.world.level.id, st);
-            UI.recordRun(state.world.level.id, state.runTime, st);
+            UI.recordRun(state.world.level.id, state.runTime, st, state.score);
             UI.showResult(true, st, state.world.level);
           }
         } else if (state.mode === "playing") {
@@ -3026,7 +3239,7 @@
           for (const bz of (state.world.braziers || [])) {
             if (!bz.lit && Math.abs(state.ch.x - bz.x) < 2.2) {
               bz.lit = true;
-              state.ch.safePos = { x: bz.x, y: bz.y, z: 0 };
+              state.ch.safePos = { x: bz.x, y: bz.y, z: bz.platZ !== undefined ? bz.platZ : 0 };
               state.score += 150;
               Audio.homeWin();
               burst(bz.x, bz.y + 1.2, bz.z, "#ffb84d", 20);
@@ -3053,9 +3266,9 @@
             }
           }
 
-          // Check reaching the front of the Home Cabin — triggers proper walk-in door entry!
+          // Check reaching the front of the Home Cabin porch steps — triggers proper walk-in door entry!
           const hm = state.world.home;
-          if (hm && state.ch.x >= hm.x - hm.w * 0.5 - 2.6 && Math.abs(state.ch.z - hm.z) < 2.8) {
+          if (hm && state.ch.x >= hm.x - hm.w * 0.5 - 3.3 && Math.abs(state.ch.z - hm.z) < 2.8) {
             Input.releaseAll();
             state.mode = "entering_home";
             state.enterProgress = 0;
@@ -3090,6 +3303,44 @@
         requestAnimationFrame(loop);
       }
 
+      function runLoader() {
+        const scr = document.getElementById("loading-screen");
+        const bar = document.getElementById("load-bar");
+        const pctEl = document.getElementById("load-pct");
+        const stageEl = document.getElementById("load-stage");
+        if (!scr) return;
+        const stages = [
+          [18, "Initializing 3D alpine engine…"],
+          [42, "Sculpting crystalline icebergs…"],
+          [68, "Calibrating clockwork gears…"],
+          [88, "Warming the Home Cabin hearth…"],
+          [100, "Ready for expedition!"]
+        ];
+        let done = false;
+        let stepIdx = 0;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (bar) bar.style.width = "100%";
+          if (pctEl) pctEl.textContent = "100%";
+          if (stageEl) stageEl.textContent = "Ready for expedition!";
+          scr.classList.add("fade-out");
+          setTimeout(() => { scr.classList.add("is-hidden"); }, 600);
+        };
+        scr.addEventListener("pointerdown", finish);
+        const tick = () => {
+          if (done) return;
+          const [pct, msg] = stages[stepIdx];
+          if (bar) bar.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (stageEl) stageEl.textContent = msg;
+          stepIdx++;
+          if (stepIdx < stages.length) setTimeout(tick, 240);
+          else setTimeout(finish, 260);
+        };
+        tick();
+      }
+
       function start() {
         Config.load();
         Renderer3D.init(document.getElementById("game-canvas"));
@@ -3099,6 +3350,7 @@
         window.addEventListener("resize", Renderer3D.resize);
         last = performance.now();
         requestAnimationFrame(loop);
+        runLoader();
       }
 
       return { state, start, startLevel, restartLevel, previewLevel, showMenu, togglePause, triggerFlash, getTargetGear, setTargetGear, cycleTarget, interact };
