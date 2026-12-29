@@ -1442,7 +1442,8 @@
           brief: "Calm fjord shelf with rich veins near the Core Spire. Master strobe-crit timing and early harvesting.",
           mapPreset: "fjord", difficulty: "expedition", theme: "polar", seed: 40721,
           maxWaves: 6, strobeBPM: 70, iceFractureRate: 0.55, waveScale: 0.9, prepSeconds: 18,
-          threat: "LOW", accent: "#5be9ff", gradA: "#0a2f52", gradB: "#1974a8"
+          threat: "LOW", accent: "#5be9ff", gradA: "#0a2f52", gradB: "#1974a8",
+          hazards: { lanes: 1, cycleSec: 11.0, warnSec: 2.6, speed: 290, damage: 14, knockback: 235, width: 64 }
         },
         {
           id: 2, code: "SECTOR 02", name: "Prism Archipelago",
@@ -1450,7 +1451,8 @@
           brief: "Fragmented atolls linked by thin ice bridges. Deploy Strobe Beacons and Scouts to catch flanking Stalkers.",
           mapPreset: "archipelago", difficulty: "tactical", theme: "aurora", seed: 52814,
           maxWaves: 8, strobeBPM: 82, iceFractureRate: 0.9, waveScale: 1.0, prepSeconds: 16,
-          threat: "MEDIUM", accent: "#5effc8", gradA: "#08343a", gradB: "#1d8c78"
+          threat: "MEDIUM", accent: "#5effc8", gradA: "#08343a", gradB: "#1d8c78",
+          hazards: { lanes: 2, cycleSec: 9.5, warnSec: 2.3, speed: 325, damage: 18, knockback: 270, width: 68 }
         },
         {
           id: 3, code: "SECTOR 03", name: "Shattered Caldera",
@@ -1458,7 +1460,8 @@
           brief: "Five active geothermal vents stress the inner ring. Pair Anchor Pylons with Sapper Rigs to stop calving.",
           mapPreset: "caldera", difficulty: "tactical", theme: "polar", seed: 68109,
           maxWaves: 10, strobeBPM: 90, iceFractureRate: 1.25, waveScale: 1.08, prepSeconds: 15,
-          threat: "HIGH", accent: "#7ec8ff", gradA: "#0a1d42", gradB: "#2d5ca8"
+          threat: "HIGH", accent: "#7ec8ff", gradA: "#0a1d42", gradB: "#2d5ca8",
+          hazards: { lanes: 2, cycleSec: 8.5, warnSec: 2.1, speed: 355, damage: 22, knockback: 300, width: 72 }
         },
         {
           id: 4, code: "SECTOR 04", name: "Whiteknight Ridge",
@@ -1466,7 +1469,8 @@
           brief: "Narrow elevated ice spine under fierce blizzards. Heavy Borer & Frost Hulk assaults require rapid shutter focus.",
           mapPreset: "ridge", difficulty: "glacial", theme: "whiteout", seed: 77433,
           maxWaves: 12, strobeBPM: 98, iceFractureRate: 1.45, waveScale: 1.15, prepSeconds: 14,
-          threat: "SEVERE", accent: "#007ea7", gradA: "#58829e", gradB: "#cbe8f7"
+          threat: "SEVERE", accent: "#007ea7", gradA: "#58829e", gradB: "#cbe8f7",
+          hazards: { lanes: 3, cycleSec: 7.2, warnSec: 1.9, speed: 385, damage: 26, knockback: 330, width: 74 }
         },
         {
           id: 5, code: "SECTOR 05", name: "Abyssal Leviathan",
@@ -1474,7 +1478,8 @@
           brief: "Final command sector. Multi-flank breaches and relentless Glacier Leviathans test every optic and defense tier.",
           mapPreset: "caldera", difficulty: "cataclysm", theme: "obsidian", seed: 91205,
           maxWaves: 15, strobeBPM: 108, iceFractureRate: 1.65, waveScale: 1.25, prepSeconds: 12,
-          threat: "EXTREME", accent: "#cf82ff", gradA: "#14102b", gradB: "#5a32a8"
+          threat: "EXTREME", accent: "#cf82ff", gradA: "#14102b", gradB: "#5a32a8",
+          hazards: { lanes: 3, cycleSec: 6.2, warnSec: 1.7, speed: 415, damage: 30, knockback: 360, width: 78 }
         }
       ];
 
@@ -1622,6 +1627,10 @@
         restrictedVisibility: 0.60,
         spotlightSpeed: 0.42,
         showDirectionalShadows: true,
+        hazardEnabled: true,
+        hazardFreqScale: 1.0,
+        hazardDamageScale: 1.0,
+        hazardKnockbackScale: 1.0,
         showAfterimages: true,
         showSnowBokeh: true,
         cameraShake: 0.8,
@@ -1722,6 +1731,10 @@
         num("restrictedVisibility", 0, 0.92);
         num("spotlightSpeed", 0.05, 1.8);
         bool("showDirectionalShadows");
+        bool("hazardEnabled");
+        num("hazardFreqScale", 0.35, 2.2);
+        num("hazardDamageScale", 0.2, 2.2);
+        num("hazardKnockbackScale", 0.3, 2.2);
         if (["cursor", "manual"].includes(input.shutterAimMode)) next.shutterAimMode = input.shutterAimMode;
         bool("showAfterimages");
         bool("showSnowBokeh");
@@ -1880,6 +1893,26 @@
         pickup: () => {
           tone({ freq: 760, endFreq: 1180, dur: 0.10, type: "sine", vol: 0.12 });
           setTimeout(() => tone({ freq: 1180, endFreq: 1560, dur: 0.09, type: "triangle", vol: 0.09 }), 45);
+        },
+        freezeLock: () => {
+          tone({ freq: 580, endFreq: 1160, dur: 0.18, type: "triangle", vol: 0.16 });
+          setTimeout(() => tone({ freq: 880, endFreq: 1760, dur: 0.22, type: "sine", vol: 0.14 }), 55);
+        },
+        crossingSuccess: () => {
+          [523, 659, 784, 1046].forEach((f, i) =>
+            setTimeout(() => tone({ freq: f, endFreq: f * 1.03, dur: 0.22, type: "triangle", vol: 0.15 }), i * 70)
+          );
+        },
+        fail: () => {
+          tone({ freq: 220, endFreq: 110, dur: 0.22, type: "sawtooth", vol: 0.18 });
+          noise({ dur: 0.14, freq: 900, q: 1.8, vol: 0.12 });
+        },
+        hazardWarn: () => {
+          tone({ freq: 520, endFreq: 760, dur: 0.20, type: "triangle", vol: 0.13 });
+        },
+        shearBlast: () => {
+          noise({ dur: 0.55, freq: 1150, q: 0.65, vol: 0.22 });
+          tone({ freq: 135, endFreq: 52, dur: 0.42, type: "sawtooth", vol: 0.13 });
         }
       };
     })();
@@ -2477,15 +2510,43 @@
         return safe / Math.max(1, safe + gap);
       }
 
+      function isGearFrozen(g) {
+        return !!(g && ((g.frozenTimer || 0) > 0 || StroboscopeSystem.isOverActive()));
+      }
+
+      function freezeGear(g, dur = 3.6, sim = null) {
+        if (!g) return;
+        const wasFrozen = (g.frozenTimer || 0) > 0;
+        g.frozenTimer = Math.max(g.frozenTimer || 0, dur);
+        g.revealTimer = Math.max(g.revealTimer || 0, dur);
+        if (!wasFrozen && sim) {
+          AudioEngine.freezeLock();
+          sim.particles.push({
+            kind: "ring", x: g.x, y: g.y, r: g.innerR * 0.5, maxR: g.outerR + 26,
+            life: 0.55, maxLife: 0.55, color: Config.theme().teal
+          });
+          sim.spawnBurst(g.x, g.y, Config.theme().iceHighlight, 16, 130);
+          sim.addPopup(g.x, g.y - g.outerR * 0.55, "❄ FROZEN • CROSS!", Config.theme().teal, 1.08);
+        }
+      }
+
       function update(world, dt, sim) {
         if (!world || !world.gears) return;
         const speedMul = Config.get().gearSpeedScale;
         for (const g of world.gears) {
-          g.angle = wrapTau(g.angle + g.omega * g.dir * speedMul * dt);
+          if (g.frozenTimer > 0) {
+            g.frozenTimer = Math.max(0, g.frozenTimer - dt);
+            g.revealTimer = Math.max(g.revealTimer || 0, g.frozenTimer > 0 ? 0.35 : 0);
+          } else {
+            // Only rotate when NOT frozen-locked!
+            g.angle = wrapTau(g.angle + g.omega * g.dir * speedMul * dt);
+          }
           if (g.revealTimer > 0) g.revealTimer = Math.max(0, g.revealTimer - dt);
           if (g.syncScore === undefined) g.syncScore = 0;
+          if (g.crossRewardCd > 0) g.crossRewardCd = Math.max(0, g.crossRewardCd - dt);
+          if (g.failFlash > 0) g.failFlash = Math.max(0, g.failFlash - dt * 3);
           g.sparkTimer -= dt;
-          if (g.sparkTimer <= 0 && sim) {
+          if (g.sparkTimer <= 0 && sim && !isGearFrozen(g)) {
             g.sparkTimer = 0.7 + Math.random() * 1.1;
             const sa = Math.random() * Math.PI * 2;
             const sr = g.outerR * 0.72;
@@ -2499,8 +2560,8 @@
         }
       }
 
-      // Exact polar safe/gap sector collision check!
-      function sampleGearAt(world, x, y) {
+      // Strictly allow crossing ONLY when the gear is properly FROZEN & on a safe aligned sector!
+      function sampleGearAt(world, x, y, allowUnfrozen = false) {
         if (!world || !world.gears) return null;
         const speedMul = Config.get().gearSpeedScale;
         const safeFrac = getSectorFrac();
@@ -2511,28 +2572,71 @@
           const r = Math.hypot(dx, dy);
           if (r > g.outerR + 6) continue;
 
-          // Central bearing hub is always solid & safe
+          const frozen = isGearFrozen(g);
+          if (!frozen && !allowUnfrozen) {
+            return null; // BLOCKED: gear is rotating or misaligned!
+          }
+
+          // Central bearing hub is always solid when frozen
           if (r <= g.innerR * 0.56) {
             return {
-              kind: "gear", gear: g, z: g.elevZ + 2, surface: "metal",
-              omega: g.omega * g.dir * speedMul, integrity: 1, safe: true
+              kind: "gear", gear: g, z: g.elevZ + 2, surface: frozen ? "ice" : "metal",
+              omega: frozen ? 0 : g.omega * g.dir * speedMul, integrity: 1, safe: frozen, frozen
             };
           }
 
-          // Compute angle relative to live gear rotation + phase offset
           const rel = wrapTau(Math.atan2(dy, dx) - g.angle - g.phaseOffset);
           const period = tau / g.sectors;
           const posInSector = (rel % period) / period;
           if (posInSector <= safeFrac) {
             return {
-              kind: "gear", gear: g, z: g.elevZ, surface: "metal",
-              omega: g.omega * g.dir * speedMul, integrity: 1, safe: true
+              kind: "gear", gear: g, z: g.elevZ, surface: frozen ? "ice" : "metal",
+              omega: frozen ? 0 : g.omega * g.dir * speedMul, integrity: 1, safe: frozen, frozen
             };
           }
-          // Inside an open dangerous GAP notch -> fall through into crevasse!
+          // Open dangerous GAP notch -> cannot cross!
           return null;
         }
         return null;
+      }
+
+      // Repel Explorer cleanly when attempting to board a ROTATING or MISALIGNED gear!
+      function enforceGearLockBarrier(ex, sim) {
+        if (!sim?.world?.gears) return false;
+        let blocked = false;
+        for (const g of sim.world.gears) {
+          if (isGearFrozen(g)) continue; // Frozen gears are safe to cross!
+          const dx = ex.x - g.x, dy = ex.y - g.y;
+          const r = Math.hypot(dx, dy);
+          const minR = g.outerR + 14;
+          if (r < minR && ex.z < g.elevZ + 26) {
+            const nx = r > 0.001 ? dx / r : 1;
+            const ny = r > 0.001 ? dy / r : 0;
+            ex.x = g.x + nx * minR;
+            ex.y = g.y + ny * minR;
+            ex.vx = nx * 210;
+            ex.vy = ny * 210;
+            ex.vz = Math.max(ex.vz, 135);
+            ex.grounded = false;
+            blocked = true;
+
+            if ((ex.failTimer || 0) <= 0) {
+              ex.failTimer = 0.55;
+              ex.squashX = 1.32;
+              ex.squashY = 0.72;
+              g.failFlash = 1.0;
+              AudioEngine.fail();
+              sim.shake(4.5);
+              sim.spawnBurst(g.x + nx * g.outerR, g.y + ny * g.outerR, Config.theme().danger, 14, 120);
+              sim.particles.push({
+                kind: "ring", x: g.x + nx * g.outerR, y: g.y + ny * g.outerR,
+                r: 6, maxR: 48, life: 0.38, maxLife: 0.38, color: Config.theme().danger
+              });
+              sim.addPopup(ex.x, ex.y - 34, "LOCK FIRST • NOT FROZEN!", Config.theme().danger, 1.0);
+            }
+          }
+        }
+        return blocked;
       }
 
       // High-craft glowing 3D mechanical gear renderer
@@ -2666,8 +2770,31 @@
         ctx.beginPath(); ctx.arc(cx, topY, 22 * glow, 0, tau); ctx.fill();
         ctx.restore();
 
-        // Harmonic Resonance Sync ring & readout badge when Shutter Disc locks frequency!
-        if (revRatio > 0.12) {
+        // Frozen-lock crystalline ice seal ring & countdown progress arc!
+        const frozen = isGearFrozen(g);
+        if (frozen) {
+          ctx.save();
+          if (is4K) ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = th.teal;
+          ctx.lineWidth = 4.2;
+          const rem = Utils.clamp((g.frozenTimer || 3.6) / 3.6, 0, 1);
+          ctx.beginPath();
+          ctx.ellipse(cx, topY, g.outerR + 15, (g.outerR + 15) * TILT, 0, -Math.PI * 0.5, -Math.PI * 0.5 + rem * tau);
+          ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.font = "800 10.5px monospace"; ctx.textAlign = "center"; ctx.fillStyle = th.teal;
+          ctx.fillText(`❄ FROZEN • CROSS ${(g.frozenTimer || 0).toFixed(1)}s`, cx, topY - g.outerR * TILT - 18);
+          ctx.restore();
+        } else if ((g.failFlash || 0) > 0.05) {
+          ctx.save();
+          ctx.strokeStyle = Utils.hexToRgba(th.danger, g.failFlash);
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, topY, g.outerR + 14, (g.outerR + 14) * TILT, 0, 0, tau);
+          ctx.stroke();
+          ctx.restore();
+        } else if (revRatio > 0.12) {
           ctx.save();
           if (is4K) ctx.globalCompositeOperation = "lighter";
           ctx.strokeStyle = Utils.hexToRgba(isSynced ? th.amber : th.strobe, revRatio * 0.72 * glow);
@@ -2677,8 +2804,7 @@
           ctx.stroke();
           ctx.restore();
           ctx.save();
-          ctx.font = "800 10px monospace";
-          ctx.textAlign = "center";
+          ctx.font = "800 10px monospace"; ctx.textAlign = "center";
           ctx.fillStyle = isSynced ? th.amber : th.iceHighlight;
           ctx.fillText(isSynced ? `SYNC ${Math.round((g.syncScore || 0) * 100)}% • LOCKED` : `REVEALED ${Math.round((g.syncScore || 0) * 100)}%`, cx, topY - g.outerR * TILT - 16);
           ctx.restore();
@@ -2687,7 +2813,7 @@
         // Subtle rotation direction chevron above hub
         ctx.save();
         ctx.translate(cx, topY - 12);
-        ctx.strokeStyle = Utils.hexToRgba(th.amber, 0.78);
+        ctx.strokeStyle = Utils.hexToRgba(frozen ? th.teal : th.amber, 0.78);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.arc(0, 0, 12, g.dir > 0 ? -0.9 : 2.2, g.dir > 0 ? 0.5 : 3.6);
@@ -2697,7 +2823,7 @@
         ctx.restore();
       }
 
-      return { update, sampleGearAt, draw, getSectorFrac };
+      return { update, sampleGearAt, draw, getSectorFrac, isGearFrozen, freezeGear, enforceGearLockBarrier };
     })();
 
     /* -------------------------------------------------------------------
@@ -2845,8 +2971,12 @@
               g.revealTimer = pulseSec + 0.44;
               g.syncScore = computeSync(g);
               hits++;
+              // Freeze-lock the spinning gear bridge when flashed at high harmonic sync OR manual flash burst!
+              if (g.syncScore >= 0.72 || isManual) {
+                GearSystem.freezeGear(g, isManual ? 3.8 : 2.8, sim.mode === "playing" ? sim : null);
+              }
               if (sim.mode === "playing") {
-                sim.spawnBurst(g.x, g.y, g.syncScore >= 0.78 ? Config.theme().amber : Config.theme().strobe, 7, 88);
+                sim.spawnBurst(g.x, g.y, g.syncScore >= 0.72 ? Config.theme().teal : Config.theme().strobe, 7, 88);
               }
             }
           }
@@ -3419,8 +3549,9 @@
         const supY = Collision3D.sampleSupport(sim.world, sim.structures, ex.x, nextY, ex.z, PHYS.stepHeight);
         if (!supY || supY.z <= ex.z + PHYS.stepHeight) ex.y = nextY; else ex.vy = 0;
 
-        // 3D Structure Wall Slide & Moving Actor Collision Separation
+        // 3D Structure Wall Slide, Rotating-Gear Lock Barrier & Moving Actor Separation
         Collision3D.resolveStructureWalls(ex, PHYS.radius, PHYS.height, sim.structures);
+        GearSystem.enforceGearLockBarrier(ex, sim);
         Collision3D.resolveMovingActors(ex, PHYS.radius, PHYS.height, sim.units, sim.enemies, sim);
 
         // Soft outer shelf boundary clamp
@@ -3473,6 +3604,18 @@
           rescueToSafeGround(ex, sim);
         }
 
+        // Success bonus when crossing a properly FROZEN gear bridge!
+        if (ex.grounded && sup && sup.kind === "gear" && sup.frozen && sup.gear && (sup.gear.crossRewardCd || 0) <= 0) {
+          sup.gear.crossRewardCd = 8.0;
+          ex.successTimer = 0.9;
+          sim.shards += 25; sim.stats.shardsEarned += 25;
+          sim.flux = Math.min(sim.maxFlux, sim.flux + 12);
+          AudioEngine.crossingSuccess();
+          sim.spawnBurst(ex.x, ex.y, Config.theme().amber, 18, 130);
+          sim.particles.push({ kind: "ring", x: ex.x, y: ex.y, r: 8, maxR: 54, life: 0.48, maxLife: 0.48, color: Config.theme().teal });
+          sim.addPopup(ex.x, ex.y - 34, "✦ BRIDGE CROSSED +25", Config.theme().amber, 1.12);
+        }
+
         // Carry Explorer smoothly with tangential rotation when standing on a spinning gear!
         if (ex.grounded && gBefore && gBefore.kind === "gear" && gBefore.gear) {
           const gg = gBefore.gear;
@@ -3498,6 +3641,8 @@
         ex.squashX = Utils.lerp(ex.squashX, 1, Math.min(1, dt * 13));
         ex.squashY = Utils.lerp(ex.squashY, 1, Math.min(1, dt * 13));
         if (ex.landTimer > 0) ex.landTimer = Math.max(0, ex.landTimer - dt);
+        if (ex.failTimer > 0) ex.failTimer = Math.max(0, ex.failTimer - dt);
+        if (ex.successTimer > 0) ex.successTimer = Math.max(0, ex.successTimer - dt);
         if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = Math.max(0, ex.cheerTimer - dt);
 
         if (sim.mode === "title") {
@@ -3528,9 +3673,10 @@
         const subDt = dt / steps;
         for (let i = 0; i < steps; i++) stepSub(ex, subDt, sim);
 
-        // Animation State Machine
+        // Animation State Machine (includes crisp fail recoil & success cheer!)
         const moveSpd = Math.hypot(ex.vx, ex.vy);
-        if (ex.cheerTimer > 0) ex.anim = "victory";
+        if (ex.cheerTimer > 0 || (ex.successTimer || 0) > 0) ex.anim = "victory";
+        else if ((ex.failTimer || 0) > 0.25) ex.anim = "fall";
         else if (!ex.grounded) ex.anim = ex.vz > 18 ? "jump" : "fall";
         else if (ex.landTimer > 0) ex.anim = "land";
         else if (moveSpd > 14) {
@@ -3806,6 +3952,7 @@
         // Spawn Hero 3D Arctic Explorer on the sunlit ledge in front of Core Spire
         sim.explorer = ExplorerSystem.create(0, 68, 14);
         ShutterDiscSystem.initForWorld(sim.world);
+        ShearingSnowSystem.initForLevel(Config.getLevel(), sim.world);
 
         StroboscopeSystem.reset();
         EventBus.emit("sim:reset", sim);
@@ -4037,6 +4184,7 @@
         GearSystem.update(sim.world, sim.mode === "paused" ? 0 : dt, sim);
         ShutterDiscSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         VisibilityLightingSystem.update(sim.mode === "paused" ? 0 : dt);
+        ShearingSnowSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         sim.screenShake = Math.max(0, sim.screenShake - rawDt * 24);
 
         if (sim.mode === "title") {
@@ -4946,6 +5094,246 @@
     })();
 
     /* -------------------------------------------------------------------
+       9E. SHEARING SNOW SYSTEM — Periodic Hazard Lanes, Warning Timers,
+           Oriented-Box Collision, Damage & Knockback (Per-Level Config)
+       ------------------------------------------------------------------- */
+    const ShearingSnowSystem = (() => {
+      let lanes = [];
+
+      function initForLevel(level, world) {
+        const hz = level?.hazards || { lanes: 2, cycleSec: 9.0, warnSec: 2.2, speed: 340, damage: 20, knockback: 280, width: 68 };
+        const R = world ? world.maxRadius + 95 : 390;
+        const configs = [
+          { offY: -R * 0.34, angle: 0.08 },
+          { offY: R * 0.34, angle: -0.10 },
+          { offY: 0, angle: Math.PI * 0.36 }
+        ];
+        lanes = Array.from({ length: hz.lanes }, (_, i) => {
+          const pc = configs[i % configs.length];
+          const nx = -Math.sin(pc.angle), ny = Math.cos(pc.angle);
+          const dx = Math.cos(pc.angle), dy = Math.sin(pc.angle);
+          const cx = nx * pc.offY, cy = ny * pc.offY;
+          return {
+            id: `shear_${i + 1}`,
+            x1: cx - dx * R, y1: cy - dy * R,
+            x2: cx + dx * R, y2: cy + dy * R,
+            dx, dy, nx, ny, length: R * 2,
+            width: hz.width, speed: hz.speed,
+            baseCycle: hz.cycleSec, warnSec: hz.warnSec,
+            damage: hz.damage, knockback: hz.knockback,
+            phase: "idle", // idle | warning | active
+            timer: hz.cycleSec * (0.45 + i * 0.35),
+            frontPos: -80, warnProgress: 0, wallHalfLen: 46,
+            warnPlayed: false
+          };
+        });
+      }
+
+      const getLanes = () => lanes;
+
+      // Exact oriented-box hit test against a moving shearing snow wall front
+      function testLaneHit(lane, px, py, entityRadius = 10) {
+        const rx = px - lane.x1, ry = py - lane.y1;
+        const along = rx * lane.dx + ry * lane.dy;
+        const perp = rx * lane.nx + ry * lane.ny;
+        const hitAlong = Math.abs(along - lane.frontPos) <= lane.wallHalfLen + entityRadius;
+        const hitPerp = Math.abs(perp) <= lane.width * 0.5 + entityRadius * 0.6;
+        return { hit: hitAlong && hitPerp, along, perp };
+      }
+
+      function triggerLaneWarning(lane) {
+        lane.phase = "warning";
+        lane.timer = lane.warnSec;
+        lane.warnProgress = 0;
+        lane.warnPlayed = false;
+      }
+
+      function update(dt, sim) {
+        if (!Config.get().hazardEnabled || sim.mode !== "playing" || !lanes.length) return;
+        const cfg = Config.get();
+        const freqMul = cfg.hazardFreqScale;
+        const dmgMul = cfg.hazardDamageScale;
+        const kbMul = cfg.hazardKnockbackScale;
+
+        for (const lane of lanes) {
+          if (lane.phase === "idle") {
+            lane.timer -= dt * freqMul;
+            if (lane.timer <= 0) triggerLaneWarning(lane);
+          } else if (lane.phase === "warning") {
+            lane.timer -= dt;
+            lane.warnProgress = Utils.clamp(1 - lane.timer / Math.max(0.2, lane.warnSec), 0, 1);
+            if (!lane.warnPlayed) {
+              lane.warnPlayed = true;
+              AudioEngine.hazardWarn();
+            }
+            if (lane.timer <= 0) {
+              lane.phase = "active";
+              lane.frontPos = -lane.wallHalfLen;
+              AudioEngine.shearBlast();
+              sim.shake(3.4);
+            }
+          } else if (lane.phase === "active") {
+            lane.frontPos += lane.speed * dt;
+            // Subtle snow wall plume trail particles
+            if (Math.random() < 0.72) {
+              const pr = (Math.random() - 0.5) * lane.width;
+              const px = lane.x1 + lane.dx * lane.frontPos + lane.nx * pr;
+              const py = lane.y1 + lane.dy * lane.frontPos + lane.ny * pr;
+              sim.particles.push({
+                kind: "spark", x: px, y: py,
+                vx: lane.dx * 110 + (Math.random() - 0.5) * 40,
+                vy: lane.dy * 110 + (Math.random() - 0.5) * 40,
+                r: 2.8 + Math.random() * 2.5, life: 0.42, maxLife: 0.42, color: Config.theme().iceHighlight
+              });
+            }
+
+            // 1. Explorer collision: damage (core warning/shield hit) + strong knockback!
+            const ex = sim.explorer;
+            if (ex && (ex.shearCd || 0) <= 0 && ex.z < 52) {
+              const res = testLaneHit(lane, ex.x, ex.y, 12);
+              if (res.hit) {
+                ex.shearCd = 0.72;
+                const pushSide = res.perp >= 0 ? 1 : -1;
+                const kb = lane.knockback * kbMul;
+                ex.vx = (lane.dx * 0.65 + lane.nx * pushSide * 0.75) * kb;
+                ex.vy = (lane.dy * 0.65 + lane.ny * pushSide * 0.75) * kb;
+                ex.vz = Math.max(ex.vz, 175);
+                ex.grounded = false;
+                ex.failTimer = 0.52;
+                ex.squashX = 1.32; ex.squashY = 0.72;
+                const dmg = Math.round(lane.damage * dmgMul);
+                const core = sim.structures.find(s => s.type === "core");
+                if (core) sim.damageStructure(core, Math.round(dmg * 0.55));
+                sim.shake(5.2);
+                AudioEngine.fail();
+                sim.spawnBurst(ex.x, ex.y, Config.theme().danger, 14, 130);
+                sim.addPopup(ex.x, ex.y - 34, `⚠ SHEAR -${dmg}`, Config.theme().danger, 1.1);
+              }
+            }
+            if (ex && ex.shearCd > 0) ex.shearCd = Math.max(0, ex.shearCd - dt);
+
+            // 2. Hostile enemies ALSO get sheared & knocked back!
+            for (const e of sim.enemies) {
+              if (e.dead || e.falling) continue;
+              const res = testLaneHit(lane, e.x, e.y, e.radius);
+              if (res.hit) {
+                e.x += lane.dx * lane.speed * 0.48 * dt;
+                e.y += lane.dy * lane.speed * 0.48 * dt;
+                e.hp -= lane.damage * dmgMul * 1.45 * dt;
+                e.hitFlash = 0.6;
+                if (e.hp <= 0) { e.dead = true; sim.awardKill(e, true); }
+              }
+            }
+
+            // 3. Light ice fracture stress along swept tiles
+            const frontX = lane.x1 + lane.dx * lane.frontPos;
+            const frontY = lane.y1 + lane.dy * lane.frontPos;
+            const hitTile = sim.world.getTileAtWorld(frontX, frontY);
+            if (hitTile && hitTile.distFromCore > 0) {
+              sim.damageIce(hitTile, 0.04 * cfg.iceFractureRate * dt, false);
+            }
+
+            if (lane.frontPos > lane.length + lane.wallHalfLen) {
+              lane.phase = "idle";
+              lane.timer = lane.baseCycle;
+            }
+          }
+        }
+      }
+
+      function draw(ctx, sim, th, tx, ty, is4K) {
+        if (!Config.get().hazardEnabled || !lanes.length) return;
+        const TILT = Utils.TILT_Y;
+
+        for (const lane of lanes) {
+          const x1 = tx(lane.x1), y1 = ty(lane.y1, 10);
+          const x2 = tx(lane.x2), y2 = ty(lane.y2, 10);
+          const hw = lane.width * 0.5;
+          const pnx = lane.nx * hw, pny = lane.ny * hw * TILT;
+
+          ctx.save();
+          // Ground danger corridor ribbon (subtle in idle, vivid flashing in warning/active!)
+          ctx.beginPath();
+          ctx.moveTo(x1 - pnx, y1 - pny);
+          ctx.lineTo(x2 - pnx, y2 - pny);
+          ctx.lineTo(x2 + pnx, y2 + pny);
+          ctx.lineTo(x1 + pnx, y1 + pny);
+          ctx.closePath();
+
+          if (lane.phase === "idle") {
+            ctx.strokeStyle = Utils.hexToRgba(th.iceEdge, 0.10);
+            ctx.setLineDash([8, 12]);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else if (lane.phase === "warning") {
+            const blink = 0.5 + 0.5 * Math.sin(sim.time * 14);
+            ctx.fillStyle = Utils.hexToRgba(blink > 0.5 ? th.danger : th.amber, 0.10 + lane.warnProgress * 0.18);
+            ctx.fill();
+            ctx.strokeStyle = Utils.hexToRgba(th.danger, 0.55 + blink * 0.40);
+            ctx.setLineDash([12, 8]);
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Animated sliding directional warning chevrons along movement path!
+            const step = 76;
+            const offset = (sim.time * 120) % step;
+            ctx.strokeStyle = Utils.hexToRgba(th.amber, 0.72 + blink * 0.25);
+            ctx.lineWidth = 2.8;
+            for (let d = offset; d < lane.length; d += step) {
+              const cx = tx(lane.x1 + lane.dx * d), cy = ty(lane.y1 + lane.dy * d, 11);
+              ctx.beginPath();
+              ctx.moveTo(cx - lane.dx * 10 - lane.nx * 14, cy - (lane.dy * 10 + lane.ny * 14) * TILT);
+              ctx.lineTo(cx + lane.dx * 10, cy + lane.dy * 10 * TILT);
+              ctx.lineTo(cx - lane.dx * 10 + lane.nx * 14, cy - (lane.dy * 10 - lane.ny * 14) * TILT);
+              ctx.stroke();
+            }
+
+            // Floating warning countdown badge near center of lane!
+            const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+            ctx.font = "900 11px monospace";
+            ctx.textAlign = "center";
+            ctx.fillStyle = th.danger;
+            ctx.fillText(`⚠ SHEARING SNOW IN ${lane.timer.toFixed(1)}s`, mx, my - 10);
+          } else if (lane.phase === "active") {
+            ctx.fillStyle = Utils.hexToRgba(th.danger, 0.14);
+            ctx.fill();
+            // Towering glowing 3D shearing snow wall & blizzard blade wave!
+            const fx = tx(lane.x1 + lane.dx * lane.frontPos);
+            const fy = ty(lane.y1 + lane.dy * lane.frontPos, 10);
+            const wallH = 54;
+            if (is4K) ctx.globalCompositeOperation = "lighter";
+            const wg = ctx.createLinearGradient(fx - lane.dx * 50, fy, fx + lane.dx * 36, fy);
+            wg.addColorStop(0, "rgba(255,85,128,0)");
+            wg.addColorStop(0.55, Utils.hexToRgba(th.iceHighlight, 0.82));
+            wg.addColorStop(0.82, Utils.hexToRgba(th.strobe, 0.65));
+            wg.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.moveTo(fx - pnx - lane.dx * lane.wallHalfLen, fy - pny);
+            ctx.lineTo(fx + pnx - lane.dx * lane.wallHalfLen, fy + pny);
+            ctx.lineTo(fx + pnx + lane.dx * 28, fy + pny - wallH);
+            ctx.lineTo(fx - pnx + lane.dx * 28, fy - pny - wallH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Leading glowing razor-wind edge
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(fx - pnx, fy - pny);
+            ctx.lineTo(fx + pnx, fy + pny);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      return { initForLevel, getLanes, testLaneHit, triggerLaneWarning, update, draw };
+    })();
+
+    /* -------------------------------------------------------------------
        10. RENDERER — Cached 3D Alpine Icefield Pipeline & Frustum Culling
        ------------------------------------------------------------------- */
     const Renderer = (() => {
@@ -5086,8 +5474,9 @@
           if (inView(br.midX, br.midY)) AlpineArt.drawIceBridge(ctx, br, sim, th, flash, tx, ty);
         }
 
-        // 9. Volumetric Strobe Waves, Sector Cone, Directional Shadows & Shutter Discs
+        // 9. Volumetric Strobe Waves, Sector Cone, Directional Shadows, Hazards & Shutter Discs
         VisibilityLightingSystem.drawDirectionalShadows(ctx, sim, th, flash, tx, ty);
+        ShearingSnowSystem.draw(ctx, sim, th, tx, ty, is4K);
         drawStrobeOptics3D(sim, th, cfg, flash, isOver, safe, tx, ty);
         ShutterDiscSystem.draw(ctx, sim, th, tx, ty, is4K);
         if (!isPerf) VisibilityLightingSystem.drawSpotlightMotesClipped(ctx, sim, th, tx, ty);
@@ -6033,6 +6422,10 @@
           addRange("waveScale", "Swarm Multiplier", 0.5, 2.2, 0.1, v => `${v.toFixed(1)}×`);
           addRange("iceFractureRate", "Ice Fracture Rate", 0, 2.5, 0.1, v => `${v.toFixed(1)}×`);
           addCheck("endlessMode", "Endless Mode");
+          addCheck("hazardEnabled", "Shearing Snow Hazards");
+          addRange("hazardFreqScale", "Hazard Frequency", 0.35, 2.2, 0.05, v => `${v.toFixed(2)}×`);
+          addRange("hazardDamageScale", "Hazard Damage", 0.2, 2.2, 0.1, v => `${v.toFixed(1)}×`);
+          addRange("hazardKnockbackScale", "Hazard Knockback", 0.3, 2.2, 0.1, v => `${v.toFixed(1)}×`);
         } else {
           const r = document.createElement("div"); r.className = "cfg-row";
           const ta = document.createElement("textarea"); ta.value = JSON.stringify(cfg, null, 2);
