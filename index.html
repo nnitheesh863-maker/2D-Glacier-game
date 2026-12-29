@@ -1033,6 +1033,8 @@
               sectors: seg.sectors || 3,
               safeFrac: 0.60,
               frozenTimer: 0, revealTimer: 0, failFlash: 0,
+              pathProgress: 0, // 0..1 created glowing bridge path when gear stopped & beam locked!
+              beamLocked: false,
               crossRewarded: false
             });
             cursorX += r * 2 + 0.6;
@@ -1106,19 +1108,18 @@
           }
         }
         for (const g of world.gears) {
+          // Walkable solid LIGHT-BRIDGE PATH created smoothly across the gap once gear is stopped & beam locked!
+          if (g.pathProgress >= 0.30 && Math.abs(x - g.x) <= g.r + 0.55 && Math.abs(z - g.z) <= 1.9) {
+            consider({ y: g.y, kind: "gear", surface: "ice", obj: g });
+            continue;
+          }
           const dx = x - g.x, dz = z - g.z, dist = Math.hypot(dx, dz);
-          if (dist <= g.r + 0.35) {
-            // ONLY crossable when properly FROZEN by Shutter Flash!
-            if (g.frozenTimer > 0) {
-              if (dist <= g.r * 0.38) {
-                consider({ y: g.y, kind: "gear", surface: "ice", obj: g });
-              } else {
-                const rel = Utils.wrapTau(Math.atan2(dz, dx) - g.angle - g.phaseOffset);
-                const period = (Math.PI * 2) / g.sectors;
-                if ((rel % period) / period <= g.safeFrac) {
-                  consider({ y: g.y, kind: "gear", surface: "ice", obj: g });
-                }
-              }
+          if (dist <= g.r + 0.35 && g.frozenTimer > 0) {
+            if (dist <= g.r * 0.38) consider({ y: g.y, kind: "gear", surface: "ice", obj: g });
+            else {
+              const rel = Utils.wrapTau(Math.atan2(dz, dx) - g.angle - g.phaseOffset);
+              const period = (Math.PI * 2) / g.sectors;
+              if ((rel % period) / period <= g.safeFrac) consider({ y: g.y, kind: "gear", surface: "ice", obj: g });
             }
           }
         }
@@ -1127,7 +1128,7 @@
 
       function enforceRotatingGears(ch, world, onFail) {
         for (const g of world.gears) {
-          if (g.frozenTimer > 0) continue;
+          if (g.frozenTimer > 0 || g.pathProgress >= 0.30) continue;
           const dx = ch.x - g.x, dz = ch.z - g.z, dist = Math.hypot(dx, dz);
           const minD = g.r + 0.55;
           if (dist < minD && ch.y < g.y + 1.4 && ch.y > g.y - 1.5) {
@@ -1225,13 +1226,17 @@
             cb.onLand(ch);
           }
           ch.y = sup.y; ch.vy = 0; ch.grounded = true; ch.fallSec = 0;
-          if (sup.kind === "plat") ch.safePos = { x: ch.x, y: sup.y, z: ch.z };
+          if (sup.kind === "plat" && ch.x >= sup.obj.x1 + 0.8 && ch.x <= sup.obj.x2 - 0.8) {
+            ch.safePos = { x: ch.x, y: sup.y, z: ch.z };
+          }
           if (sup.kind === "gear" && !sup.obj.crossRewarded) {
             sup.obj.crossRewarded = true; cb.onGearCross(sup.obj, ch);
           }
         } else if (sup && wasG && ch.vy <= 0 && Math.abs(sup.y - ch.y) <= P.stepMax && ch.jumpLock <= 0) {
           ch.y = sup.y; ch.vy = 0; ch.fallSec = 0;
-          if (sup.kind === "plat") ch.safePos = { x: ch.x, y: sup.y, z: ch.z };
+          if (sup.kind === "plat" && ch.x >= sup.obj.x1 + 0.8 && ch.x <= sup.obj.x2 - 0.8) {
+            ch.safePos = { x: ch.x, y: sup.y, z: ch.z };
+          }
         } else {
           ch.grounded = false; ch.fallSec += dt;
         }
@@ -2112,6 +2117,119 @@
         const cPt = p(g.x, g.y, g.z);
         if (!cPt) return;
 
+        // 1. Industrial steel truss gantry towers behind gear (inspired by glacial gear puzzle!)
+        const trussZ = g.z + g.r * 0.72;
+        const trussH = 4.6;
+        for (const txOff of [-g.r * 0.82, g.r * 0.82]) {
+          const tx = g.x + txOff;
+          const bL = p(tx - 0.25, g.y - 4.2, trussZ), tL = p(tx - 0.25, g.y + trussH, trussZ);
+          const bR = p(tx + 0.25, g.y - 4.2, trussZ), tR = p(tx + 0.25, g.y + trussH, trussZ);
+          if (bL && tL && bR && tR) {
+            ctx.strokeStyle = "rgba(88, 108, 130, 0.78)"; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(bL.x, bL.y); ctx.lineTo(tL.x, tL.y); ctx.moveTo(bR.x, bR.y); ctx.lineTo(tR.x, tR.y); ctx.stroke();
+            ctx.strokeStyle = "rgba(110, 138, 165, 0.48)"; ctx.lineWidth = 1.1;
+            for (let k = 0; k < 5; k++) {
+              const y0 = g.y - 3.6 + k * 1.55, y1 = y0 + 1.55;
+              const p0L = p(tx - 0.25, y0, trussZ), p0R = p(tx + 0.25, y0, trussZ);
+              const p1L = p(tx - 0.25, y1, trussZ), p1R = p(tx + 0.25, y1, trussZ);
+              if (p0L && p1R) { ctx.beginPath(); ctx.moveTo(p0L.x, p0L.y); ctx.lineTo(p1R.x, p1R.y); ctx.stroke(); }
+              if (p0R && p1L) { ctx.beginPath(); ctx.moveTo(p0R.x, p0R.y); ctx.lineTo(p1L.x, p1L.y); ctx.stroke(); }
+            }
+          }
+        }
+        // Overhead steel cross-beam
+        const cbL = p(g.x - g.r * 0.9, g.y + trussH - 0.3, trussZ), cbR = p(g.x + g.r * 0.9, g.y + trussH - 0.3, trussZ);
+        if (cbL && cbR) {
+          ctx.strokeStyle = "rgba(95, 118, 140, 0.85)"; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.moveTo(cbL.x, cbL.y); ctx.lineTo(cbR.x, cbR.y); ctx.stroke();
+        }
+
+        // 2. Warm coral/amber Emitter Lamp (left) -> Spinning Mirror -> Floor Prism -> Receiver Lamp (right)!
+        const emitPos = p(g.x - g.r - 0.55, g.y + 1.9, g.z + 0.6);
+        const hubMir = p(g.x, g.y + 2.3, trussZ - 0.3);
+        const floorPrism = p(g.x + 0.15, g.y - 1.25, g.z - 0.35);
+        const recvPos = p(g.x + g.r + 0.55, g.y + 1.15, g.z + 0.6);
+        const locked = !!g.beamLocked || frozen;
+
+        // Draw glowing floor reflector bars underneath the gap (just like mirror prisms!)
+        for (const [ox, ang] of [[-1.15, 0.45], [0.15, -0.14], [1.35, -0.52]]) {
+          const mp = p(g.x + ox, g.y - 1.25, g.z - 0.35);
+          if (mp) {
+            ctx.save(); ctx.translate(mp.x, mp.y); ctx.rotate(ang);
+            ctx.fillStyle = locked && Math.abs(ox - 0.15) < 0.1 ? "#ffffff" : "rgba(210, 244, 255, 0.72)";
+            ctx.fillRect(-14, -3.5, 28, 7);
+            ctx.strokeStyle = locked ? "#45f5c2" : "#5be9ff"; ctx.lineWidth = 1.2; ctx.strokeRect(-14, -3.5, 28, 7);
+            ctx.restore();
+          }
+        }
+
+        // Draw Emitter & Receiver lamp housings perched on truss towers
+        const drawLamp = (pt, col, glowA) => {
+          if (!pt) return;
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          const lg = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, 26);
+          lg.addColorStop(0, Utils.rgba("#fff7e0", glowA)); lg.addColorStop(0.45, Utils.rgba(col, glowA * 0.75)); lg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(pt.x, pt.y, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = "#3f2e24"; ctx.beginPath(); ctx.arc(pt.x, pt.y, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.8, 0, Math.PI * 2); ctx.fill();
+        };
+        drawLamp(emitPos, "#ff9252", 0.92);
+        drawLamp(recvPos, locked ? "#45f5c2" : "#ff6b6b", locked ? 1.0 : 0.45);
+
+        // Mounted white mirror bar rotating on gear's vertical backplate
+        if (hubMir) {
+          const mAng = locked ? -0.58 : rot * 0.85;
+          ctx.save(); ctx.translate(hubMir.x, hubMir.y); ctx.rotate(mAng);
+          ctx.fillStyle = locked ? "#ffffff" : "#cbeeff";
+          ctx.fillRect(-17, -3.5, 34, 7);
+          ctx.strokeStyle = locked ? "#ffe296" : "#5be9ff"; ctx.lineWidth = 1.4; ctx.strokeRect(-17, -3.5, 34, 7);
+          ctx.restore();
+        }
+
+        // Bouncing laser/light beam connecting Emitter -> Mirror -> Floor Prism -> Receiver!
+        if (emitPos && hubMir && floorPrism && recvPos) {
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          const drawBeam = (a, b, col, w) => {
+            ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          };
+          drawBeam(emitPos, hubMir, "rgba(255, 240, 200, 0.72)", 3.2);
+          drawBeam(emitPos, hubMir, "#ffffff", 1.4);
+          if (locked) {
+            drawBeam(hubMir, floorPrism, "rgba(91, 233, 255, 0.85)", 4.4);
+            drawBeam(hubMir, floorPrism, "#ffffff", 1.8);
+            drawBeam(floorPrism, recvPos, "rgba(69, 245, 194, 0.92)", 4.6);
+            drawBeam(floorPrism, recvPos, "#ffffff", 2.0);
+          } else {
+            // Sweeping live searching ray while gear rotates!
+            const sweepX = hubMir.x + Math.sin(rot * 1.4) * 110;
+            const sweepY = hubMir.y + 85 + Math.cos(rot * 1.4) * 28;
+            drawBeam(hubMir, { x: sweepX, y: sweepY }, "rgba(255, 220, 175, 0.36)", 2.2);
+          }
+          ctx.restore();
+        }
+
+        // 3. Dynamic Created Frozen Light-Bridge Path materializing across the crevasse when locked!
+        const pp = g.pathProgress || 0;
+        if (pp > 0.02) {
+          const xStart = g.x - g.r - 0.35;
+          const fullSpan = (g.r + 0.35) * 2;
+          const segs = 6;
+          const flicker = g.frozenTimer > 0 && g.frozenTimer < 1.0 ? (0.5 + 0.5 * Math.sin(time * 22)) : 1;
+          for (let i = 0; i < segs; i++) {
+            const frac = (i + 1) / segs;
+            if (pp < frac - 0.14) continue;
+            const sx0 = xStart + (i / segs) * fullSpan;
+            const sx1 = xStart + ((i + 1) / segs) * fullSpan;
+            const hw = 1.45;
+            const a = Utils.clamp((pp - (frac - 0.14)) / 0.18, 0, 1) * flicker;
+            const t0 = p(sx0, g.y + 0.03, g.z - hw), t1 = p(sx1, g.y + 0.03, g.z - hw);
+            const t2 = p(sx1, g.y + 0.03, g.z + hw), t3 = p(sx0, g.y + 0.03, g.z + hw);
+            poly([t0, t1, t2, t3], `rgba(69, 245, 194, ${(0.58 * a).toFixed(2)})`, `rgba(235, 255, 250, ${(0.95 * a).toFixed(2)})`, 1.5);
+          }
+        }
+
         // Glowing crevasse aura underneath
         ctx.save(); ctx.globalCompositeOperation = "lighter";
         const ag = ctx.createRadialGradient(cPt.x, cPt.y + 10, 4, cPt.x, cPt.y + 10, g.r * 1.45 * cPt.scale);
@@ -2161,11 +2279,11 @@
           ctx.beginPath(); ctx.ellipse(cPt.x, cPt.y, g.r * cPt.scale * 0.72, g.r * cPt.scale * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
         }
 
-        const lbl = p(g.x, g.y + 2.2, g.z);
+        const lbl = p(g.x, g.y + 3.4, g.z);
         if (lbl) {
-          ctx.font = "800 10.5px monospace"; ctx.textAlign = "center";
-          ctx.fillStyle = frozen ? "#45f5c2" : g.failFlash > 0 ? "#ff5580" : "#ffbe55";
-          ctx.fillText(frozen ? `❄ FROZEN ${g.frozenTimer.toFixed(1)}s` : "PRESS C TO FREEZE", lbl.x, lbl.y);
+          ctx.font = "900 10.5px monospace"; ctx.textAlign = "center";
+          ctx.fillStyle = pp >= 0.3 ? "#45f5c2" : g.failFlash > 0 ? "#ff5580" : "#ffbe55";
+          ctx.fillText(pp >= 0.3 ? `✓ PATH CREATED • WALK! (${g.frozenTimer.toFixed(1)}s)` : "STOP GEAR & ALIGN BEAM (C)", lbl.x, lbl.y);
         }
       }
 
@@ -3197,9 +3315,10 @@
           const isTargeted = tGear && g.id === tGear.id;
           if (Math.abs(g.x - state.ch.x) < 18 || isTargeted) {
             if (Math.abs(g.x - state.ch.x) < 22) {
-              g.frozenTimer = 4.2; g.revealTimer = 4.2; froze++;
+              g.frozenTimer = 4.6; g.revealTimer = 4.6; g.beamLocked = true;
+              g.pathProgress = Math.max(g.pathProgress || 0, 0.36); froze++;
               burst(g.x, g.y + 0.5, g.z, "#45f5c2", 18);
-              popup(g.x, g.y + 2.4, g.z, isTargeted ? "❄ TARGET FROZEN!" : "❄ FROZEN!", "#45f5c2");
+              popup(g.x, g.y + 3.6, g.z, "✓ BEAM LOCKED • PATH CREATED!", "#45f5c2");
               if (!beamTarget || isTargeted) beamTarget = { tx: g.x, ty: g.y + 0.4, tz: g.z };
             }
           }
@@ -3224,7 +3343,7 @@
         },
         onLand: (c) => { Audio.land(); Camera3D.shake(0.12); addRing(c.x, c.y, c.z, "#d4f2ff", 2.2, 0.45); burst(c.x, c.y, c.z, "#dff6ff", 8); },
         onStep: (c) => { state.steps++; Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
-        onGearFail: (g, c) => { Audio.fail(); Camera3D.shake(0.28); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
+        onGearFail: (g, c) => { Audio.fail(); Camera3D.shake(0.28); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "STOP GEAR TO CREATE PATH (C)!", "#ff5580"); },
         onGearCross: (g, c) => { Audio.freeze(); state.score += 200; burst(c.x, c.y + 1, c.z, "#ffbe55", 16); popup(c.x, c.y + 2.8, c.z, "✦ +200 SAFE CROSS!", "#ffbe55"); },
         onFall: (c) => {
           Audio.fail();
@@ -3252,11 +3371,18 @@
           }
         }
 
-        // Update spinning gears
+        // Update spinning gears & dynamic light-bridge path creation (0 -> 1 when stopped/locked!)
         const gMul = Config.get().gearScale * state.world.level.gearSpeed;
         for (const g of state.world.gears) {
-          if (g.frozenTimer > 0) g.frozenTimer = Math.max(0, g.frozenTimer - dt);
-          else g.angle = Utils.wrapTau(g.angle + g.omega * g.dir * gMul * dt);
+          if (g.frozenTimer > 0) {
+            g.frozenTimer = Math.max(0, g.frozenTimer - dt);
+            g.beamLocked = true;
+            g.pathProgress = Math.min(1, (g.pathProgress || 0) + dt * 2.8);
+          } else {
+            g.beamLocked = false;
+            g.pathProgress = Math.max(0, (g.pathProgress || 0) - dt * 1.9);
+            g.angle = Utils.wrapTau(g.angle + g.omega * g.dir * gMul * dt);
+          }
           if (g.failFlash > 0) g.failFlash = Math.max(0, g.failFlash - dt * 2.8);
         }
 
