@@ -499,12 +499,7 @@ export class WorldBuilder3D {
       freezeHalo.visible = false;
       container.add(freezeHalo);
 
-      if (!this.isMobile) {
-        const gearLight = new THREE.PointLight(0x9be2ff, 2.0, 7.5, 1.5);
-        gearLight.position.set(0, 0.4, 2.2);
-        container.add(gearLight);
-      }
-
+      // Emissive rim, good arc, and freeze halo keep gears bright without extra per-pixel PointLight overhead
       group.add(container);
       handles.gears.set(g.id, { wheel, rimMat, pointerMat, goodMat, goodArc, freezeHalo });
     }

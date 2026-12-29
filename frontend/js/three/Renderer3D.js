@@ -30,7 +30,8 @@ export class Renderer3D {
     this.webglReady = false;
     this.isMobile = detectMobileDevice();
     this.bloomEnabled = !this.isMobile;
-    this.snowCount = this.isMobile ? 280 : 900;
+    this.snowCount = this.isMobile ? 180 : 450;
+    this._qualitySteppedDown = false;
 
     try {
       this.renderer = new THREE.WebGLRenderer({
@@ -94,15 +95,16 @@ export class Renderer3D {
   }
 
   _setupPostProcessing() {
-    const w = this.canvas.parentElement?.clientWidth || 1280;
-    const h = this.canvas.parentElement?.clientHeight || 720;
+    const w = Math.max(320, this.canvas.parentElement?.clientWidth || 1280);
+    const h = Math.max(240, this.canvas.parentElement?.clientHeight || 720);
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
+    // Half-resolution bloom cuts GPU fill-rate by ~75% with identical soft HDR glow
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(w, h),
-      0.28, // Crisp HDR glow without washing out bright snow surfaces
+      new THREE.Vector2(Math.max(160, Math.floor(w / 2)), Math.max(120, Math.floor(h / 2))),
+      0.28,
       0.55,
-      0.86  // High threshold so only vivid emissives glow
+      0.86
     );
     this.outputPass = new OutputPass();
     this.composer.addPass(this.renderPass);
@@ -111,15 +113,26 @@ export class Renderer3D {
   }
 
   setBloomEnabled(enabled) {
-    this.bloomEnabled = Boolean(enabled);
+    const want = Boolean(enabled) && !this.isMobile;
+    this.bloomEnabled = want;
     if (this.bloomEnabled && !this.composer) {
       this._setupPostProcessing();
     }
   }
 
   stepDownQuality() {
+    if (this._qualitySteppedDown) return;
+    this._qualitySteppedDown = true;
     this.bloomEnabled = false;
-    this.renderer?.setPixelRatio(1.0);
+    if (this.renderer) {
+      this.renderer.setPixelRatio(1.0);
+      this.renderer.shadowMap.enabled = false;
+    }
+    this.snowCount = Math.min(this.snowCount, 180);
+    if (this.snowPoints) {
+      this.snowPoints.geometry.setDrawRange(0, this.snowCount);
+    }
+    this.handleResize();
   }
 
   handleResize() {
@@ -135,7 +148,7 @@ export class Renderer3D {
       this.composer.setSize(w, h);
     }
     if (this.bloomPass) {
-      this.bloomPass.setSize(w, h);
+      this.bloomPass.setSize(Math.max(160, Math.floor(w / 2)), Math.max(120, Math.floor(h / 2)));
     }
   }
 
@@ -565,12 +578,31 @@ export class Renderer3D {
     this._renderFrame();
   }
 
+  _disposeLevelGroup(group) {
+    if (!group) return;
+    const sharedMats = new Set(Object.values(this.worldBuilder.mats || {}));
+    group.traverse((obj) => {
+      if (obj.geometry) {
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m && !sharedMats.has(m)) {
+            m.dispose();
+          }
+        }
+      }
+    });
+  }
+
   _ensureLevelBuilt(levelScene) {
     if (this.activeLevelId === levelScene.id && this.activeLevelGroup) {
       return;
     }
     if (this.activeLevelGroup) {
       this.scene.remove(this.activeLevelGroup);
+      this._disposeLevelGroup(this.activeLevelGroup);
     }
     const { group, handles } = this.worldBuilder.buildLevelGroup(levelScene);
     this.activeLevelGroup = group;
@@ -814,6 +846,7 @@ export class Renderer3D {
   }
 
   _updateSnow(dt, centerX, centerY, stormIntensity, windForce) {
+    if (dt <= 0) return;
     const pos = this.snowPoints.geometry.attributes.position.array;
     const speedY = 2.8 + stormIntensity * 4.5;
     const driftX = windForce * 0.045 - 0.65;

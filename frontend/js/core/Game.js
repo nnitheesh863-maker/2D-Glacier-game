@@ -154,7 +154,7 @@ export class Game {
 
     this.eventBus.on('settings:updated', (s) => {
       this.camera.reducedMotion = Boolean(s.reducedMotion);
-      this.renderer.setBloomEnabled?.(s.highGraphics !== false);
+      this.renderer.setBloomEnabled?.(s.highGraphics !== false && !this.renderer.isMobile);
     });
 
     this.eventBus.on('puzzle:flash', (payload) => {
