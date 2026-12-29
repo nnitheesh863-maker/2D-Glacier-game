@@ -1078,6 +1078,12 @@
         <span class="over-label">STROBE</span>
         <span class="over-cost" id="overstrobe-cost">SHIFT • 55</span>
       </button>
+      <button class="cmd-btn" id="btn-shutter-fire" title="Activate Aimable Shutter Disc Flash toward Spinning Gears (C)">
+        <span class="cmd-hotkey">C</span>
+        <span class="cmd-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3l3 6M21 12l-6 3M12 21l-3-6M3 12l6-3"/></svg></span>
+        <span class="cmd-name" id="shutter-btn-name">Shutter</span>
+        <span class="cmd-cost" id="shutter-btn-cost" style="color:var(--accent-strobe)">AUTO</span>
+      </button>
       <button class="cmd-btn" id="btn-strobe-mode" title="Cycle Strobe Optic Mode (TAB)">
         <span class="cmd-hotkey">TAB</span>
         <span class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></span>
@@ -1535,6 +1541,13 @@
         gearSafeAngleDeg: 52,
         gearGapAngleDeg: 38,
         gearGlowIntensity: 1.0,
+        shutterFreqHz: 2.0,
+        shutterPulseMs: 240,
+        shutterAimMode: "cursor",      // cursor | manual
+        shutterManualAngleDeg: 45,
+        shutterCooldownSec: 0.35,
+        shutterEnergyCost: 6,
+        shutterAutoPulse: true,
         showAfterimages: true,
         showSnowBokeh: true,
         cameraShake: 0.8,
@@ -1626,6 +1639,13 @@
         num("gearSafeAngleDeg", 25, 75);
         num("gearGapAngleDeg", 15, 65);
         num("gearGlowIntensity", 0.2, 1.6);
+        num("shutterFreqHz", 0.2, 8.0);
+        num("shutterPulseMs", 60, 550);
+        num("shutterManualAngleDeg", 0, 359);
+        num("shutterCooldownSec", 0.1, 2.5);
+        num("shutterEnergyCost", 0, 25);
+        bool("shutterAutoPulse");
+        if (["cursor", "manual"].includes(input.shutterAimMode)) next.shutterAimMode = input.shutterAimMode;
         bool("showAfterimages");
         bool("showSnowBokeh");
         bool("muted");
@@ -2385,6 +2405,8 @@
         const speedMul = Config.get().gearSpeedScale;
         for (const g of world.gears) {
           g.angle = wrapTau(g.angle + g.omega * g.dir * speedMul * dt);
+          if (g.revealTimer > 0) g.revealTimer = Math.max(0, g.revealTimer - dt);
+          if (g.syncScore === undefined) g.syncScore = 0;
           g.sparkTimer -= dt;
           if (g.sparkTimer <= 0 && sim) {
             g.sparkTimer = 0.7 + Math.random() * 1.1;
@@ -2447,6 +2469,8 @@
         const tau = Math.PI * 2;
         const period = tau / g.sectors;
         const rot = g.angle + g.phaseOffset;
+        const revRatio = Utils.clamp((g.revealTimer || 0) / 0.32, 0, 1);
+        const isSynced = (g.syncScore || 0) >= 0.78 && revRatio > 0.1;
 
         ctx.save();
 
@@ -2487,21 +2511,31 @@
               ctx.lineWidth = 1.6;
               ctx.stroke();
 
-              // Luminous SAFE sector strip (emerald-cyan)
+              // Luminous SAFE sector strip (glows brilliantly during Shutter Disc flash!)
               ctx.beginPath();
               ctx.arc(0, 0, g.outerR - 6, a0 + 0.05, aSafeEnd - 0.05);
-              ctx.strokeStyle = Utils.hexToRgba(th.teal, (0.72 + flash * 0.22) * glow);
-              ctx.lineWidth = 4.2;
+              ctx.strokeStyle = Utils.hexToRgba(th.teal, (0.28 + revRatio * 0.72 + flash * 0.14) * glow);
+              ctx.lineWidth = 3.2 + revRatio * 3.0;
               ctx.stroke();
 
-              // Danger GAP warning dashed arc (glowing coral-amber)
+              // Temporarily REVEALED dangerous GAP notch (faint mist between flashes, vivid glowing hazard when flashed!)
               ctx.beginPath();
-              ctx.setLineDash([5, 5]);
+              ctx.setLineDash([5, 4]);
               ctx.arc(0, 0, g.outerR - 5, aSafeEnd + 0.06, aGapEnd - 0.06);
-              ctx.strokeStyle = Utils.hexToRgba(th.danger, 0.58 * glow);
-              ctx.lineWidth = 2.2;
+              ctx.strokeStyle = Utils.hexToRgba(th.danger, (0.14 + revRatio * 0.86) * glow);
+              ctx.lineWidth = 1.6 + revRatio * 3.4;
               ctx.stroke();
               ctx.setLineDash([]);
+
+              // Filled translucent glowing hazard fan inside GAP notch when revealed by flash!
+              if (revRatio > 0.06) {
+                ctx.beginPath();
+                ctx.arc(0, 0, g.outerR - 1, aSafeEnd, aGapEnd);
+                ctx.arc(0, 0, g.innerR * 0.56, aGapEnd, aSafeEnd, true);
+                ctx.closePath();
+                ctx.fillStyle = Utils.hexToRgba(th.danger, revRatio * 0.30 * glow);
+                ctx.fill();
+              }
             }
 
             // Interlocking beveled gear teeth along the safe arc!
@@ -2555,6 +2589,24 @@
         ctx.beginPath(); ctx.arc(cx, topY, 22 * glow, 0, tau); ctx.fill();
         ctx.restore();
 
+        // Harmonic Resonance Sync ring & readout badge when Shutter Disc locks frequency!
+        if (revRatio > 0.12) {
+          ctx.save();
+          if (is4K) ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = Utils.hexToRgba(isSynced ? th.amber : th.strobe, revRatio * 0.72 * glow);
+          ctx.lineWidth = isSynced ? 3.2 : 1.8;
+          ctx.beginPath();
+          ctx.ellipse(cx, topY, g.outerR + 13, (g.outerR + 13) * TILT, 0, 0, tau);
+          ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.font = "800 10px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = isSynced ? th.amber : th.iceHighlight;
+          ctx.fillText(isSynced ? `SYNC ${Math.round((g.syncScore || 0) * 100)}% • LOCKED` : `REVEALED ${Math.round((g.syncScore || 0) * 100)}%`, cx, topY - g.outerR * TILT - 16);
+          ctx.restore();
+        }
+
         // Subtle rotation direction chevron above hub
         ctx.save();
         ctx.translate(cx, topY - 12);
@@ -2569,6 +2621,195 @@
       }
 
       return { update, sampleGearAt, draw, getSectorFrac };
+    })();
+
+    /* -------------------------------------------------------------------
+       7C. SHUTTER DISC SYSTEM — Aimable Slotted Optical Disc & Gear Sync
+       Emits directional strobe flashes toward spinning gears, temporarily
+       reveals hidden gap notches, tracks frequency sync, cooldown & energy
+       ------------------------------------------------------------------- */
+    const ShutterDiscSystem = (() => {
+      let aimAngle = -0.6;
+      let targetAngle = -0.6;
+      let discSpin = 0;
+      let freqTimer = 0;
+      let cooldownTimer = 0;
+      let pulseTimer = 0;
+      let beamAlpha = 0;
+      let aimedGearId = null;
+      let syncScore = 0;
+      let lastFlashCount = 0;
+      const beamHalfArc = 0.29;
+
+      function setCursorTarget(wx, wy) {
+        if (Config.get().shutterAimMode === "cursor") {
+          targetAngle = Math.atan2(wy, wx);
+        }
+      }
+
+      function computeSync(gear) {
+        if (!gear) return 0;
+        const cfg = Config.get();
+        const sectorHz = (gear.omega * cfg.gearSpeedScale * gear.sectors) / (Math.PI * 2);
+        if (sectorHz < 0.01) return 0;
+        const ratio = cfg.shutterFreqHz / sectorHz;
+        // Harmonic match near 0.5x, 1x, 2x, 3x, 4x sector frequency!
+        const nearest = Math.min(
+          Math.abs(ratio - 0.5), Math.abs(ratio - 1),
+          Math.abs(ratio - 2), Math.abs(ratio - 3), Math.abs(ratio - 4)
+        );
+        return Utils.clamp(1 - nearest * 1.45, 0, 1);
+      }
+
+      function fire(sim, isManual = false) {
+        const cfg = Config.get();
+        if (cooldownTimer > 0) return false;
+        if (isManual && sim && sim.mode === "playing" && sim.flux < cfg.shutterEnergyCost) {
+          AudioEngine.error();
+          EventBus.emit("toast", { text: `Need ${cfg.shutterEnergyCost} Flux for Shutter Flash`, tone: "amber" });
+          return false;
+        }
+        if (isManual && sim && sim.mode === "playing") {
+          sim.flux = Math.max(0, sim.flux - cfg.shutterEnergyCost);
+        }
+
+        const pulseSec = cfg.shutterPulseMs / 1000;
+        pulseTimer = pulseSec;
+        beamAlpha = 1.0;
+        cooldownTimer = isManual ? cfg.shutterCooldownSec : Math.min(cfg.shutterCooldownSec, (1 / cfg.shutterFreqHz) * 0.5);
+        lastFlashCount++;
+
+        let hits = 0;
+        if (sim && sim.world && sim.world.gears) {
+          for (const g of sim.world.gears) {
+            const ga = Math.atan2(g.y, g.x);
+            const diff = Math.abs(Utils.angleDiff(aimAngle, ga));
+            if (diff <= beamHalfArc + 0.16) {
+              g.revealTimer = pulseSec + 0.42;
+              g.syncScore = computeSync(g);
+              hits++;
+              if (sim.mode === "playing") {
+                sim.spawnBurst(g.x, g.y, g.syncScore >= 0.78 ? Config.theme().amber : Config.theme().strobe, 7, 85);
+              }
+            }
+          }
+          // Bonus reveal of enemies caught inside the directional shutter beam!
+          for (const e of sim.enemies) {
+            if (e.dead) continue;
+            const ea = Math.atan2(e.y, e.x);
+            if (Math.abs(Utils.angleDiff(aimAngle, ea)) <= beamHalfArc) {
+              e.litLevel = 1.0;
+              e.hitFlash = Math.max(e.hitFlash, 0.55);
+            }
+          }
+        }
+        if (sim && sim.mode === "playing") AudioEngine.strobeTick(isManual || hits > 0, hits);
+        return true;
+      }
+
+      function update(dt, sim) {
+        const cfg = Config.get();
+        if (cfg.shutterAimMode === "manual") {
+          targetAngle = (cfg.shutterManualAngleDeg * Math.PI) / 180;
+        }
+        aimAngle += Utils.angleDiff(aimAngle, targetAngle) * Math.min(1, dt * 11);
+        discSpin += cfg.shutterFreqHz * Math.PI * 2 * dt;
+
+        if (cooldownTimer > 0) cooldownTimer = Math.max(0, cooldownTimer - dt);
+        if (pulseTimer > 0) pulseTimer = Math.max(0, pulseTimer - dt);
+        beamAlpha = pulseTimer > 0 ? 1 : Math.max(0, beamAlpha - dt * 5.2);
+
+        // Identify closest gear inside aim cone & track live sync %
+        let bestGear = null, bestDiff = beamHalfArc + 0.2;
+        if (sim && sim.world && sim.world.gears) {
+          for (const g of sim.world.gears) {
+            const diff = Math.abs(Utils.angleDiff(aimAngle, Math.atan2(g.y, g.x)));
+            if (diff < bestDiff) { bestDiff = diff; bestGear = g; }
+          }
+        }
+        aimedGearId = bestGear ? bestGear.id : null;
+        syncScore = computeSync(bestGear);
+
+        // Auto-pulse shutter disc at configured frequency (Hz)
+        if (cfg.shutterAutoPulse) {
+          freqTimer += dt;
+          const interval = 1 / Math.max(0.4, cfg.shutterFreqHz);
+          if (freqTimer >= interval) {
+            freqTimer -= interval;
+            fire(sim, false);
+          }
+        }
+      }
+
+      function draw(ctx, sim, th, tx, ty, is4K) {
+        const TILT = Utils.TILT_Y;
+        const cx = tx(0), cy = ty(0, 44);
+        const beamLen = (sim.world ? sim.world.maxRadius : 340) + 125;
+        const glow = Config.get().gearGlowIntensity;
+
+        ctx.save();
+        // 1. Directional volumetric shutter searchlight beam targeting gears
+        const isFlashing = beamAlpha > 0.04;
+        ctx.save();
+        ctx.translate(cx, ty(0, 10));
+        ctx.scale(1, TILT);
+        ctx.globalCompositeOperation = "lighter";
+        const bg = ctx.createRadialGradient(0, 0, 18, 0, 0, beamLen);
+        const beamCol = syncScore >= 0.78 ? th.amber : th.strobe;
+        const strength = isFlashing ? (0.18 + beamAlpha * 0.34) * glow : 0.075;
+        bg.addColorStop(0, Utils.hexToRgba(beamCol, strength));
+        bg.addColorStop(0.65, Utils.hexToRgba(beamCol, strength * 0.42));
+        bg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, beamLen, aimAngle - beamHalfArc, aimAngle + beamHalfArc);
+        ctx.closePath();
+        ctx.fillStyle = bg;
+        ctx.fill();
+
+        // Crisp optical aiming rails
+        ctx.strokeStyle = Utils.hexToRgba(beamCol, isFlashing ? 0.65 : 0.24);
+        ctx.lineWidth = isFlashing ? 2.0 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aimAngle - beamHalfArc) * beamLen, Math.sin(aimAngle - beamHalfArc) * beamLen);
+        ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aimAngle + beamHalfArc) * beamLen, Math.sin(aimAngle + beamHalfArc) * beamLen);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Rotating 3D Slotted Optical Shutter Disc mounted on Core Spire!
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(aimAngle);
+        // Slotted brass aperture wheel floating ahead of Core Spire
+        ctx.save();
+        ctx.translate(22, 0);
+        ctx.scale(0.52, 1);
+        ctx.rotate(discSpin);
+        ctx.fillStyle = "#1b364d";
+        ctx.strokeStyle = "#e8be70";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 4 glowing shutter slits
+        ctx.fillStyle = isFlashing ? "#ffffff" : th.strobe;
+        for (let i = 0; i < 4; i++) {
+          ctx.save(); ctx.rotate((i * Math.PI) / 2);
+          ctx.fillRect(5, -2.5, 9, 5);
+          ctx.restore();
+        }
+        ctx.restore();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      return {
+        setCursorTarget, fire, update, draw, computeSync,
+        getAimAngle: () => aimAngle,
+        getSyncScore: () => syncScore,
+        getCooldown: () => cooldownTimer,
+        getBeamAlpha: () => beamAlpha,
+        getAimedGearId: () => aimedGearId,
+        getFlashCount: () => lastFlashCount
+      };
     })();
 
     /* -------------------------------------------------------------------
@@ -3570,6 +3811,7 @@
         sim.time += dt;
         StroboscopeSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         GearSystem.update(sim.world, sim.mode === "paused" ? 0 : dt, sim);
+        ShutterDiscSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         sim.screenShake = Math.max(0, sim.screenShake - rawDt * 24);
 
         if (sim.mode === "title") {
@@ -4394,8 +4636,9 @@
           if (inView(br.midX, br.midY)) AlpineArt.drawIceBridge(ctx, br, sim, th, flash, tx, ty);
         }
 
-        // 9. Volumetric Strobe Waves & Sector Cone
+        // 9. Volumetric Strobe Waves, Sector Cone & Aimable Shutter Disc Beam
         drawStrobeOptics3D(sim, th, cfg, flash, isOver, safe, tx, ty);
+        ShutterDiscSystem.draw(ctx, sim, th, tx, ty, is4K);
 
         if (sim.mode === "playing") drawSpawnArrows3D(sim, th, tx, ty);
         if (cfg.showRangeRings) drawRangeRings3D(sim, th, tx, ty);
@@ -4940,6 +5183,7 @@
         }
         const wp = Renderer.screenToWorld(e.clientX, e.clientY);
         StroboscopeSystem.setTargetAngle(wp.x, wp.y);
+        ShutterDiscSystem.setCursorTarget(wp.x, wp.y);
         if (Simulation.sim.world) Simulation.sim.hoverHex = Simulation.sim.world.getTileAtWorld(wp.x, wp.y);
         if (panning) {
           Renderer.cam.targetX -= (e.clientX - lastPtr.x) / Renderer.cam.zoom;
@@ -5023,6 +5267,9 @@
         else if (e.code === "KeyV" && sim.mode === "playing") {
           ExplorerSystem.triggerVictory(sim.explorer, 1.8);
           AudioEngine.victory();
+        }
+        else if (e.code === "KeyC" && sim.mode === "playing") {
+          ShutterDiscSystem.fire(sim, true);
         }
         else if (e.code === "Tab") { e.preventDefault(); EventBus.emit("action:cycleMode"); }
         else if (e.code === "KeyF") Renderer.fitCamera(sim.world, false);
@@ -5195,6 +5442,7 @@
         }));
         document.querySelectorAll("[data-train]").forEach(b => b.addEventListener("click", () => { AudioEngine.unlock(); Simulation.trainUnit(b.dataset.train); }));
         $("btn-overstrobe").addEventListener("click", () => { AudioEngine.unlock(); Simulation.triggerOverStrobe(); });
+        $("btn-shutter-fire").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.fire(Simulation.sim, true); syncAll(); });
         $("btn-strobe-mode").addEventListener("click", cycleStrobeMode);
         $("btn-cancel-mode").addEventListener("click", () => { Simulation.sim.buildTool = null; syncAll(); });
 
@@ -5281,8 +5529,15 @@
           addCheck("muted", "Mute Audio");
         } else if (activeCfgTab === "optics") {
           addSelect("sweepMode", "Strobe Sweep Mode", Object.entries(Config.STROBE_MODES).map(([k, v]) => [k, `${v.label} — ${v.desc}`]));
+          addRange("shutterFreqHz", "Shutter Flash Frequency", 0.2, 8.0, 0.05, v => `${v.toFixed(2)} Hz`);
+          addRange("shutterPulseMs", "Flash Pulse Duration", 60, 550, 10, v => `${Math.round(v)} ms`);
+          addSelect("shutterAimMode", "Shutter Aim Mode", [["cursor", "Track Mouse Cursor"], ["manual", "Manual Angle Slider"]]);
+          addRange("shutterManualAngleDeg", "Manual Aim Direction", 0, 359, 1, v => `${Math.round(v)}°`);
+          addRange("shutterCooldownSec", "Flash Cooldown", 0.1, 2.5, 0.05, v => `${v.toFixed(2)}s`);
+          addRange("shutterEnergyCost", "Manual Flash Energy (Flux)", 0, 25, 1, v => `${Math.round(v)} Flux`);
+          addCheck("shutterAutoPulse", "Auto-Pulse Shutter Disc");
           addRange("strobeBPM", "Base Strobe Tempo", 30, 150, 2, v => `${v} BPM`);
-          addRange("dutyCycle", "Shutter Duty Cycle", 0.1, 0.65, 0.02, v => `${Math.round(v * 100)}%`);
+          addRange("dutyCycle", "Global Duty Cycle", 0.1, 0.65, 0.02, v => `${Math.round(v * 100)}%`);
           addRange("flashIntensity", "Flash Intensity", 0.15, 1, 0.05, v => `${Math.round(v * 100)}%`);
           addRange("afterimageFrames", "Ghost Frame Count", 0, 8, 1, v => `${v} frames`);
           addRange("afterimageDecay", "Ghost Persistence", 0.35, 0.9, 0.05, v => `${Math.round(v * 100)}%`);
@@ -5351,6 +5606,10 @@
         const spec = StroboscopeSystem.modeSpec();
         $("strobe-bpm-label").textContent = `${Math.round(StroboscopeSystem.effectiveBPM())} BPM`;
         $("strobe-mode-label").textContent = spec.label; $("dock-mode-name").textContent = spec.label;
+        const sc = Math.round(ShutterDiscSystem.getSyncScore() * 100);
+        const cd = ShutterDiscSystem.getCooldown();
+        $("shutter-btn-cost").textContent = cd > 0.05 ? `${cd.toFixed(1)}s` : `${sc}% SYNC`;
+        $("shutter-btn-name").textContent = ShutterDiscSystem.getAimedGearId() ? "Locked" : "Shutter";
         $("strobe-dot").classList.toggle("is-over", StroboscopeSystem.isOverActive());
         $("strobe-dot").classList.toggle("is-flashing", StroboscopeSystem.getFlash() > 0.65);
 
