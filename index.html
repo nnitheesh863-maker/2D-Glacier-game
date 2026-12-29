@@ -682,7 +682,222 @@
         padding: 0 6px;
       }
       #disc-sync-badge.is-locked { color: var(--accent-amber); text-shadow: 0 0 10px rgba(255,190,85,0.6); }
+
+      /* Progressive On-Screen Tutorial Card (Top-Left) */
+      #tutorial-hud {
+        position: fixed;
+        top: 66px;
+        left: 12px;
+        width: min(286px, calc(100vw - 24px));
+        padding: 11px 13px;
+        border-radius: var(--radius-md);
+        z-index: var(--z-hud);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .tut-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tut-kicker {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: var(--accent-strobe);
+        text-transform: uppercase;
+      }
+      .tut-skip {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+      .tut-skip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+      .tut-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tut-body {
+        font-size: 11.5px;
+        line-height: 1.44;
+        color: var(--text-secondary);
+      }
+      .tut-steps {
+        display: flex;
+        gap: 5px;
+        margin-top: 2px;
+      }
+      .tut-dot {
+        flex: 1;
+        height: 4px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.12);
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+      }
+      .tut-dot.is-done { background: var(--accent-teal); box-shadow: 0 0 8px var(--accent-teal); }
+      .tut-dot.is-active { background: var(--accent-strobe); box-shadow: 0 0 10px var(--accent-strobe); }
+
+      /* Multi-Section Coordination Tracker HUD (Levels 2–5) */
+      #coord-hud {
+        position: fixed;
+        top: 66px;
+        left: 12px;
+        width: min(278px, calc(100vw - 24px));
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        z-index: var(--z-hud);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .coord-pills {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .coord-pill {
+        padding: 3px 4px;
+        border-radius: 5px;
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        font-weight: 800;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+      }
+      .coord-pill.is-ok {
+        background: rgba(69, 245, 194, 0.18);
+        border-color: var(--accent-teal);
+        color: var(--accent-teal);
+        box-shadow: 0 0 8px rgba(69, 245, 194, 0.25);
+      }
+      .coord-pill.is-hot {
+        background: rgba(255, 190, 85, 0.2);
+        border-color: var(--accent-amber);
+        color: var(--accent-amber);
+      }
+
+      /* Progressive On-Screen Tutorial Card (Top-Left) */
+      #tutorial-hud {
+        position: fixed;
+        top: 66px;
+        left: 12px;
+        width: min(286px, calc(100vw - 24px));
+        padding: 11px 13px;
+        border-radius: var(--radius-md);
+        z-index: var(--z-hud);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .tut-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .tut-kicker {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: var(--accent-strobe);
+        text-transform: uppercase;
+      }
+      .tut-skip {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+      .tut-skip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+      .tut-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tut-body {
+        font-size: 11.5px;
+        line-height: 1.44;
+        color: var(--text-secondary);
+      }
+      .tut-steps {
+        display: flex;
+        gap: 5px;
+        margin-top: 2px;
+      }
+      .tut-dot {
+        flex: 1;
+        height: 4px;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.12);
+        transition: background 0.25s ease, box-shadow 0.25s ease;
+      }
+      .tut-dot.is-done { background: var(--accent-teal); box-shadow: 0 0 8px var(--accent-teal); }
+      .tut-dot.is-active { background: var(--accent-strobe); box-shadow: 0 0 10px var(--accent-strobe); }
+
+      /* Multi-Section Coordination Tracker HUD (Levels 2–5) */
+      #coord-hud {
+        position: fixed;
+        top: 66px;
+        left: 12px;
+        width: min(278px, calc(100vw - 24px));
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        z-index: var(--z-hud);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .coord-pills {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .coord-pill {
+        padding: 3px 4px;
+        border-radius: 5px;
+        font-family: var(--font-mono);
+        font-size: 8.5px;
+        font-weight: 800;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+      }
+      .coord-pill.is-ok {
+        background: rgba(69, 245, 194, 0.18);
+        border-color: var(--accent-teal);
+        color: var(--accent-teal);
+        box-shadow: 0 0 8px rgba(69, 245, 194, 0.25);
+      }
+      .coord-pill.is-hot {
+        background: rgba(255, 190, 85, 0.2);
+        border-color: var(--accent-amber);
+        color: var(--accent-amber);
+      }
       @media (max-width: 720px) {
+        #tutorial-hud { top: 94px; left: 8px; width: min(260px, calc(100vw - 16px)); padding: 9px 11px; }
         #disc-hud { overflow-x: auto; bottom: 72px; }
       }
       #event-banner {
@@ -1066,6 +1281,60 @@
 
   <div id="event-banner" class="glass-panel crystal-frame" role="status"></div>
 
+  <!-- Progressive On-Screen Tutorial Card (Beginner Level 1 Onboarding) -->
+  <aside id="tutorial-hud" class="glass-panel crystal-frame is-hidden" aria-label="Interactive tutorial instructions">
+    <div class="tut-head">
+      <span class="tut-kicker" id="tut-kicker">STEP 1 / 6 • TRAINING</span>
+      <button id="btn-tut-skip" class="tut-skip" title="Hide tutorial">SKIP</button>
+    </div>
+    <div class="tut-title" id="tut-title">Move &amp; Jump</div>
+    <div class="tut-body" id="tut-body">Press <b>A/D</b> (or Arrows) to walk and <b>SPACE</b> to jump across the glacier!</div>
+    <div class="tut-steps" id="tut-dots"></div>
+  </aside>
+
+  <!-- Multi-Section Coordination Challenge Tracker (Levels 2–5) -->
+  <aside id="coord-hud" class="glass-panel crystal-frame is-hidden" aria-label="Section synchronization objectives">
+    <div class="tut-head">
+      <span class="tut-kicker" id="coord-kicker">SECTIONS 0 / 2</span>
+      <span id="coord-disc-tag" style="font-family:var(--font-mono);font-size:9px;color:var(--accent-amber);font-weight:800;">USE D1</span>
+    </div>
+    <div class="tut-title" id="coord-title">Coordinate Next Section</div>
+    <div class="coord-pills">
+      <span class="coord-pill" id="cp-disc">DISC</span>
+      <span class="coord-pill" id="cp-gear">GEAR</span>
+      <span class="coord-pill" id="cp-spot">SPOT</span>
+      <span class="coord-pill" id="cp-cross">CROSS</span>
+    </div>
+    <div class="tut-steps" id="coord-dots"></div>
+  </aside>
+
+  <!-- Progressive On-Screen Tutorial Card (Beginner Level 1 Onboarding) -->
+  <aside id="tutorial-hud" class="glass-panel crystal-frame is-hidden" aria-label="Interactive tutorial instructions">
+    <div class="tut-head">
+      <span class="tut-kicker" id="tut-kicker">STEP 1 / 6 • TRAINING</span>
+      <button id="btn-tut-skip" class="tut-skip" title="Hide tutorial">SKIP</button>
+    </div>
+    <div class="tut-title" id="tut-title">Move &amp; Jump</div>
+    <div class="tut-body" id="tut-body">Press <b>A/D</b> (or Arrows) to walk and <b>SPACE</b> to jump across the glacier!</div>
+    <div class="tut-steps" id="tut-dots"></div>
+  </aside>
+
+  <!-- Multi-Section Coordination Challenge Tracker (Levels 2–5) -->
+  <aside id="coord-hud" class="glass-panel crystal-frame is-hidden" aria-label="Section synchronization objectives">
+    <div class="tut-head">
+      <span class="tut-kicker" id="coord-kicker">SECTIONS 0 / 2</span>
+      <span id="coord-disc-tag" style="font-family:var(--font-mono);font-size:9px;color:var(--accent-amber);font-weight:800;">USE D1</span>
+    </div>
+    <div class="tut-title" id="coord-title">Coordinate Next Section</div>
+    <div class="coord-pills">
+      <span class="coord-pill" id="cp-disc">DISC</span>
+      <span class="coord-pill" id="cp-gear">GEAR</span>
+      <span class="coord-pill" id="cp-spot">SPOT</span>
+      <span class="coord-pill" id="cp-cross">CROSS</span>
+    </div>
+    <div class="tut-steps" id="coord-dots"></div>
+  </aside>
+
   <div id="hover-readout" class="glass-panel is-hidden">
     <strong id="hover-title">HEX 0, 0</strong>
     <span id="hover-sub">Solid Glacier • Lit</span>
@@ -1438,12 +1707,13 @@
       const LEVELS = [
         {
           id: 1, code: "SECTOR 01", name: "Frostbreak Outpost",
-          subtitle: "Glacial Fjord • Twilight Blue",
-          brief: "Calm fjord shelf with rich veins near the Core Spire. Master strobe-crit timing and early harvesting.",
+          subtitle: "Guided Training • Twilight Blue",
+          brief: "Beginner-friendly glacial shelf. Advanced shearing hazards disabled initially—learn movement, shutter sync, gear freeze, and reach the exit!",
           mapPreset: "fjord", difficulty: "expedition", theme: "polar", seed: 40721,
-          maxWaves: 6, strobeBPM: 70, iceFractureRate: 0.55, waveScale: 0.9, prepSeconds: 18,
-          threat: "LOW", accent: "#5be9ff", gradA: "#0a2f52", gradB: "#1974a8",
-          hazards: { lanes: 1, cycleSec: 11.0, warnSec: 2.6, speed: 290, damage: 14, knockback: 235, width: 64 }
+          maxWaves: 6, strobeBPM: 66, iceFractureRate: 0.0, waveScale: 0.72, prepSeconds: 32,
+          threat: "SAFE", accent: "#5be9ff", gradA: "#0a2f52", gradB: "#1974a8",
+          hazards: { lanes: 0, cycleSec: 12.0, warnSec: 3.0, speed: 260, damage: 10, knockback: 200, width: 60 },
+          gearSpeedMul: 0.65, isTutorial: true
         },
         {
           id: 2, code: "SECTOR 02", name: "Prism Archipelago",
@@ -2532,7 +2802,8 @@
 
       function update(world, dt, sim) {
         if (!world || !world.gears) return;
-        const speedMul = Config.get().gearSpeedScale;
+        const lvlMul = Config.getLevel()?.gearSpeedMul || 1.0;
+        const speedMul = Config.get().gearSpeedScale * lvlMul;
         for (const g of world.gears) {
           if (g.frozenTimer > 0) {
             g.frozenTimer = Math.max(0, g.frozenTimer - dt);
@@ -3953,6 +4224,9 @@
         sim.explorer = ExplorerSystem.create(0, 68, 14);
         ShutterDiscSystem.initForWorld(sim.world);
         ShearingSnowSystem.initForLevel(Config.getLevel(), sim.world);
+        CoordinationSystem.initForLevel(Config.getLevel(), sim.world);
+        TutorialAndExitSystem.initForLevel(Config.getLevel(), sim.world);
+        TutorialAndExitSystem.initForLevel(Config.getLevel(), sim.world);
 
         StroboscopeSystem.reset();
         EventBus.emit("sim:reset", sim);
@@ -4185,6 +4459,9 @@
         ShutterDiscSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         VisibilityLightingSystem.update(sim.mode === "paused" ? 0 : dt);
         ShearingSnowSystem.update(sim.mode === "paused" ? 0 : dt, sim);
+        CoordinationSystem.update(sim.mode === "paused" ? 0 : dt, sim);
+        TutorialAndExitSystem.update(sim.mode === "paused" ? 0 : dt, sim);
+        TutorialAndExitSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         sim.screenShake = Math.max(0, sim.screenShake - rawDt * 24);
 
         if (sim.mode === "title") {
@@ -5070,7 +5347,9 @@
           if (!u.dead) punchCircle(u.x, u.y, 8, u.type === "scout" ? 130 : 75, 0.88);
         }
 
-        // 5. Flashed Spinning Gears & Glowing Crystal Veins
+        // 5. Flashed Spinning Gears, Glowing Exit Portal & Crystal Veins
+        const ep = typeof TutorialAndExitSystem !== "undefined" ? TutorialAndExitSystem.getExitPortal() : null;
+        if (ep) punchCircle(ep.x, ep.y, ep.z, 108, 0.96);
         if (sim.world?.gears) {
           for (const g of sim.world.gears) {
             const rev = Utils.clamp((g.revealTimer || 0) / 0.3, 0, 1);
@@ -5334,6 +5613,788 @@
     })();
 
     /* -------------------------------------------------------------------
+       9F. TUTORIAL & EXIT PORTAL SYSTEM
+           Progressive 6-step onboarding + Glowing 3D Extraction Finale
+       ------------------------------------------------------------------- */
+    const TutorialAndExitSystem = (() => {
+      const STEPS = [
+        {
+          id: "move", title: "Move & Jump",
+          body: "Press <b>A / D</b> (or Arrows) to walk and <b>SPACE</b> to leap over the snow."
+        },
+        {
+          id: "select", title: "Select & Interact",
+          body: "Click a <b>Shutter Disc (D1/D2/D3)</b>, press <b>Z</b>, or walk up to one."
+        },
+        {
+          id: "aim", title: "Aim at a Spinning Gear",
+          body: "Move your cursor or click <b>⌖ GEAR</b> / <b>J &amp; L</b> to lock onto a cryo-brass gear."
+        },
+        {
+          id: "flash", title: "Flash & Freeze Gear",
+          body: "Press <b>C</b> (or <b>⚡ FLASH</b>) to reveal gaps and <b>freeze-lock</b> the gear!"
+        },
+        {
+          id: "board", title: "Safe Gear Boarding",
+          body: "Wait until a gear glows <b>❄ FROZEN</b>, then safely step or jump onto it!"
+        },
+        {
+          id: "exit", title: "Reach the Exit Portal",
+          body: "Advance to the glowing <b>Extraction Portal</b> on the far ridge to complete the level!"
+        }
+      ];
+
+      let active = false;
+      let skipped = false;
+      let stepIdx = 0;
+      let flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
+      let exitPortal = null;
+      let completionTimer = 0;
+      let completionPending = false;
+      let startDiscIdx = 0;
+
+      function initForLevel(level, world) {
+        skipped = false;
+        active = !!level?.isTutorial;
+        stepIdx = 0;
+        flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
+        completionTimer = 0;
+        completionPending = false;
+        startDiscIdx = ShutterDiscSystem.getSelectedIdx();
+
+        // Place glowing 3D Exit Portal on an accessible solid outer ridge platform
+        const farCands = world ? world.tileList.filter(t => t.iceType !== "abyss" && t.distFromCore >= 3 && !t.structureId) : [];
+        farCands.sort((a, b) => (b.x + Math.abs(b.y) * -0.4) - (a.x + Math.abs(a.y) * -0.4));
+        const pick = farCands[0] || world?.getTile(2, 0) || null;
+        exitPortal = pick
+          ? { x: pick.x, y: pick.y, z: pick.elevZ, key: pick.key, radius: 34, pulse: 0 }
+          : { x: 180, y: 0, z: 6, key: null, radius: 34, pulse: 0 };
+
+        syncHUD();
+      }
+
+      function skip() {
+        skipped = true;
+        active = false;
+        syncHUD();
+      }
+
+      function advanceIf(cond) {
+        if (!cond || stepIdx >= STEPS.length - 1) return;
+        stepIdx++;
+        AudioEngine.pickup();
+        EventBus.emit("toast", { text: `✓ Step complete! Next: ${STEPS[stepIdx].title}`, tone: "teal" });
+        syncHUD();
+      }
+
+      function syncHUD() {
+        const el = document.getElementById("tutorial-hud");
+        if (!el) return;
+        const show = active && !skipped && Simulation.sim.mode === "playing";
+        el.classList.toggle("is-hidden", !show);
+        if (!show) return;
+        const cur = STEPS[stepIdx];
+        document.getElementById("tut-kicker").textContent = `STEP ${stepIdx + 1} / ${STEPS.length} • TRAINING`;
+        document.getElementById("tut-title").textContent = cur.title;
+        document.getElementById("tut-body").innerHTML = cur.body;
+        const dots = document.getElementById("tut-dots");
+        dots.innerHTML = STEPS.map((_, i) =>
+          `<span class="tut-dot ${i < stepIdx ? "is-done" : i === stepIdx ? "is-active" : ""}"></span>`
+        ).join("");
+      }
+
+      function triggerCompletion(sim) {
+        if (completionPending) return;
+        completionPending = true;
+        completionTimer = 1.25;
+        sim.mode = "victory";
+        ExplorerSystem.triggerVictory(sim.explorer);
+        AudioEngine.victory();
+        // Big celebratory golden-cyan burst & triple rings!
+        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().amber, 34, 185);
+        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().teal, 28, 155);
+        for (let i = 0; i < 3; i++) {
+          sim.particles.push({
+            kind: "ring", x: exitPortal.x, y: exitPortal.y,
+            r: 12 + i * 16, maxR: 120 + i * 34, life: 0.72 + i * 0.14, maxLife: 0.86,
+            color: i % 2 === 0 ? Config.theme().amber : Config.theme().teal
+          });
+        }
+        sim.addPopup(exitPortal.x, exitPortal.y - 48, "✦ LEVEL COMPLETE!", Config.theme().amber, 1.3);
+        Simulation.showBanner("✦ EXTRACTION COMPLETE — SECTOR CLEARED!", "teal", 2.8);
+        // Smooth celebratory camera zoom framing Explorer + Portal
+        Renderer.cam.targetX = exitPortal.x;
+        Renderer.cam.targetY = exitPortal.y;
+        Renderer.cam.targetZoom = Math.min(1.55, Math.max(1.1, Renderer.cam.zoom * 1.25));
+        syncHUD();
+      }
+
+      function update(dt, sim) {
+        if (!exitPortal) return;
+        exitPortal.pulse += dt;
+
+        // Finish celebration beat before opening Result Modal
+        if (completionPending) {
+          completionTimer -= dt;
+          if (completionTimer <= 0) {
+            completionPending = false;
+            const lvlId = sim.activeLevelId;
+            const stars = 3; // Reaching the exit awards full mastery on training/extraction clear!
+            Config.recordLevelStars(lvlId, stars);
+            EventBus.emit("game:end", { outcome: "victory", stars, levelId: lvlId, stats: { ...sim.stats }, wave: sim.wave });
+          }
+          return;
+        }
+
+        if (sim.mode !== "playing") return;
+        const ex = sim.explorer;
+
+        // Track real player actions for progressive tutorial steps
+        if (active && !skipped && ex) {
+          if (Math.hypot(ex.vx, ex.vy) > 28) flags.moved = true;
+          if (!ex.grounded && ex.vz > 60) flags.jumped = true;
+          if (ShutterDiscSystem.getSelectedIdx() !== startDiscIdx || ShutterDiscSystem.getDiscs().some(d => d.nearExplorer)) flags.selected = true;
+          if (ShutterDiscSystem.getAimedGearId()) flags.aimed = true;
+          if (sim.world?.gears?.some(g => (g.frozenTimer || 0) > 0)) flags.flashed = true;
+          if (ex.successTimer > 0) flags.boarded = true;
+
+          if (stepIdx === 0) advanceIf(flags.moved && flags.jumped);
+          else if (stepIdx === 1) advanceIf(flags.selected);
+          else if (stepIdx === 2) advanceIf(flags.aimed);
+          else if (stepIdx === 3) advanceIf(flags.flashed);
+          else if (stepIdx === 4) advanceIf(flags.boarded);
+        }
+
+        // Check Explorer reaching glowing 3D Exit Portal (requires all sections linked on Levels 2–5!)
+        if (ex && Utils.dist(ex.x, ex.y, exitPortal.x, exitPortal.y) <= exitPortal.radius + 10) {
+          if (typeof CoordinationSystem !== "undefined" && !CoordinationSystem.isExitUnlocked()) {
+            const dx = ex.x - exitPortal.x, dy = ex.y - exitPortal.y, d = Math.hypot(dx, dy) || 1;
+            ex.x = exitPortal.x + (dx / d) * (exitPortal.radius + 14);
+            ex.y = exitPortal.y + (dy / d) * (exitPortal.radius + 14);
+            ex.vx = (dx / d) * 140; ex.vy = (dy / d) * 140;
+            AudioEngine.fail();
+            EventBus.emit("toast", { text: `Link all sections (${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}) to unlock Exit!`, tone: "amber" });
+          } else {
+            triggerCompletion(sim);
+          }
+        }
+      }
+
+      function drawExitPortal(ctx, sim, th, tx, ty, is4K) {
+        if (!exitPortal) return;
+        const TILT = Utils.TILT_Y;
+        const cx = tx(exitPortal.x), baseY = ty(exitPortal.y, exitPortal.z);
+        const t = exitPortal.pulse;
+        const glowBoost = (active && stepIdx >= 5) ? 1.35 : 0.9;
+
+        ctx.save();
+        // Volumetric skyward golden-teal extraction pillar
+        ctx.save();
+        if (is4K) ctx.globalCompositeOperation = "lighter";
+        const pg = ctx.createLinearGradient(cx, baseY, cx, baseY - 210);
+        pg.addColorStop(0, Utils.hexToRgba(th.teal, 0.34 * glowBoost));
+        pg.addColorStop(0.55, Utils.hexToRgba(th.amber, 0.14 * glowBoost));
+        pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, baseY); ctx.lineTo(cx - 42, baseY - 210);
+        ctx.lineTo(cx + 42, baseY - 210); ctx.lineTo(cx + 22, baseY);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Swirling ground extraction rings
+        for (let i = 0; i < 3; i++) {
+          const r = 16 + ((t * 18 + i * 11) % 30);
+          const a = (1 - (r - 16) / 30) * 0.72 * glowBoost;
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY, r, r * TILT, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = Utils.hexToRgba(i % 2 === 0 ? th.teal : th.amber, a);
+          ctx.lineWidth = 2.4; ctx.stroke();
+        }
+
+        // Twin beveled ice-brass portal pylons + glowing archway
+        const drawPylon = (ox) => {
+          ctx.fillStyle = "#163854"; ctx.strokeStyle = "#e8be70"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(cx + ox - 4, baseY - 46, 8, 46, 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = th.teal; ctx.fillRect(cx + ox - 1.5, baseY - 40, 3, 28);
+        };
+        drawPylon(-20); drawPylon(20);
+        ctx.beginPath(); ctx.ellipse(cx, baseY - 46, 22, 10, 0, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = th.amber; ctx.lineWidth = 3.2; ctx.stroke();
+
+        // Crisp floating beacon label (shows locked seal on Levels 2–5 until all sections linked!)
+        const unlocked = typeof CoordinationSystem === "undefined" || CoordinationSystem.isExitUnlocked();
+        ctx.font = "900 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = unlocked ? th.amber : th.danger;
+        const lbl = unlocked ? "EXIT PORTAL" : `LOCKED ${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}`;
+        ctx.fillText(lbl, cx, baseY - 62 - Math.sin(t * 3.5) * 3);
+        ctx.restore();
+      }
+
+      return {
+        initForLevel, skip, syncHUD, update, drawExitPortal, triggerCompletion,
+        getExitPortal: () => exitPortal,
+        getStepIdx: () => stepIdx,
+        getStepCount: () => STEPS.length,
+        isActive: () => active && !skipped,
+        isCompleting: () => completionPending
+      };
+    })();
+
+    /* -------------------------------------------------------------------
+       9G. COORDINATION SYSTEM — Multi-Section Sync Puzzle (Levels 2–5)
+           Requires: Shutter Disc Selection + Frequency/Gear Freeze +
+                     Rotating Spotlight Timing + Safe Explorer Crossing
+       ------------------------------------------------------------------- */
+    const CoordinationSystem = (() => {
+      let sections = [];
+      let lockToastCd = 0;
+
+      function initForLevel(level, world) {
+        sections = [];
+        lockToastCd = 0;
+        if (!level || level.isTutorial || !world?.gears?.length) { syncHUD(); return; }
+        const count = level.id === 2 ? 2 : level.id === 3 ? 2 : level.id === 4 ? 3 : 4;
+        const discs = ShutterDiscSystem.getDiscs();
+        for (let i = 0; i < Math.min(count, world.gears.length); i++) {
+          const g = world.gears[i];
+          const reqDiscIdx = i % Math.max(1, discs.length);
+          // Anchor safe relay checkpoint node right beside the gear
+          const ang = Math.atan2(-g.y, -g.x);
+          const cx = g.x + Math.cos(ang) * (g.outerR + 28);
+          const cy = g.y + Math.sin(ang) * (g.outerR + 28);
+          sections.push({
+            id: `sec_${i + 1}`,
+            label: `SECTION 0${i + 1}`,
+            gearId: g.id,
+            discIdx: reqDiscIdx,
+            discShort: discs[reqDiscIdx]?.short || `D${reqDiscIdx + 1}`,
+            x: cx, y: cy, z: g.elevZ,
+            discOk: false, gearOk: false, spotOk: false, linked: false,
+            spotWindowTimer: 0, glowPulse: 0
+          });
+        }
+        syncHUD();
+      }
+
+      const isExitUnlocked = () => sections.length === 0 || sections.every(s => s.linked);
+      const getSections = () => sections;
+      const getLinkedCount = () => sections.filter(s => s.linked).length;
+
+      function isSpotlightOn(wx, wy) {
+        const spotA = VisibilityLightingSystem.getSpotAngle();
+        const pa = Math.atan2(wy, wx);
+        const d1 = Math.abs(Utils.angleDiff(spotA, pa));
+        const d2 = Math.abs(Utils.angleDiff(spotA + Math.PI, pa));
+        return Math.min(d1, d2) <= 0.42;
+      }
+
+      function update(dt, sim) {
+        if (!sections.length || sim.mode !== "playing") return;
+        if (lockToastCd > 0) lockToastCd = Math.max(0, lockToastCd - dt);
+        const ex = sim.explorer;
+        const selDisc = ShutterDiscSystem.getSelectedIdx();
+        const allWereDone = isExitUnlocked();
+
+        for (const sec of sections) {
+          sec.glowPulse += dt;
+          if (sec.linked) continue;
+          const g = sim.world?.gears?.find(x => x.id === sec.gearId);
+          sec.discOk = selDisc === sec.discIdx;
+          sec.gearOk = !!(g && GearSystem.isGearFrozen(g));
+          const spotNow = isSpotlightOn(sec.x, sec.y) || StroboscopeSystem.isOverActive();
+          if (spotNow) sec.spotWindowTimer = 1.6; // generous 1.6s grace window once spotlight sweeps past!
+          else if (sec.spotWindowTimer > 0) sec.spotWindowTimer = Math.max(0, sec.spotWindowTimer - dt);
+          sec.spotOk = sec.spotWindowTimer > 0;
+
+          // Complete section when Explorer safely reaches relay while ALL 3 optics conditions align!
+          if (ex && Utils.dist(ex.x, ex.y, sec.x, sec.y) <= 46) {
+            if (sec.discOk && sec.gearOk && sec.spotOk) {
+              sec.linked = true;
+              sim.shards += 35; sim.stats.shardsEarned += 35;
+              sim.flux = Math.min(sim.maxFlux, sim.flux + 15);
+              AudioEngine.crossingSuccess();
+              sim.spawnBurst(sec.x, sec.y, Config.theme().teal, 24, 150);
+              sim.particles.push({ kind: "ring", x: sec.x, y: sec.y, r: 8, maxR: 76, life: 0.58, maxLife: 0.58, color: Config.theme().amber });
+              sim.addPopup(sec.x, sec.y - 34, `✦ ${sec.label} LINKED +35`, Config.theme().teal, 1.15);
+              EventBus.emit("toast", { text: `${sec.label} synchronized & linked!`, tone: "teal" });
+            } else if (lockToastCd <= 0) {
+              lockToastCd = 1.8;
+              const missing = !sec.discOk ? `Select ${sec.discShort}` : !sec.gearOk ? "Freeze Gear (C)" : "Wait for Spotlight";
+              EventBus.emit("toast", { text: `${sec.label}: ${missing}`, tone: "amber" });
+            }
+          }
+        }
+
+        if (!allWereDone && isExitUnlocked()) {
+          AudioEngine.victory();
+          Simulation.showBanner("✦ ALL SECTIONS LINKED — EXIT PORTAL UNLOCKED!", "teal", 3.0);
+        }
+        syncHUD();
+      }
+
+      function syncHUD() {
+        const el = document.getElementById("coord-hud");
+        if (!el) return;
+        const show = sections.length > 0 && Simulation.sim.mode === "playing";
+        el.classList.toggle("is-hidden", !show);
+        if (!show) return;
+
+        const linked = getLinkedCount();
+        const next = sections.find(s => !s.linked) || sections[sections.length - 1];
+        document.getElementById("coord-kicker").textContent = `SECTIONS ${linked} / ${sections.length}`;
+        document.getElementById("coord-disc-tag").textContent = isExitUnlocked() ? "EXIT OPEN" : `USE ${next.discShort}`;
+        document.getElementById("coord-title").textContent = isExitUnlocked() ? "Reach Exit Portal!" : `${next.label} Relay`;
+        const setPill = (id, ok, txt) => {
+          const p = document.getElementById(id);
+          if (!p) return;
+          p.textContent = txt;
+          p.className = `coord-pill ${ok ? "is-ok" : ""}`;
+        };
+        setPill("cp-disc", next.discOk || isExitUnlocked(), next.discShort);
+        setPill("cp-gear", next.gearOk || isExitUnlocked(), "FREEZE");
+        setPill("cp-spot", next.spotOk || isExitUnlocked(), "SPOT");
+        setPill("cp-cross", next.linked || isExitUnlocked(), "CROSS");
+        document.getElementById("coord-dots").innerHTML = sections.map(s =>
+          `<span class="tut-dot ${s.linked ? "is-done" : s === next ? "is-active" : ""}"></span>`
+        ).join("");
+      }
+
+      function draw(ctx, sim, th, tx, ty) {
+        if (!sections.length) return;
+        const TILT = Utils.TILT_Y;
+        const discs = ShutterDiscSystem.getDiscs();
+        for (const sec of sections) {
+          const cx = tx(sec.x), cy = ty(sec.y, sec.z);
+          const ready = sec.discOk && sec.gearOk && sec.spotOk;
+          const col = sec.linked ? th.teal : ready ? th.amber : th.strobe;
+
+          // Subtle optical tether from required Shutter Disc to this section relay
+          const reqDisc = discs[sec.discIdx];
+          if (reqDisc && !sec.linked) {
+            ctx.save();
+            ctx.setLineDash([5, 7]);
+            ctx.strokeStyle = Utils.hexToRgba(sec.discOk ? th.amber : th.strobe, sec.discOk ? 0.42 : 0.16);
+            ctx.lineWidth = sec.discOk ? 1.8 : 1.0;
+            ctx.beginPath();
+            ctx.moveTo(tx(reqDisc.x), ty(reqDisc.y, reqDisc.z * 0.6));
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          // Relay checkpoint ring on glacier shelf
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 22 + Math.sin(sec.glowPulse * 3.5) * 2, (22 + Math.sin(sec.glowPulse * 3.5) * 2) * TILT, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = sec.linked || ready ? 3 : 1.8;
+          ctx.stroke();
+          ctx.font = "800 9.5px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = col;
+          ctx.fillText(sec.linked ? `✓ ${sec.label}` : `${sec.label} [${sec.discShort}]`, cx, cy - 22);
+          ctx.restore();
+        }
+      }
+
+      return { initForLevel, update, draw, syncHUD, isExitUnlocked, getSections, getLinkedCount, isSpotlightOn };
+    })();
+
+    /* -------------------------------------------------------------------
+       9F. TUTORIAL & EXIT PORTAL SYSTEM
+           Progressive 6-step onboarding + Glowing 3D Extraction Finale
+       ------------------------------------------------------------------- */
+    const TutorialAndExitSystem = (() => {
+      const STEPS = [
+        {
+          id: "move", title: "Move & Jump",
+          body: "Press <b>A / D</b> (or Arrows) to walk and <b>SPACE</b> to leap over the snow."
+        },
+        {
+          id: "select", title: "Select & Interact",
+          body: "Click a <b>Shutter Disc (D1/D2/D3)</b>, press <b>Z</b>, or walk up to one."
+        },
+        {
+          id: "aim", title: "Aim at a Spinning Gear",
+          body: "Move your cursor or click <b>⌖ GEAR</b> / <b>J &amp; L</b> to lock onto a cryo-brass gear."
+        },
+        {
+          id: "flash", title: "Flash & Freeze Gear",
+          body: "Press <b>C</b> (or <b>⚡ FLASH</b>) to reveal gaps and <b>freeze-lock</b> the gear!"
+        },
+        {
+          id: "board", title: "Safe Gear Boarding",
+          body: "Wait until a gear glows <b>❄ FROZEN</b>, then safely step or jump onto it!"
+        },
+        {
+          id: "exit", title: "Reach the Exit Portal",
+          body: "Advance to the glowing <b>Extraction Portal</b> on the far ridge to complete the level!"
+        }
+      ];
+
+      let active = false;
+      let skipped = false;
+      let stepIdx = 0;
+      let flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
+      let exitPortal = null;
+      let completionTimer = 0;
+      let completionPending = false;
+      let startDiscIdx = 0;
+
+      function initForLevel(level, world) {
+        skipped = false;
+        active = !!level?.isTutorial;
+        stepIdx = 0;
+        flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
+        completionTimer = 0;
+        completionPending = false;
+        startDiscIdx = ShutterDiscSystem.getSelectedIdx();
+
+        // Place glowing 3D Exit Portal on an accessible solid outer ridge platform
+        const farCands = world ? world.tileList.filter(t => t.iceType !== "abyss" && t.distFromCore >= 3 && !t.structureId) : [];
+        farCands.sort((a, b) => (b.x + Math.abs(b.y) * -0.4) - (a.x + Math.abs(a.y) * -0.4));
+        const pick = farCands[0] || world?.getTile(2, 0) || null;
+        exitPortal = pick
+          ? { x: pick.x, y: pick.y, z: pick.elevZ, key: pick.key, radius: 34, pulse: 0 }
+          : { x: 180, y: 0, z: 6, key: null, radius: 34, pulse: 0 };
+
+        syncHUD();
+      }
+
+      function skip() {
+        skipped = true;
+        active = false;
+        syncHUD();
+      }
+
+      function advanceIf(cond) {
+        if (!cond || stepIdx >= STEPS.length - 1) return;
+        stepIdx++;
+        AudioEngine.pickup();
+        EventBus.emit("toast", { text: `✓ Step complete! Next: ${STEPS[stepIdx].title}`, tone: "teal" });
+        syncHUD();
+      }
+
+      function syncHUD() {
+        const el = document.getElementById("tutorial-hud");
+        if (!el) return;
+        const show = active && !skipped && Simulation.sim.mode === "playing";
+        el.classList.toggle("is-hidden", !show);
+        if (!show) return;
+        const cur = STEPS[stepIdx];
+        document.getElementById("tut-kicker").textContent = `STEP ${stepIdx + 1} / ${STEPS.length} • TRAINING`;
+        document.getElementById("tut-title").textContent = cur.title;
+        document.getElementById("tut-body").innerHTML = cur.body;
+        const dots = document.getElementById("tut-dots");
+        dots.innerHTML = STEPS.map((_, i) =>
+          `<span class="tut-dot ${i < stepIdx ? "is-done" : i === stepIdx ? "is-active" : ""}"></span>`
+        ).join("");
+      }
+
+      function triggerCompletion(sim) {
+        if (completionPending) return;
+        completionPending = true;
+        completionTimer = 1.25;
+        sim.mode = "victory";
+        ExplorerSystem.triggerVictory(sim.explorer);
+        AudioEngine.victory();
+        // Big celebratory golden-cyan burst & triple rings!
+        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().amber, 34, 185);
+        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().teal, 28, 155);
+        for (let i = 0; i < 3; i++) {
+          sim.particles.push({
+            kind: "ring", x: exitPortal.x, y: exitPortal.y,
+            r: 12 + i * 16, maxR: 120 + i * 34, life: 0.72 + i * 0.14, maxLife: 0.86,
+            color: i % 2 === 0 ? Config.theme().amber : Config.theme().teal
+          });
+        }
+        sim.addPopup(exitPortal.x, exitPortal.y - 48, "✦ LEVEL COMPLETE!", Config.theme().amber, 1.3);
+        Simulation.showBanner("✦ EXTRACTION COMPLETE — SECTOR CLEARED!", "teal", 2.8);
+        // Smooth celebratory camera zoom framing Explorer + Portal
+        Renderer.cam.targetX = exitPortal.x;
+        Renderer.cam.targetY = exitPortal.y;
+        Renderer.cam.targetZoom = Math.min(1.55, Math.max(1.1, Renderer.cam.zoom * 1.25));
+        syncHUD();
+      }
+
+      function update(dt, sim) {
+        if (!exitPortal) return;
+        exitPortal.pulse += dt;
+
+        // Finish celebration beat before opening Result Modal
+        if (completionPending) {
+          completionTimer -= dt;
+          if (completionTimer <= 0) {
+            completionPending = false;
+            const lvlId = sim.activeLevelId;
+            const stars = 3; // Reaching the exit awards full mastery on training/extraction clear!
+            Config.recordLevelStars(lvlId, stars);
+            EventBus.emit("game:end", { outcome: "victory", stars, levelId: lvlId, stats: { ...sim.stats }, wave: sim.wave });
+          }
+          return;
+        }
+
+        if (sim.mode !== "playing") return;
+        const ex = sim.explorer;
+
+        // Track real player actions for progressive tutorial steps
+        if (active && !skipped && ex) {
+          if (Math.hypot(ex.vx, ex.vy) > 28) flags.moved = true;
+          if (!ex.grounded && ex.vz > 60) flags.jumped = true;
+          if (ShutterDiscSystem.getSelectedIdx() !== startDiscIdx || ShutterDiscSystem.getDiscs().some(d => d.nearExplorer)) flags.selected = true;
+          if (ShutterDiscSystem.getAimedGearId()) flags.aimed = true;
+          if (sim.world?.gears?.some(g => (g.frozenTimer || 0) > 0)) flags.flashed = true;
+          if (ex.successTimer > 0) flags.boarded = true;
+
+          if (stepIdx === 0) advanceIf(flags.moved && flags.jumped);
+          else if (stepIdx === 1) advanceIf(flags.selected);
+          else if (stepIdx === 2) advanceIf(flags.aimed);
+          else if (stepIdx === 3) advanceIf(flags.flashed);
+          else if (stepIdx === 4) advanceIf(flags.boarded);
+        }
+
+        // Check Explorer reaching glowing 3D Exit Portal (requires all sections linked on Levels 2–5!)
+        if (ex && Utils.dist(ex.x, ex.y, exitPortal.x, exitPortal.y) <= exitPortal.radius + 10) {
+          if (typeof CoordinationSystem !== "undefined" && !CoordinationSystem.isExitUnlocked()) {
+            const dx = ex.x - exitPortal.x, dy = ex.y - exitPortal.y, d = Math.hypot(dx, dy) || 1;
+            ex.x = exitPortal.x + (dx / d) * (exitPortal.radius + 14);
+            ex.y = exitPortal.y + (dy / d) * (exitPortal.radius + 14);
+            ex.vx = (dx / d) * 140; ex.vy = (dy / d) * 140;
+            AudioEngine.fail();
+            EventBus.emit("toast", { text: `Link all sections (${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}) to unlock Exit!`, tone: "amber" });
+          } else {
+            triggerCompletion(sim);
+          }
+        }
+      }
+
+      function drawExitPortal(ctx, sim, th, tx, ty, is4K) {
+        if (!exitPortal) return;
+        const TILT = Utils.TILT_Y;
+        const cx = tx(exitPortal.x), baseY = ty(exitPortal.y, exitPortal.z);
+        const t = exitPortal.pulse;
+        const glowBoost = (active && stepIdx >= 5) ? 1.35 : 0.9;
+
+        ctx.save();
+        // Volumetric skyward golden-teal extraction pillar
+        ctx.save();
+        if (is4K) ctx.globalCompositeOperation = "lighter";
+        const pg = ctx.createLinearGradient(cx, baseY, cx, baseY - 210);
+        pg.addColorStop(0, Utils.hexToRgba(th.teal, 0.34 * glowBoost));
+        pg.addColorStop(0.55, Utils.hexToRgba(th.amber, 0.14 * glowBoost));
+        pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, baseY); ctx.lineTo(cx - 42, baseY - 210);
+        ctx.lineTo(cx + 42, baseY - 210); ctx.lineTo(cx + 22, baseY);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Swirling ground extraction rings
+        for (let i = 0; i < 3; i++) {
+          const r = 16 + ((t * 18 + i * 11) % 30);
+          const a = (1 - (r - 16) / 30) * 0.72 * glowBoost;
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY, r, r * TILT, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = Utils.hexToRgba(i % 2 === 0 ? th.teal : th.amber, a);
+          ctx.lineWidth = 2.4; ctx.stroke();
+        }
+
+        // Twin beveled ice-brass portal pylons + glowing archway
+        const drawPylon = (ox) => {
+          ctx.fillStyle = "#163854"; ctx.strokeStyle = "#e8be70"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.roundRect(cx + ox - 4, baseY - 46, 8, 46, 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = th.teal; ctx.fillRect(cx + ox - 1.5, baseY - 40, 3, 28);
+        };
+        drawPylon(-20); drawPylon(20);
+        ctx.beginPath(); ctx.ellipse(cx, baseY - 46, 22, 10, 0, Math.PI, Math.PI * 2);
+        ctx.strokeStyle = th.amber; ctx.lineWidth = 3.2; ctx.stroke();
+
+        // Crisp floating beacon label (shows locked seal on Levels 2–5 until all sections linked!)
+        const unlocked = typeof CoordinationSystem === "undefined" || CoordinationSystem.isExitUnlocked();
+        ctx.font = "900 10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = unlocked ? th.amber : th.danger;
+        const lbl = unlocked ? "EXIT PORTAL" : `LOCKED ${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}`;
+        ctx.fillText(lbl, cx, baseY - 62 - Math.sin(t * 3.5) * 3);
+        ctx.restore();
+      }
+
+      return {
+        initForLevel, skip, syncHUD, update, drawExitPortal, triggerCompletion,
+        getExitPortal: () => exitPortal,
+        getStepIdx: () => stepIdx,
+        getStepCount: () => STEPS.length,
+        isActive: () => active && !skipped,
+        isCompleting: () => completionPending
+      };
+    })();
+
+    /* -------------------------------------------------------------------
+       9G. COORDINATION SYSTEM — Multi-Section Sync Puzzle (Levels 2–5)
+           Requires: Shutter Disc Selection + Frequency/Gear Freeze +
+                     Rotating Spotlight Timing + Safe Explorer Crossing
+       ------------------------------------------------------------------- */
+    const CoordinationSystem = (() => {
+      let sections = [];
+      let lockToastCd = 0;
+
+      function initForLevel(level, world) {
+        sections = [];
+        lockToastCd = 0;
+        if (!level || level.isTutorial || !world?.gears?.length) { syncHUD(); return; }
+        const count = level.id === 2 ? 2 : level.id === 3 ? 2 : level.id === 4 ? 3 : 4;
+        const discs = ShutterDiscSystem.getDiscs();
+        for (let i = 0; i < Math.min(count, world.gears.length); i++) {
+          const g = world.gears[i];
+          const reqDiscIdx = i % Math.max(1, discs.length);
+          // Anchor safe relay checkpoint node right beside the gear
+          const ang = Math.atan2(-g.y, -g.x);
+          const cx = g.x + Math.cos(ang) * (g.outerR + 28);
+          const cy = g.y + Math.sin(ang) * (g.outerR + 28);
+          sections.push({
+            id: `sec_${i + 1}`,
+            label: `SECTION 0${i + 1}`,
+            gearId: g.id,
+            discIdx: reqDiscIdx,
+            discShort: discs[reqDiscIdx]?.short || `D${reqDiscIdx + 1}`,
+            x: cx, y: cy, z: g.elevZ,
+            discOk: false, gearOk: false, spotOk: false, linked: false,
+            spotWindowTimer: 0, glowPulse: 0
+          });
+        }
+        syncHUD();
+      }
+
+      const isExitUnlocked = () => sections.length === 0 || sections.every(s => s.linked);
+      const getSections = () => sections;
+      const getLinkedCount = () => sections.filter(s => s.linked).length;
+
+      function isSpotlightOn(wx, wy) {
+        const spotA = VisibilityLightingSystem.getSpotAngle();
+        const pa = Math.atan2(wy, wx);
+        const d1 = Math.abs(Utils.angleDiff(spotA, pa));
+        const d2 = Math.abs(Utils.angleDiff(spotA + Math.PI, pa));
+        return Math.min(d1, d2) <= 0.42;
+      }
+
+      function update(dt, sim) {
+        if (!sections.length || sim.mode !== "playing") return;
+        if (lockToastCd > 0) lockToastCd = Math.max(0, lockToastCd - dt);
+        const ex = sim.explorer;
+        const selDisc = ShutterDiscSystem.getSelectedIdx();
+        const allWereDone = isExitUnlocked();
+
+        for (const sec of sections) {
+          sec.glowPulse += dt;
+          if (sec.linked) continue;
+          const g = sim.world?.gears?.find(x => x.id === sec.gearId);
+          sec.discOk = selDisc === sec.discIdx;
+          sec.gearOk = !!(g && GearSystem.isGearFrozen(g));
+          const spotNow = isSpotlightOn(sec.x, sec.y) || StroboscopeSystem.isOverActive();
+          if (spotNow) sec.spotWindowTimer = 1.6; // generous 1.6s grace window once spotlight sweeps past!
+          else if (sec.spotWindowTimer > 0) sec.spotWindowTimer = Math.max(0, sec.spotWindowTimer - dt);
+          sec.spotOk = sec.spotWindowTimer > 0;
+
+          // Complete section when Explorer safely reaches relay while ALL 3 optics conditions align!
+          if (ex && Utils.dist(ex.x, ex.y, sec.x, sec.y) <= 46) {
+            if (sec.discOk && sec.gearOk && sec.spotOk) {
+              sec.linked = true;
+              sim.shards += 35; sim.stats.shardsEarned += 35;
+              sim.flux = Math.min(sim.maxFlux, sim.flux + 15);
+              AudioEngine.crossingSuccess();
+              sim.spawnBurst(sec.x, sec.y, Config.theme().teal, 24, 150);
+              sim.particles.push({ kind: "ring", x: sec.x, y: sec.y, r: 8, maxR: 76, life: 0.58, maxLife: 0.58, color: Config.theme().amber });
+              sim.addPopup(sec.x, sec.y - 34, `✦ ${sec.label} LINKED +35`, Config.theme().teal, 1.15);
+              EventBus.emit("toast", { text: `${sec.label} synchronized & linked!`, tone: "teal" });
+            } else if (lockToastCd <= 0) {
+              lockToastCd = 1.8;
+              const missing = !sec.discOk ? `Select ${sec.discShort}` : !sec.gearOk ? "Freeze Gear (C)" : "Wait for Spotlight";
+              EventBus.emit("toast", { text: `${sec.label}: ${missing}`, tone: "amber" });
+            }
+          }
+        }
+
+        if (!allWereDone && isExitUnlocked()) {
+          AudioEngine.victory();
+          Simulation.showBanner("✦ ALL SECTIONS LINKED — EXIT PORTAL UNLOCKED!", "teal", 3.0);
+        }
+        syncHUD();
+      }
+
+      function syncHUD() {
+        const el = document.getElementById("coord-hud");
+        if (!el) return;
+        const show = sections.length > 0 && Simulation.sim.mode === "playing";
+        el.classList.toggle("is-hidden", !show);
+        if (!show) return;
+
+        const linked = getLinkedCount();
+        const next = sections.find(s => !s.linked) || sections[sections.length - 1];
+        document.getElementById("coord-kicker").textContent = `SECTIONS ${linked} / ${sections.length}`;
+        document.getElementById("coord-disc-tag").textContent = isExitUnlocked() ? "EXIT OPEN" : `USE ${next.discShort}`;
+        document.getElementById("coord-title").textContent = isExitUnlocked() ? "Reach Exit Portal!" : `${next.label} Relay`;
+        const setPill = (id, ok, txt) => {
+          const p = document.getElementById(id);
+          if (!p) return;
+          p.textContent = txt;
+          p.className = `coord-pill ${ok ? "is-ok" : ""}`;
+        };
+        setPill("cp-disc", next.discOk || isExitUnlocked(), next.discShort);
+        setPill("cp-gear", next.gearOk || isExitUnlocked(), "FREEZE");
+        setPill("cp-spot", next.spotOk || isExitUnlocked(), "SPOT");
+        setPill("cp-cross", next.linked || isExitUnlocked(), "CROSS");
+        document.getElementById("coord-dots").innerHTML = sections.map(s =>
+          `<span class="tut-dot ${s.linked ? "is-done" : s === next ? "is-active" : ""}"></span>`
+        ).join("");
+      }
+
+      function draw(ctx, sim, th, tx, ty) {
+        if (!sections.length) return;
+        const TILT = Utils.TILT_Y;
+        const discs = ShutterDiscSystem.getDiscs();
+        for (const sec of sections) {
+          const cx = tx(sec.x), cy = ty(sec.y, sec.z);
+          const ready = sec.discOk && sec.gearOk && sec.spotOk;
+          const col = sec.linked ? th.teal : ready ? th.amber : th.strobe;
+
+          // Subtle optical tether from required Shutter Disc to this section relay
+          const reqDisc = discs[sec.discIdx];
+          if (reqDisc && !sec.linked) {
+            ctx.save();
+            ctx.setLineDash([5, 7]);
+            ctx.strokeStyle = Utils.hexToRgba(sec.discOk ? th.amber : th.strobe, sec.discOk ? 0.42 : 0.16);
+            ctx.lineWidth = sec.discOk ? 1.8 : 1.0;
+            ctx.beginPath();
+            ctx.moveTo(tx(reqDisc.x), ty(reqDisc.y, reqDisc.z * 0.6));
+            ctx.lineTo(cx, cy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+
+          // Relay checkpoint ring on glacier shelf
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 22 + Math.sin(sec.glowPulse * 3.5) * 2, (22 + Math.sin(sec.glowPulse * 3.5) * 2) * TILT, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = sec.linked || ready ? 3 : 1.8;
+          ctx.stroke();
+          ctx.font = "800 9.5px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = col;
+          ctx.fillText(sec.linked ? `✓ ${sec.label}` : `${sec.label} [${sec.discShort}]`, cx, cy - 22);
+          ctx.restore();
+        }
+      }
+
+      return { initForLevel, update, draw, syncHUD, isExitUnlocked, getSections, getLinkedCount, isSpotlightOn };
+    })();
+
+    /* -------------------------------------------------------------------
        10. RENDERER — Cached 3D Alpine Icefield Pipeline & Frustum Culling
        ------------------------------------------------------------------- */
     const Renderer = (() => {
@@ -5507,6 +6568,9 @@
         }
 
         drawProjectiles3D(sim, th, tx, ty, is4K);
+        CoordinationSystem.draw(ctx, sim, th, tx, ty);
+        TutorialAndExitSystem.drawExitPortal(ctx, sim, th, tx, ty, is4K);
+        TutorialAndExitSystem.drawExitPortal(ctx, sim, th, tx, ty, is4K);
         drawParticles3D(sim, th, tx, ty);
         if (cfg.showCollisionBounds) Collision3D.drawDebugBounds(ctx, sim, th, tx, ty);
         drawPopups3D(sim, tx, ty);
@@ -6249,6 +7313,7 @@
         $("disc-hud").classList.remove("is-hidden");
         $("hover-readout").classList.remove("is-hidden");
         Simulation.startLevel(levelId);
+        TutorialAndExitSystem.syncHUD();
         Renderer.fitCamera(Simulation.sim.world, false);
       }
 
@@ -6259,6 +7324,10 @@
         $("disc-hud").classList.add("is-hidden");
         $("hover-readout").classList.add("is-hidden");
         $("inspector-panel").classList.add("is-hidden");
+        $("tutorial-hud").classList.add("is-hidden");
+        $("coord-hud").classList.add("is-hidden");
+        $("tutorial-hud").classList.add("is-hidden");
+        $("coord-hud").classList.add("is-hidden");
         $("mode-pill").classList.add("is-hidden");
         $("title-overlay").classList.remove("is-hidden");
         Simulation.initWorld("title");
@@ -6276,6 +7345,7 @@
         $("btn-title-help").addEventListener("click", () => $("help-modal").classList.remove("is-hidden"));
         $("title-safe-mode").addEventListener("change", e => Config.set("photosensitiveSafeMode", e.target.checked));
 
+        $("btn-tut-skip").addEventListener("click", () => { AudioEngine.uiClick(); TutorialAndExitSystem.skip(); });
         $("btn-hud-menu").addEventListener("click", returnToMenu);
         $("btn-pause").addEventListener("click", togglePause);
         $("btn-speed").addEventListener("click", () => {
