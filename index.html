@@ -213,6 +213,30 @@
         display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px;
         font-size: 12px; font-weight: 600; color: var(--text-dim); max-width: calc(100vw - 24px);
       }
+      #btn-target {
+        height: 34px; padding: 0 12px; border-radius: 999px;
+        background: rgba(91, 233, 255, 0.16); border: 1px solid var(--cyan);
+        color: #dcf9ff; font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+        white-space: nowrap; transition: all 0.14s ease;
+      }
+      #btn-target:hover { background: rgba(91, 233, 255, 0.30); box-shadow: 0 0 16px rgba(91, 233, 255, 0.42); transform: translateY(-1px); }
+      #btn-target:active, #btn-target.is-active { transform: scale(0.94); }
+      .device-pill {
+        padding: 4px 8px; border-radius: 999px; font-family: var(--font-mono);
+        font-size: 9.5px; font-weight: 900; letter-spacing: 0.1em;
+        background: rgba(69, 245, 194, 0.16); border: 1px solid rgba(69, 245, 194, 0.45);
+        color: var(--teal); white-space: nowrap; text-transform: uppercase;
+      }
+      .device-pill.mouse { background: rgba(91, 233, 255, 0.18); border-color: rgba(91, 233, 255, 0.5); color: var(--cyan); }
+      .device-pill.touch { background: rgba(255, 190, 85, 0.18); border-color: rgba(255, 190, 85, 0.5); color: var(--amber); }
+      #btn-jump {
+        height: 34px; padding: 0 14px; border-radius: 999px;
+        background: rgba(69, 245, 194, 0.22); border: 1px solid var(--teal);
+        color: #d8fff2; font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+        white-space: nowrap; transition: all 0.14s ease;
+      }
+      #btn-jump:hover { background: rgba(69, 245, 194, 0.36); box-shadow: 0 0 18px rgba(69, 245, 194, 0.48); transform: translateY(-1px); }
+      #btn-jump:active, #btn-jump.is-active, #t-jump.is-active { transform: scale(0.94); background: rgba(69, 245, 194, 0.5); box-shadow: 0 0 24px rgba(69, 245, 194, 0.65); }
       #btn-flash {
         height: 34px; padding: 0 14px; border-radius: 999px;
         background: rgba(255, 190, 85, 0.22); border: 1px solid var(--amber);
@@ -336,13 +360,15 @@
       </div>
     </div>
     <div class="hud-right">
+      <span id="hud-device" class="device-pill" title="Active Input Device">KEY</span>
       <span id="hud-hearts" class="chip hearts">♥♥♥</span>
       <span id="hud-energy" class="chip energy">⚡ 100</span>
-      <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
-      <button id="btn-lb-toggle" class="icon-btn" title="Leaderboard" style="color:var(--amber);border-color:rgba(255,190,85,0.45);">🏆</button>
-      <button id="btn-audio" class="icon-btn" title="Mute (M)">🔊</button>
-      <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
-      <button id="btn-help" class="icon-btn" title="How to Play">?</button>
+      <button id="btn-restart" class="icon-btn" type="button" title="Restart Level (R)">↻</button>
+      <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)">⏸</button>
+      <button id="btn-lb-toggle" class="icon-btn" type="button" title="Leaderboard" style="color:var(--amber);border-color:rgba(255,190,85,0.45);">🏆</button>
+      <button id="btn-audio" class="icon-btn" type="button" title="Mute (M)">🔊</button>
+      <button id="btn-settings" class="icon-btn" type="button" title="Settings">⚙</button>
+      <button id="btn-help" class="icon-btn" type="button" title="Control Guide (H)">?</button>
     </div>
   </header>
 
@@ -367,8 +393,10 @@
   <div id="banner" class="glass crystal" role="status"></div>
 
   <div id="hud-bottom" class="glass is-hidden">
-    <span class="hint-text"><kbd>A</kbd><kbd>D</kbd> Walk • <kbd>W</kbd><kbd>S</kbd> Depth • <kbd>SPACE</kbd> Jump • <kbd>C</kbd> Freeze Gear • Reach the glowing <b>HOME</b></span>
-    <button id="btn-flash" title="Shutter Flash — Freeze Spinning Gear (C)">⚡ FLASH (C)</button>
+    <span id="hud-hint" class="hint-text"><kbd>A</kbd><kbd>D</kbd> Walk • <kbd>W</kbd><kbd>S</kbd> Depth • <kbd>SPACE</kbd> Jump • <b>Mouse Aim + Click</b> / <kbd>E</kbd><kbd>C</kbd> Freeze • <kbd>P</kbd> Pause • <kbd>R</kbd> Restart</span>
+    <button id="btn-target" type="button" title="Cycle Target Gear (Tab)">◎ TARGET (TAB)</button>
+    <button id="btn-jump" type="button" title="Jump (Space)">▲ JUMP (SPACE)</button>
+    <button id="btn-flash" type="button" title="Shutter Flash — Freeze Targeted Gear (C / Click)">⚡ FLASH (C)</button>
   </div>
 
   <!-- Mobile Touch Controls -->
@@ -378,8 +406,8 @@
       <button class="touch-btn" id="t-right">▶</button>
     </div>
     <div class="pad-grp">
-      <button class="touch-btn" id="t-flash" style="color:var(--amber);border-color:var(--amber)">⚡</button>
-      <button class="touch-btn" id="t-jump" style="color:var(--teal);border-color:var(--teal)">▲</button>
+      <button class="touch-btn" id="t-flash" type="button" style="color:var(--amber);border-color:var(--amber)">⚡</button>
+      <button class="touch-btn" id="t-jump" type="button" style="color:var(--teal);border-color:var(--teal)">▲</button>
     </div>
   </div>
 
@@ -486,23 +514,38 @@
       <div class="divider"></div>
       <div class="help-grid">
         <div class="help-box">
-          <strong>1. Walk One 3D Path</strong>
-          Use <kbd>A</kbd>/<kbd>D</kbd> (or <kbd>←</kbd>/<kbd>→</kbd>) to walk along the glowing mountain ice trail. Use <kbd>W</kbd>/<kbd>S</kbd> to adjust depth across wide ledges.
+          <strong>Keyboard Movement &amp; Jump</strong>
+          <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Walk • <kbd>W</kbd>/<kbd>S</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd> Depth • <kbd>SPACE</kbd> Jump (full jump on tap, single-jump safety latch).
         </div>
         <div class="help-box">
-          <strong>2. Jump Crevasses &amp; Ledges</strong>
-          Press <kbd>SPACE</kbd> to leap over open gaps and climb taller 3D ice blocks. (Single-jump only—release before jumping again!)
+          <strong>Mouse Aiming &amp; Targeting</strong>
+          Move the mouse to aim the glowing shutter reticle across spinning gears. <b>Left-Click</b> fires the Shutter Flash at your target! <b>Drag</b> (&gt;6px) or Right-Drag to orbit the 3D camera.
         </div>
         <div class="help-box">
-          <strong>3. Freeze Spinning Gears</strong>
-          When a brass gear blocks the path over a crevasse, press <kbd>C</kbd> (or click <b>FLASH</b>) to emit a strobe flash that <b>freezes</b> it solid so you can cross safely.
+          <strong>Keyboard Shutter &amp; Interaction</strong>
+          <kbd>TAB</kbd> Cycle targeted gear • <kbd>Q</kbd>/<kbd>E</kbd> Rotate shutter aim / Interact with nearest gear • <kbd>C</kbd> or <kbd>F</kbd> Fire Shutter Flash to freeze targeted gear!
         </div>
         <div class="help-box">
-          <strong>4. Dodge Snow &amp; Reach Home</strong>
-          Watch for pulsing coral <b>shearing snow warnings</b>—step back or jump high. Walk straight through the glowing doorway of the <b>Last Home Cabin</b> to finish the level!
+          <strong>Pause, Restart &amp; Device Switching</strong>
+          <kbd>P</kbd> or <kbd>ESC</kbd> Pause / close modal • <kbd>R</kbd> Restart level • <kbd>H</kbd> Toggle Control Guide • <kbd>M</kbd> Mute. Switching between Keyboard, Mouse, and Touch updates automatically without losing held state!
         </div>
       </div>
-      <button id="btn-help-ok" class="btn-play" style="height:44px;font-size:13px;">Let's Go</button>
+      <button id="btn-help-ok" class="btn-play" style="height:44px;font-size:13px;">Got It — Resume</button>
+    </div>
+  </section>
+
+  <!-- PAUSE OVERLAY -->
+  <section id="pause-overlay" class="backdrop is-hidden" aria-label="Game Paused">
+    <div class="modal-card narrow glass strong crystal">
+      <div class="kicker">Expedition Paused</div>
+      <h2 class="game-title" style="font-size:36px;letter-spacing:0.12em;">PAUSED</h2>
+      <p class="menu-desc">Inputs released safely. Resume whenever you're ready, restart this level, or review the control guide.</p>
+      <button id="btn-resume" class="btn-play" type="button" style="height:48px;font-size:14px;">▶ Resume (P)</button>
+      <div class="btn-row" style="grid-template-columns:repeat(3,1fr);">
+        <button id="btn-p-restart" class="btn-frost" type="button">↻ Restart (R)</button>
+        <button id="btn-p-help" class="btn-frost" type="button">? Guide (H)</button>
+        <button id="btn-p-menu" class="btn-frost" type="button">☰ Menu</button>
+      </div>
     </div>
   </section>
 
@@ -735,43 +778,47 @@
       };
     })();
 
-    /* 4. CAMERA 3D — True Perspective Camera (FIXED PITCH SIGN!) */
+    /* 4. CAMERA 3D — True Perspective Camera (FIXED PITCH & DEPTH YAW) */
     const Camera3D = (() => {
-      const cam = { x: 2, y: 6.2, z: -14.5, targetX: 2, targetY: 6.2, targetZ: -14.5, yaw: -0.14, pitch: 0.30, targetYaw: -0.14, targetPitch: 0.30, fov: 720 };
+      const cam = { x: 4.2, y: 6.2, z: -15.5, targetX: 4.2, targetY: 6.2, targetZ: -15.5, yaw: 0.16, pitch: 0.27, targetYaw: 0.16, targetPitch: 0.27, fov: 720 };
 
       function project(wx, wy, wz, view) {
         const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
         const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
         const rx = wx - cam.x, ry = wy - cam.y, rz = wz - cam.z;
-        // Rotate horizontally around Y
+        // Rotate horizontally around Y (+yaw angles path gracefully away into the 3D horizon)
         const cx = rx * cy - rz * sy;
         const cz0 = rx * sy + rz * cy;
         // Rotate downward around X by +pitch so points BELOW camera sit dead-center!
         const yRot = ry * cp + cz0 * sp;
         const zRot = -ry * sp + cz0 * cp;
         if (zRot <= 1.2) return null;
-        const scale = (cam.fov * Math.min(view.w / 1280, view.h / 720) * 1.18) / zRot;
+        const viewScale = Math.max(0.56, Math.min(view.w / 1280, view.h / 720));
+        const scale = (cam.fov * viewScale * 1.15) / zRot;
         return { x: view.w * 0.5 + cx * scale, y: view.h * 0.54 - yRot * scale, z: zRot, scale };
       }
 
       function follow(target, dt, mode, time) {
         const ease = 1 - Math.exp(-dt * 5.6);
+        const narrow = typeof window !== "undefined" && window.innerWidth < 780;
         if (mode === "menu") {
-          cam.targetYaw = -0.24 + Math.sin(time * 0.25) * 0.12;
-          cam.targetPitch = 0.28;
-          cam.targetX = target.x + 8;
-          cam.targetY = target.y + 6.4;
+          cam.targetYaw = 0.14 + Math.sin(time * 0.25) * 0.06;
+          cam.targetPitch = 0.26;
+          cam.targetX = target.x + (narrow ? -2.2 : -1.2);
+          cam.targetY = target.y + 6.2;
           cam.targetZ = target.z - 16.5;
         } else if (mode === "victory") {
-          cam.targetYaw = -0.14 + Math.sin(time * 0.7) * 0.18;
-          cam.targetPitch = 0.25;
+          cam.targetYaw = 0.10 + Math.sin(time * 0.7) * 0.16;
+          cam.targetPitch = 0.24;
           cam.targetX = target.x;
           cam.targetY = target.y + 4.8;
-          cam.targetZ = target.z - 12;
+          cam.targetZ = target.z - 12.5;
         } else {
-          cam.targetX = target.x + 3.2;
+          cam.targetYaw = 0.14;
+          cam.targetPitch = 0.27;
+          cam.targetX = target.x + (narrow ? -1.4 : 0.8);
           cam.targetY = target.y + 6.0;
-          cam.targetZ = target.z - 15.0;
+          cam.targetZ = target.z - 15.5;
         }
         cam.x = Utils.lerp(cam.x, cam.targetX, ease);
         cam.y = Utils.lerp(cam.y, cam.targetY, ease);
@@ -894,8 +941,8 @@
       const P = {
         accel: 34, airAccel: 18, maxSpeed: 9.2,
         snowFric: 12, iceFric: 4.2, airDrag: 1.2,
-        gravity: 28, jumpVel: 11.4, maxFall: 22,
-        coyoteMax: 0.11, bufferMax: 0.11, jumpLock: 0.09,
+        gravity: 28, jumpVel: 12.0, maxFall: 22,
+        coyoteMax: 0.14, bufferMax: 0.15, jumpLock: 0.08,
         stepMax: 0.85, rescueY: -7.5, maxFallSec: 2.4
       };
 
@@ -988,7 +1035,7 @@
           if (Math.abs(ch.vz) < 0.08) ch.vz = 0;
         }
 
-        // Strict single-jump latch (no accidental double jump!)
+        // Strict single-jump latch (no accidental double jump!) + full tap-jump guarantee
         if (!inp.jumpHeld) ch.spaceReleased = true;
         if (ch.grounded && ch.jumpLock <= 0) {
           ch.coyote = P.coyoteMax;
@@ -997,18 +1044,24 @@
           ch.coyote = Math.max(0, ch.coyote - dt);
         }
         if (inp.jumpPressed) {
-          if (ch.spaceReleased || ch.grounded) ch.buffer = P.bufferMax;
+          if (ch.spaceReleased || ch.grounded || ch.coyote > 0) {
+            ch.buffer = P.bufferMax;
+            if (inp.jumpForceFull) ch.jumpFull = true;
+          }
           inp.jumpPressed = false;
+          inp.jumpForceFull = false;
         } else if (ch.buffer > 0) ch.buffer = Math.max(0, ch.buffer - dt);
 
-        if (ch.buffer > 0 && ch.canJump && ch.coyote > 0 && ch.jumpLock <= 0) {
+        if (ch.buffer > 0 && (ch.canJump || ch.grounded) && ch.coyote > 0 && ch.jumpLock <= 0) {
           ch.vy = P.jumpVel; ch.grounded = false;
           ch.canJump = false; ch.spaceReleased = false;
           ch.jumpLock = P.jumpLock; ch.coyote = 0; ch.buffer = 0;
-          ch.squashY = 1.24; ch.squashX = 0.82;
-          cb.onJump();
+          ch.squashY = 1.26; ch.squashX = 0.80;
+          cb.onJump(ch);
         }
-        if (!inp.jumpHeld && ch.vy > 4.2) ch.vy *= Math.pow(0.24, dt * 8);
+        // Only apply gentle variable-hop cut when keyboard Space is intentionally released early (NEVER on tap/button!)
+        if (!ch.jumpFull && !inp.jumpHeld && ch.vy > 7.8) ch.vy *= Math.pow(0.45, dt * 6);
+        if (ch.grounded && ch.jumpLock <= 0) ch.jumpFull = false;
 
         // Sub-stepped horizontal move + ledge collision check
         const nextX = ch.x + ch.vx * dt;
@@ -1056,6 +1109,9 @@
         ch.squashX = Utils.lerp(ch.squashX, 1, Math.min(1, dt * 12));
         ch.squashY = Utils.lerp(ch.squashY, 1, Math.min(1, dt * 12));
 
+        // Update 3D physics secondary motion (fluttering scarf, footprints & breath vapor)
+        Character3D.updateFX(ch, dt);
+
         // Footstep & snow footprint cadence
         const hSpd = Math.hypot(ch.vx, ch.vz);
         if (ch.failTimer > 0.2) ch.anim = "fall";
@@ -1064,73 +1120,208 @@
         else if (hSpd > 0.6) {
           ch.anim = "walk";
           ch.stepTimer += dt;
-          if (ch.stepTimer >= 0.24) { ch.stepTimer = 0; cb.onStep(ch); }
+          if (ch.stepTimer >= 0.24) {
+            ch.stepTimer = 0;
+            ch.stepSide = -ch.stepSide;
+            if (gHere && gHere.surface === "snow") {
+              ch.footprints.push({ x: ch.x, y: ch.y + 0.02, z: ch.z + ch.stepSide * 0.24, life: 5.5, max: 5.5, facing: ch.facing });
+              if (ch.footprints.length > 26) ch.footprints.shift();
+            }
+            cb.onStep(ch);
+          }
         } else ch.anim = "idle";
       }
 
       return { P, sampleSupport, step };
     })();
 
-    /* 7. CHARACTER 3D — Articulated Volumetric 3D Explorer Model */
+    /* 7. CHARACTER 3D — Realistic Volumetric Articulated Explorer Model */
     const Character3D = (() => {
       function create(x, y, z) {
         return {
           x, y, z, vx: 0, vy: 0, vz: 0, facing: 0,
-          grounded: true, canJump: true, spaceReleased: true,
+          grounded: true, canJump: true, spaceReleased: true, jumpFull: false,
           coyote: 0, buffer: 0, jumpLock: 0, fallSec: 0,
-          landTimer: 0, failTimer: 0, invuln: 0, stepTimer: 0,
-          anim: "idle", animTime: 0, squashX: 1, squashY: 1,
-          safePos: { x, y, z }
+          landTimer: 0, failTimer: 0, invuln: 0, stepTimer: 0, stepSide: 1,
+          anim: "idle", animTime: 0, squashX: 1, squashY: 1, opacity: 1,
+          safePos: { x, y, z },
+          scarf: Array.from({ length: 6 }, (_, i) => ({ x: x - i * 0.24, y: y + 1.56, z })),
+          footprints: [],
+          breaths: [],
+          breathTimer: 1.2
         };
       }
 
+      function updateFX(ch, dt) {
+        const t = ch.animTime;
+        const fDir = Math.cos(ch.facing) >= 0 ? 1 : -1;
+        // 1. 3D spring-physics fluttering scarf following neck anchor + arctic breeze
+        const anchorX = ch.x - fDir * 0.16;
+        const anchorY = ch.y + 1.56;
+        const anchorZ = ch.z;
+        const windX = -fDir * 0.24 - ch.vx * 0.03 + Math.sin(t * 5.2) * 0.06;
+        const windZ = Math.cos(t * 3.8) * 0.06 - ch.vz * 0.03;
+        for (let i = 0; i < ch.scarf.length; i++) {
+          const node = ch.scarf[i];
+          if (i === 0) {
+            node.x = anchorX; node.y = anchorY; node.z = anchorZ;
+          } else {
+            const prev = ch.scarf[i - 1];
+            const tx = prev.x + windX;
+            const ty = prev.y - 0.035 + Math.sin(t * 7.5 - i * 0.9) * 0.055;
+            const tz = prev.z + windZ;
+            const k = Math.min(1, dt * 16);
+            node.x = Utils.lerp(node.x, tx, k);
+            node.y = Utils.lerp(node.y, ty, k);
+            node.z = Utils.lerp(node.z, tz, k);
+          }
+        }
+        // 2. Fade stamped snow footprints
+        for (let i = ch.footprints.length - 1; i >= 0; i--) {
+          ch.footprints[i].life -= dt;
+          if (ch.footprints[i].life <= 0) ch.footprints.splice(i, 1);
+        }
+        // 3. Periodic freezing breath vapor puffs in sub-zero alpine air
+        ch.breathTimer -= dt;
+        if (ch.breathTimer <= 0 && ch.anim !== "victory") {
+          ch.breathTimer = 2.0 + (Math.sin(t) * 0.35 + 0.35);
+          ch.breaths.push({
+            x: ch.x + fDir * 0.42, y: ch.y + 1.94, z: ch.z,
+            vx: fDir * 0.8 + ch.vx * 0.15, vy: 0.42, vz: 0.12,
+            life: 0.95, max: 0.95, r: 0.12
+          });
+        }
+        for (let i = ch.breaths.length - 1; i >= 0; i--) {
+          const b = ch.breaths[i];
+          b.life -= dt;
+          if (b.life <= 0) { ch.breaths.splice(i, 1); continue; }
+          b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+          b.r += dt * 0.24;
+        }
+      }
+
+      // Draw a realistic human-proportioned shaded limb segment
+      function capsule(ctx, len, thickTop, thickBot, cLight, cMid, cDark, rimCol) {
+        const ht = thickTop * 0.5, hb = thickBot * 0.5;
+        const g = ctx.createLinearGradient(-ht, 0, ht, 0);
+        g.addColorStop(0, cLight); g.addColorStop(0.5, cMid); g.addColorStop(1, cDark);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, ht, Math.PI, 0);
+        ctx.lineTo(hb, len);
+        ctx.arc(0, len, hb, 0, Math.PI);
+        ctx.closePath(); ctx.fill();
+        if (rimCol) {
+          ctx.strokeStyle = rimCol; ctx.lineWidth = Math.max(0.7, thickTop * 0.08);
+          ctx.beginPath(); ctx.moveTo(-ht * 0.68, ht * 0.3); ctx.lineTo(-hb * 0.68, len - hb * 0.3); ctx.stroke();
+        }
+      }
+
       function draw(ctx, ch, view, time) {
+        const op = ch.opacity === undefined ? 1 : Utils.clamp(ch.opacity, 0, 1);
+        // 0. Draw persistent stamped snow footprints behind the explorer
+        for (const fp of ch.footprints) {
+          const fPt = Camera3D.project(fp.x, fp.y, fp.z, view);
+          if (!fPt) continue;
+          const a = Utils.clamp(fp.life / fp.max, 0, 1) * 0.42;
+          ctx.fillStyle = `rgba(22, 58, 92, ${a.toFixed(3)})`;
+          ctx.beginPath(); ctx.ellipse(fPt.x, fPt.y, 0.22 * fPt.scale, 0.095 * fPt.scale, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        if (op <= 0.02) return;
+
         const foot = Camera3D.project(ch.x, ch.y, ch.z, view);
         if (!foot) return;
-        const s = foot.scale * 1.48; // Heroic, unmistakably visible 3D scale!
+        const s = foot.scale * 1.48; // Natural heroic 3D scale
         const fDir = Math.cos(ch.facing) >= 0 ? 1 : -1;
         const t = ch.animTime;
+        const speedNorm = Utils.clamp(Math.hypot(ch.vx, ch.vz) / 9.2, 0, 1);
 
-        // Subtle glowing arctic ground halo & contact shadow so character pops against snow
-        const groundPt = Camera3D.project(ch.x, Math.max(ch.safePos.y, ch.y - 2.4), ch.z, view);
-        if (groundPt && ch.y <= ch.safePos.y + 5) {
-          const sh = Utils.clamp(1 - (ch.y - ch.safePos.y) / 6, 0.3, 1);
-          ctx.fillStyle = `rgba(1,8,20,${(0.55 * sh).toFixed(2)})`;
-          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 2, 0.62 * s * sh, 0.22 * s * sh, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(91,233,255,0.6)"; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 2, 0.72 * s * sh, 0.26 * s * sh, 0, 0, Math.PI * 2); ctx.stroke();
+        // 1. Soft natural directional ground contact shadow (NO robotic cyan ring!)
+        const shY = ch.grounded ? ch.y : Math.min(ch.y, ch.safePos.y);
+        const shPt = Camera3D.project(ch.x, shY + 0.02, ch.z, view);
+        if (shPt) {
+          const hGap = Math.max(0, ch.y - shY);
+          const sh = Utils.clamp(1 - hGap / 6.5, 0.18, 1) * op;
+          const sg = ctx.createRadialGradient(shPt.x + 0.08 * s, shPt.y + 1, 2, shPt.x + 0.08 * s, shPt.y + 1, 0.85 * s * sh);
+          sg.addColorStop(0, `rgba(10, 26, 44, ${(0.52 * sh).toFixed(2)})`);
+          sg.addColorStop(0.65, `rgba(14, 34, 58, ${(0.22 * sh).toFixed(2)})`);
+          sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.ellipse(shPt.x + 0.08 * s, shPt.y + 1, 0.85 * s * sh, 0.25 * s * sh, 0, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Articulated 2-segment pose angles (upper + lower bend for arms AND legs!)
-        let bob = 0, lean = 0, lHip = 0, lKnee = 0, rHip = 0, rKnee = 0, lSho = 0, lElb = 0, rSho = 0, rElb = 0, flare = false;
+        ctx.save();
+        ctx.globalAlpha = op;
+
+        // 2. Soft warm scarf trailing behind neck in 3D world space (natural wool weave!)
+        const scarfPts = ch.scarf.map(n => Camera3D.project(n.x, n.y, n.z, view)).filter(Boolean);
+        if (scarfPts.length >= 2) {
+          ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.strokeStyle = "#3a251c"; ctx.lineWidth = Math.max(3.6, 0.23 * s);
+          ctx.beginPath(); ctx.moveTo(scarfPts[0].x, scarfPts[0].y + 1.4);
+          for (let i = 1; i < scarfPts.length; i++) ctx.lineTo(scarfPts[i].x, scarfPts[i].y + 1.4);
+          ctx.stroke();
+          const scG = ctx.createLinearGradient(scarfPts[0].x, scarfPts[0].y, scarfPts[scarfPts.length - 1].x, scarfPts[scarfPts.length - 1].y);
+          scG.addColorStop(0, "#f5e3c6"); scG.addColorStop(0.55, "#e0b37a"); scG.addColorStop(1, "#c47447");
+          ctx.strokeStyle = scG; ctx.lineWidth = Math.max(2.6, 0.18 * s);
+          ctx.beginPath(); ctx.moveTo(scarfPts[0].x, scarfPts[0].y);
+          for (let i = 1; i < scarfPts.length; i++) ctx.lineTo(scarfPts[i].x, scarfPts[i].y);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(42,68,96,0.55)"; ctx.lineWidth = Math.max(1, 0.06 * s);
+          ctx.setLineDash([0.16 * s, 0.20 * s]);
+          ctx.beginPath(); ctx.moveTo(scarfPts[0].x, scarfPts[0].y);
+          for (let i = 1; i < scarfPts.length; i++) ctx.lineTo(scarfPts[i].x, scarfPts[i].y);
+          ctx.stroke(); ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 3. Natural human skeletal pose solver (smooth counterbalance & weight shift)
+        let bob = 0, lean = 0, chestBreath = 0, headTilt = 0;
+        let lHip = 0, lKnee = 0, rHip = 0, rKnee = 0;
+        let lSho = 0, lElb = 0, rSho = 0, rElb = 0;
+        let flare = false, showPole = true;
+
         if (ch.anim === "idle") {
-          bob = Math.sin(t * 3.0) * 0.05;
-          lSho = Math.sin(t * 2.2) * 0.1; lElb = -0.25;
-          rSho = -lSho; rElb = -0.25;
+          chestBreath = Math.sin(t * 2.2) * 0.025;
+          bob = Math.sin(t * 2.2) * 0.022;
+          headTilt = Math.sin(t * 1.0) * 0.045;
+          lHip = -0.04; lKnee = 0.06; rHip = 0.05; rKnee = 0.05;
+          lSho = 0.08 + Math.sin(t * 2.0) * 0.04; lElb = -0.22;
+          rSho = -0.10 - Math.sin(t * 2.0) * 0.04; rElb = -0.38;
         } else if (ch.anim === "walk") {
-          const w = t * 11.5;
-          bob = Math.abs(Math.sin(w)) * 0.15; lean = fDir * 0.14;
-          lHip = Math.sin(w) * 0.68; lKnee = Math.max(0, -Math.cos(w) * 0.65);
-          rHip = -Math.sin(w) * 0.68; rKnee = Math.max(0, Math.cos(w) * 0.65);
-          lSho = -Math.sin(w) * 0.65; lElb = -0.55 - Math.max(0, Math.sin(w)) * 0.3;
-          rSho = Math.sin(w) * 0.65; rElb = -0.55 - Math.max(0, -Math.sin(w)) * 0.3;
+          const w = t * (9.2 + speedNorm * 4.2);
+          const amp = 0.54 + speedNorm * 0.20;
+          bob = Math.abs(Math.sin(w)) * 0.11;
+          lean = fDir * (0.06 + speedNorm * 0.09);
+          headTilt = -lean * 0.35;
+          lHip = Math.sin(w) * amp; lKnee = Math.max(0.05, -Math.cos(w) * 0.68);
+          rHip = -Math.sin(w) * amp; rKnee = Math.max(0.05, Math.cos(w) * 0.68);
+          lSho = -Math.sin(w) * (amp * 0.78); lElb = -0.34 - Math.max(0, Math.sin(w)) * 0.32;
+          rSho = Math.sin(w) * (amp * 0.78); rElb = -0.44 - Math.max(0, -Math.sin(w)) * 0.28;
         } else if (ch.anim === "jump") {
-          lean = fDir * 0.12;
-          lHip = -0.45; lKnee = 0.75; rHip = 0.55; rKnee = 0.55;
-          lSho = -1.4; lElb = -0.45; rSho = -1.25; rElb = -0.45;
+          lean = fDir * 0.12; headTilt = -0.06 * fDir;
+          lHip = -0.58 * fDir; lKnee = 0.88;
+          rHip = 0.44 * fDir; rKnee = 0.58;
+          lSho = -1.35 * fDir; lElb = -0.42;
+          rSho = -1.05 * fDir; rElb = -0.56;
         } else if (ch.anim === "fall") {
-          lHip = 0.32; lKnee = 0.35; rHip = -0.28; rKnee = 0.42;
-          lSho = -2.1; lElb = -0.25; rSho = -1.85; rElb = -0.25;
+          lean = -fDir * 0.06;
+          lHip = 0.24 * fDir + Math.sin(t * 8) * 0.06; lKnee = 0.38;
+          rHip = -0.28 * fDir - Math.sin(t * 8) * 0.06; rKnee = 0.46;
+          lSho = -1.85 * fDir + Math.sin(t * 9) * 0.10; lElb = -0.28;
+          rSho = -1.55 * fDir - Math.sin(t * 9) * 0.10; rElb = -0.32;
         } else if (ch.anim === "land") {
-          bob = -0.20; lean = fDir * 0.18;
-          lHip = -0.35; lKnee = 0.78; rHip = 0.35; rKnee = 0.78;
-          lSho = 0.5; lElb = -0.5; rSho = 0.4; rElb = -0.5;
+          bob = -0.20; lean = fDir * 0.16; headTilt = 0.06 * fDir;
+          lHip = -0.36 * fDir; lKnee = 0.84;
+          rHip = 0.34 * fDir; rKnee = 0.84;
+          lSho = 0.38 * fDir; lElb = -0.54;
+          rSho = 0.28 * fDir; rElb = -0.52;
         } else if (ch.anim === "victory") {
-          bob = Math.abs(Math.sin(t * 9)) * 0.30;
-          lHip = -0.15; rHip = 0.15; lKnee = 0.1; rKnee = 0.1;
-          lSho = -2.45 + Math.sin(t * 10) * 0.28; lElb = -0.3;
-          rSho = -2.65 + Math.cos(t * 10) * 0.22; rElb = -0.25;
-          flare = true;
+          bob = Math.abs(Math.sin(t * 7.5)) * 0.20;
+          lHip = -0.10; rHip = 0.10; lKnee = 0.08; rKnee = 0.08;
+          lSho = -2.25 + Math.sin(t * 8) * 0.22; lElb = -0.26;
+          rSho = -2.42 + Math.cos(t * 8) * 0.18; rElb = -0.22;
+          flare = true; showPole = false;
         }
 
         ctx.save();
@@ -1139,81 +1330,223 @@
         ctx.translate(0, -bob * s);
         ctx.rotate(lean);
 
-        // Two-segment articulated limb renderer (upper segment -> joint hinge -> lower + boot/glove)
-        const limb2 = (ox, oy, a1, a2, len1, len2, thick, cTop, cBot, cTip) => {
+        // Natural human leg (charcoal hiking trousers + curved calf + wool sock cuff + brown leather lace-up boot!)
+        const drawLeg = (ox, oy, a1, a2, back) => {
           ctx.save(); ctx.translate(ox * s, oy * s); ctx.rotate(a1);
-          ctx.fillStyle = cTop;
-          ctx.beginPath(); ctx.roundRect(-thick * 0.5 * s, 0, thick * s, len1 * s, thick * 0.4 * s); ctx.fill();
-          ctx.translate(0, (len1 - 0.05) * s); ctx.rotate(a2 * fDir);
-          ctx.fillStyle = cBot;
-          ctx.beginPath(); ctx.roundRect(-thick * 0.46 * s, 0, thick * 0.92 * s, len2 * s, thick * 0.36 * s); ctx.fill();
-          ctx.fillStyle = cTip;
-          ctx.beginPath(); ctx.roundRect(-thick * 0.55 * s, (len2 - 0.22) * s, thick * 1.18 * s, 0.28 * s, 0.1 * s); ctx.fill();
+          capsule(ctx, 0.48 * s, (back ? 0.23 : 0.25) * s, (back ? 0.19 : 0.21) * s,
+            back ? "#34414f" : "#506173", back ? "#222b36" : "#344150", "#141a21", back ? null : "rgba(255,244,225,0.22)");
+          ctx.translate(0, 0.46 * s);
+          ctx.rotate(a2 * fDir);
+          capsule(ctx, 0.45 * s, (back ? 0.185 : 0.205) * s, (back ? 0.14 : 0.155) * s,
+            back ? "#2c3742" : "#445466", back ? "#1c242d" : "#2c3845", "#11171f", null);
+          // Cream wool sock collar peeking above boot
+          ctx.fillStyle = back ? "#b8ad9c" : "#ede2d1";
+          ctx.beginPath(); ctx.roundRect(-0.09 * s, 0.34 * s, 0.18 * s, 0.09 * s, 0.03 * s); ctx.fill();
+          // Rugged brown leather alpine hiking boot + dark treaded rubber sole
+          ctx.translate(0, 0.40 * s);
+          const bx = fDir > 0 ? -0.10 * s : -0.27 * s;
+          const bg = ctx.createLinearGradient(bx, 0, bx + 0.38 * s, 0.18 * s);
+          bg.addColorStop(0, back ? "#5c3b25" : "#875736");
+          bg.addColorStop(0.6, back ? "#3e2718" : "#5c3921");
+          bg.addColorStop(1, "#26160c");
+          ctx.fillStyle = bg;
+          ctx.beginPath(); ctx.roundRect(bx, -0.02 * s, 0.37 * s, 0.18 * s, 0.07 * s); ctx.fill();
+          // Lace highlight
+          ctx.strokeStyle = "#d9c2a3"; ctx.lineWidth = Math.max(0.7, 0.025 * s);
+          ctx.beginPath();
+          ctx.moveTo((fDir > 0 ? 0.06 : -0.06) * s, 0.01 * s);
+          ctx.lineTo((fDir > 0 ? 0.15 : -0.15) * s, 0.08 * s);
+          ctx.stroke();
+          // Thick lugged rubber sole
+          ctx.fillStyle = "#171413";
+          ctx.beginPath(); ctx.roundRect(bx - 0.01 * s, 0.14 * s, 0.39 * s, 0.06 * s, 0.025 * s); ctx.fill();
           ctx.restore();
         };
 
-        // Fluttering bright amber scarf
-        ctx.strokeStyle = "#ffbe55"; ctx.lineWidth = Math.max(2.5, 0.20 * s); ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-fDir * 0.16 * s, -1.48 * s);
-        ctx.quadraticCurveTo(
-          -fDir * (0.78 + Math.sin(t * 6.5) * 0.18) * s, (-1.40 + Math.cos(t * 5.2) * 0.12) * s,
-          -fDir * (1.35 + Math.sin(t * 7.5) * 0.25) * s, (-1.24 + Math.sin(t * 6.4) * 0.18) * s
-        );
-        ctx.stroke();
-
-        // Back articulated leg & arm
-        limb2(-fDir * 0.17, -0.82, lHip, lKnee, 0.44, 0.44, 0.28, "#102b44", "#0c2236", "#05111e");
-        limb2(-fDir * 0.36, -1.48, lSho, lElb, 0.40, 0.38, 0.24, "#153856", "#1d4b73", "#ffbe55");
-
-        // Twin brass/steel cryo backpack + glowing plasma tube
-        ctx.fillStyle = "#1c3b57"; ctx.strokeStyle = "#ffd380"; ctx.lineWidth = Math.max(1, 0.06 * s);
-        ctx.beginPath(); ctx.roundRect(-fDir * 0.66 * s, -1.62 * s, 0.46 * s, 0.88 * s, 0.13 * s); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = flare ? "#ffbe55" : "#5be9ff";
-        ctx.fillRect((-fDir * 0.54 + (fDir > 0 ? 0.04 : -0.18)) * s, -1.48 * s, 0.18 * s, 0.52 * s);
-
-        // Bright high-contrast 3D insulated expedition parka
-        const pg = ctx.createLinearGradient(-0.55 * s, -1.68 * s, 0.55 * s, -0.62 * s);
-        pg.addColorStop(0, "#ffffff"); pg.addColorStop(0.32, "#59c6ff"); pg.addColorStop(0.75, "#195282"); pg.addColorStop(1, "#0b2238");
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.moveTo(-0.46 * s, -1.56 * s); ctx.lineTo(0.46 * s, -1.56 * s);
-        ctx.lineTo(0.58 * s, -0.68 * s); ctx.lineTo(-0.58 * s, -0.68 * s);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#e8faff"; ctx.lineWidth = Math.max(1.2, 0.06 * s); ctx.stroke();
-        ctx.fillStyle = "#ffbe55"; ctx.fillRect(-0.52 * s, -1.06 * s, 1.04 * s, 0.18 * s);
-
-        // Front articulated leg & steel crampon glint
-        limb2(fDir * 0.17, -0.82, rHip, rKnee, 0.44, 0.44, 0.30, "#236294", "#18466e", "#091b2e");
-
-        // Fur-trimmed insulated hood & glowing panoramic visor
-        ctx.fillStyle = "#123250";
-        ctx.beginPath(); ctx.arc(0, -1.96 * s, 0.54 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#f4fcff"; ctx.lineWidth = Math.max(1.8, 0.15 * s); ctx.stroke();
-        const vg = ctx.createLinearGradient(fDir * 0.04 * s, -2.1 * s, fDir * 0.5 * s, -1.8 * s);
-        vg.addColorStop(0, "#ffffff"); vg.addColorStop(0.35, "#5be9ff"); vg.addColorStop(1, "#007ea7");
-        ctx.fillStyle = vg;
-        ctx.beginPath(); ctx.ellipse(fDir * 0.24 * s, -1.96 * s, 0.31 * s, 0.19 * s, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(fDir * 0.32 * s, -2.02 * s, 0.08 * s, 0, Math.PI * 2); ctx.fill();
-
-        // Front articulated arm (+ blazing cryo flare on victory!)
-        limb2(fDir * 0.36, -1.48, rSho, rElb, 0.40, 0.38, 0.26, "#3285b8", "#20608c", "#ffbe55");
-        if (flare) {
-          ctx.save(); ctx.translate(fDir * 0.36 * s, -1.48 * s); ctx.rotate(rSho); ctx.translate(0, 0.72 * s);
-          ctx.globalCompositeOperation = "lighter";
-          const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 1.9 * s);
-          fg.addColorStop(0, "#fff"); fg.addColorStop(0.35, "rgba(255,190,85,0.92)"); fg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 1.9 * s, 0, Math.PI * 2); ctx.fill();
+        // Natural human arm (crimson down sleeve + soft cuff + warm leather glove + wooden trekking axe/flare)
+        const drawArm = (ox, oy, a1, a2, back, tool) => {
+          ctx.save(); ctx.translate(ox * s, oy * s); ctx.rotate(a1);
+          capsule(ctx, 0.40 * s, (back ? 0.18 : 0.20) * s, (back ? 0.15 : 0.17) * s,
+            back ? "#8f2c27" : "#d94f3d", back ? "#691e1a" : "#a83328", "#40110f", back ? null : "rgba(255,232,205,0.32)");
+          ctx.translate(0, 0.38 * s);
+          ctx.rotate(a2 * fDir);
+          capsule(ctx, 0.37 * s, (back ? 0.145 : 0.165) * s, (back ? 0.115 : 0.13) * s,
+            back ? "#7a2420" : "#c44233", back ? "#591815" : "#8f2b22", "#360d0b", null);
+          // Warm dark ribbed cuff
+          ctx.fillStyle = "#2b1d17";
+          ctx.beginPath(); ctx.roundRect(-0.085 * s, 0.28 * s, 0.17 * s, 0.075 * s, 0.03 * s); ctx.fill();
+          // Natural human leather gloved hand with thumb
+          ctx.fillStyle = back ? "#4a301f" : "#6b442b";
+          ctx.beginPath(); ctx.ellipse(0, 0.39 * s, 0.095 * s, 0.085 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(fDir * 0.08 * s, 0.36 * s, 0.042 * s, 0.055 * s, fDir * 0.4, 0, Math.PI * 2); ctx.fill();
+          if (tool === "pole") {
+            // Classic wood-shaft mountaineering ice axe / trekking pole
+            ctx.save(); ctx.translate(0, 0.39 * s); ctx.rotate(fDir * 0.55);
+            ctx.strokeStyle = "#8a5a36"; ctx.lineWidth = Math.max(1.8, 0.055 * s); ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(-fDir * 0.08 * s, -0.02 * s); ctx.lineTo(fDir * 0.88 * s, 0.08 * s); ctx.stroke();
+            ctx.strokeStyle = "#d9e4eb"; ctx.lineWidth = Math.max(1.8, 0.06 * s);
+            ctx.beginPath(); ctx.moveTo(-fDir * 0.12 * s, -0.14 * s); ctx.lineTo(-fDir * 0.02 * s, 0.14 * s); ctx.stroke();
+            ctx.restore();
+          } else if (tool === "flare") {
+            ctx.save(); ctx.translate(0, 0.40 * s);
+            ctx.fillStyle = "#ffe6b8"; ctx.fillRect(-0.04 * s, -0.02 * s, 0.08 * s, 0.24 * s);
+            ctx.globalCompositeOperation = "lighter";
+            const fg = ctx.createRadialGradient(0, 0.20 * s, 2, 0, 0.20 * s, 1.8 * s);
+            fg.addColorStop(0, "#fff8e6"); fg.addColorStop(0.32, "rgba(255,180,80,0.85)"); fg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0.20 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
           ctx.restore();
-        }
+        };
+
+        // Back limbs first (natural human depth order)
+        drawLeg(-fDir * 0.13, -0.90, lHip, lKnee, true);
+        drawArm(-fDir * 0.28, -1.56, lSho, lElb, true, null);
+
+        // Woven canvas alpine daypack + rolled olive wool sleeping mat (NO robotic metal box!)
+        ctx.save();
+        ctx.translate(-fDir * 0.40 * s, -1.60 * s);
+        const packG = ctx.createLinearGradient(-0.18 * s, 0, 0.18 * s, 0);
+        packG.addColorStop(0, "#63533d"); packG.addColorStop(0.55, "#4a3d2c"); packG.addColorStop(1, "#2e251a");
+        ctx.fillStyle = packG;
+        ctx.beginPath(); ctx.roundRect(-0.19 * s, 0.06 * s, 0.36 * s, 0.72 * s, 0.12 * s); ctx.fill();
+        // Top flap + leather buckle straps
+        ctx.fillStyle = "#594832";
+        ctx.beginPath(); ctx.roundRect(-0.20 * s, 0.04 * s, 0.38 * s, 0.22 * s, 0.10 * s); ctx.fill();
+        ctx.fillStyle = "#8a5a36";
+        ctx.fillRect(-0.08 * s, 0.20 * s, 0.06 * s, 0.28 * s);
+        // Rolled wool blanket/sleeping mat strapped on top
+        ctx.fillStyle = "#3f5946";
+        ctx.beginPath(); ctx.ellipse(0, 0.02 * s, 0.17 * s, 0.09 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#8a5a36"; ctx.lineWidth = Math.max(1, 0.03 * s);
+        ctx.beginPath(); ctx.moveTo(-0.06 * s, -0.06 * s); ctx.lineTo(-0.06 * s, 0.10 * s); ctx.stroke();
         ctx.restore();
 
-        // Subtle overhead locator chevron so player is ALWAYS unmistakably visible
-        ctx.font = "900 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#45f5c2";
-        ctx.fillText("▼ YOU", foot.x, foot.y - 2.68 * s - Math.sin(time * 4) * 3);
+        // Natural tapered human torso — tailored crimson/terracotta alpine down parka
+        ctx.save();
+        ctx.scale(1 + chestBreath, 1 - chestBreath * 0.45);
+        const pg = ctx.createLinearGradient(-0.38 * s, -1.64 * s, 0.38 * s, -0.82 * s);
+        pg.addColorStop(0, "#f2795e"); // Warm sunlit left edge
+        pg.addColorStop(0.32, "#cf4436");
+        pg.addColorStop(0.75, "#942722");
+        pg.addColorStop(1, "#521312");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.moveTo(-0.28 * s, -1.60 * s);
+        ctx.quadraticCurveTo(0, -1.66 * s, 0.28 * s, -1.60 * s);
+        ctx.quadraticCurveTo(0.38 * s, -1.24 * s, 0.31 * s, -0.86 * s);
+        ctx.lineTo(-0.31 * s, -0.86 * s);
+        ctx.quadraticCurveTo(-0.38 * s, -1.24 * s, -0.28 * s, -1.60 * s);
+        ctx.closePath(); ctx.fill();
+        // Subtle sunlit shoulder highlight rim
+        ctx.strokeStyle = "rgba(255, 232, 210, 0.48)"; ctx.lineWidth = Math.max(1, 0.04 * s);
+        ctx.beginPath(); ctx.moveTo(-0.26 * s, -1.58 * s); ctx.quadraticCurveTo(-0.33 * s, -1.25 * s, -0.28 * s, -0.92 * s); ctx.stroke();
+        // Soft horizontal down-jacket quilting seams
+        ctx.strokeStyle = "rgba(55, 12, 12, 0.26)"; ctx.lineWidth = Math.max(0.8, 0.025 * s);
+        for (const qy of [-1.42, -1.26, -1.10, -0.96]) {
+          ctx.beginPath(); ctx.moveTo(-0.30 * s, qy * s); ctx.lineTo(0.30 * s, qy * s); ctx.stroke();
+        }
+        // Center zipper storm flap + leather belt + woven shoulder strap
+        ctx.fillStyle = "#3d1414"; ctx.fillRect(fDir * 0.06 * s, -1.58 * s, 0.075 * s, 0.72 * s);
+        ctx.fillStyle = "#5c3b25"; ctx.fillRect(-0.31 * s, -1.04 * s, 0.62 * s, 0.09 * s);
+        ctx.fillStyle = "#d9b47a"; ctx.fillRect(fDir * 0.04 * s, -1.055 * s, 0.12 * s, 0.12 * s);
+        // Fluffy natural cream faux-fur hood collar around the neck
+        ctx.fillStyle = "#f2e7d5";
+        ctx.beginPath(); ctx.ellipse(0, -1.60 * s, 0.30 * s, 0.11 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Front human leg
+        drawLeg(fDir * 0.13, -0.90, rHip, rKnee, false);
+
+        // REAL HUMAN HEAD, FACE, HAIR & COZY KNITTED BEANIE (NO robot helmet!)
+        ctx.save();
+        ctx.translate(fDir * 0.02 * s, -1.94 * s);
+        ctx.rotate(headTilt);
+        // Contoured human neck
+        ctx.fillStyle = "#d49c79";
+        ctx.fillRect(-0.09 * s, 0.18 * s, 0.18 * s, 0.22 * s);
+
+        // Sculpted human face (warm sunlit skin tone with soft rosy cold-weather cheeks!)
+        const skinG = ctx.createRadialGradient(-fDir * 0.08 * s, -0.04 * s, 0.04 * s, 0, 0.04 * s, 0.34 * s);
+        skinG.addColorStop(0, "#fae0c8");
+        skinG.addColorStop(0.55, "#e6b48e");
+        skinG.addColorStop(1, "#bd825d");
+        ctx.fillStyle = skinG;
+        ctx.beginPath(); ctx.ellipse(0, 0.02 * s, 0.26 * s, 0.30 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Subtle ear peeking from hair
+        ctx.fillStyle = "#d49a74";
+        ctx.beginPath(); ctx.ellipse(-fDir * 0.21 * s, 0.04 * s, 0.06 * s, 0.085 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Windswept chestnut-brown human hair framing face & temples
+        ctx.fillStyle = "#4a2c1d";
+        ctx.beginPath();
+        ctx.arc(-fDir * 0.04 * s, -0.08 * s, 0.27 * s, Math.PI * 0.72, Math.PI * 2.15);
+        ctx.quadraticCurveTo(-fDir * 0.30 * s, 0.12 * s, -fDir * 0.18 * s, 0.18 * s);
+        ctx.closePath(); ctx.fill();
+
+        // Rosy cold-air cheek blush
+        ctx.fillStyle = "rgba(220, 102, 92, 0.34)";
+        ctx.beginPath(); ctx.ellipse(fDir * 0.09 * s, 0.10 * s, 0.085 * s, 0.05 * s, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Expressive human eyebrow, eye with catchlight, sculpted nose & warm smile
+        ctx.strokeStyle = "#3b2216"; ctx.lineWidth = Math.max(1, 0.032 * s); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(fDir * 0.06 * s, -0.03 * s); ctx.lineTo(fDir * 0.20 * s, -0.04 * s); ctx.stroke();
+        // Eye sclera & dark iris with bright catchlight
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.ellipse(fDir * 0.14 * s, 0.03 * s, 0.052 * s, 0.036 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#241610";
+        ctx.beginPath(); ctx.arc(fDir * 0.155 * s, 0.03 * s, 0.028 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(fDir * 0.165 * s, 0.02 * s, 0.011 * s, 0, Math.PI * 2); ctx.fill();
+        // Sculpted nose bridge
+        ctx.strokeStyle = "#b87952"; ctx.lineWidth = Math.max(1, 0.026 * s);
+        ctx.beginPath(); ctx.moveTo(fDir * 0.23 * s, 0.02 * s); ctx.lineTo(fDir * 0.28 * s, 0.10 * s); ctx.lineTo(fDir * 0.21 * s, 0.12 * s); ctx.stroke();
+        // Warm determined smile
+        ctx.strokeStyle = "#8f4538"; ctx.lineWidth = Math.max(1, 0.028 * s);
+        ctx.beginPath(); ctx.arc(fDir * 0.16 * s, 0.16 * s, 0.065 * s, fDir > 0 ? 0.15 : 2.1, fDir > 0 ? 1.05 : 2.95); ctx.stroke();
+
+        // Cozy knitted alpine beanie (deep navy/teal ribbed fold + fluffy cream pom-pom!)
+        const bg = ctx.createRadialGradient(-fDir * 0.10 * s, -0.22 * s, 0.04 * s, 0, -0.14 * s, 0.34 * s);
+        bg.addColorStop(0, "#3a7d8c"); bg.addColorStop(0.55, "#1f4d5e"); bg.addColorStop(1, "#0f2936");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(-fDir * 0.02 * s, -0.10 * s, 0.29 * s, Math.PI * 0.96, Math.PI * 2.08); ctx.closePath(); ctx.fill();
+        // Ribbed knit cuff band
+        ctx.fillStyle = "#e8d6b8";
+        ctx.beginPath(); ctx.roundRect(-0.29 * s, -0.15 * s, 0.56 * s, 0.11 * s, 0.05 * s); ctx.fill();
+        ctx.strokeStyle = "rgba(80,60,40,0.28)"; ctx.lineWidth = Math.max(0.7, 0.02 * s);
+        for (let rx = -0.22; rx <= 0.22; rx += 0.09) {
+          ctx.beginPath(); ctx.moveTo(rx * s, -0.14 * s); ctx.lineTo(rx * s, -0.05 * s); ctx.stroke();
+        }
+        // Fluffy wool pom-pom on top of beanie
+        ctx.fillStyle = "#f7f0e4";
+        ctx.beginPath(); ctx.arc(-fDir * 0.08 * s, -0.40 * s, 0.105 * s, 0, Math.PI * 2); ctx.fill();
+        // Classic alpine goggles resting UP on the beanie (face stays 100% visible!)
+        ctx.fillStyle = "#2b1f1a";
+        ctx.beginPath(); ctx.roundRect(fDir * 0.04 * s - 0.14 * s, -0.25 * s, 0.30 * s, 0.13 * s, 0.05 * s); ctx.fill();
+        const gg = ctx.createLinearGradient(fDir * 0.04 * s - 0.11 * s, -0.23 * s, fDir * 0.04 * s + 0.12 * s, -0.14 * s);
+        gg.addColorStop(0, "#ffd899"); gg.addColorStop(0.5, "#68d8f5"); gg.addColorStop(1, "#1e6e94");
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.roundRect(fDir * 0.04 * s - 0.11 * s, -0.225 * s, 0.24 * s, 0.085 * s, 0.035 * s); ctx.fill();
+        ctx.restore();
+
+        // Front human arm holding wooden ice axe / victory flare
+        drawArm(fDir * 0.28, -1.56, rSho, rElb, false, flare ? "flare" : (showPole ? "pole" : null));
+
+        ctx.restore();
+        ctx.restore();
+
+        // 4. Delicate freezing breath vapor puffs drifting from mouth
+        for (const b of ch.breaths) {
+          const bp = Camera3D.project(b.x, b.y, b.z, view);
+          if (!bp) continue;
+          const a = Utils.clamp(b.life / b.max, 0, 1) * 0.30 * op;
+          ctx.fillStyle = `rgba(235, 248, 255, ${a.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(bp.x, bp.y, b.r * bp.scale, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
-      return { create, draw };
+      return { create, updateFX, draw };
     })();
 
     /* 8. RENDERER 3D — True Perspective Painter's Algorithm Engine */
@@ -1238,10 +1571,12 @@
 
       function resize() {
         const q = Config.get().quality;
-        dpr = Math.min(window.devicePixelRatio || 1, q === "cinematic4k" ? 2.5 : q === "balanced" ? 1.75 : 1);
+        dpr = Math.min(window.devicePixelRatio || 1, q === "cinematic4k" ? 3 : q === "balanced" ? 1.85 : 1);
         view.w = window.innerWidth; view.h = window.innerHeight;
         canvas.width = Math.floor(view.w * dpr); canvas.height = Math.floor(view.h * dpr);
         canvas.style.width = `${view.w}px`; canvas.style.height = `${view.h}px`;
+        ctx.imageSmoothingEnabled = true;
+        if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
       }
 
       function poly(pts, fill, stroke, lw = 1) {
@@ -1260,68 +1595,332 @@
         poly([t0, t1, b1, b0], frontCol, edgeCol, 0.8);
         poly([t1, t2, b2, b1], sideCol, edgeCol, 0.8);
         poly([t3, t0, b0, b3], sideCol, edgeCol, 0.8);
-        poly([t0, t1, t2, t3], topCol, edgeCol, 1.2);
+        poly([t0, t1, t2, t3], topCol, edgeCol, 1.0);
       }
 
+      // Multi-faceted alpine snow-capped mountain with sunlit rim & aurora bounce
       function drawMountain3D(m, time, aurora) {
         const p = (x, y, z) => Camera3D.project(x, y, z, view);
         const peak = p(m.x, m.h - 4, m.z);
-        const bl = p(m.x - m.w * 0.5, -5, m.z);
-        const br = p(m.x + m.w * 0.5, -5, m.z);
-        const bf = p(m.x, -5, m.z - m.w * 0.45);
-        poly([peak, bl, bf], "rgba(18, 48, 82, 0.92)", "rgba(160, 224, 255, 0.16)", 0.8);
-        poly([peak, bf, br], "rgba(6, 20, 40, 0.95)", null, 0);
-        // Snowcap facet
-        const sl = p(m.x - m.w * 0.22, m.h * 0.45 - 2, m.z - m.w * 0.1);
-        const sf = p(m.x, m.h * 0.42 - 2, m.z - m.w * 0.2);
-        const sr = p(m.x + m.w * 0.22, m.h * 0.45 - 2, m.z - m.w * 0.1);
-        poly([peak, sl, sf], Utils.rgba("#e6f8ff", 0.52), null, 0);
-        poly([peak, sf, sr], Utils.rgba(aurora, 0.14), null, 0);
+        const bl = p(m.x - m.w * 0.52, -7, m.z);
+        const br = p(m.x + m.w * 0.52, -7, m.z);
+        const bf = p(m.x, -7, m.z - m.w * 0.45);
+        poly([peak, bl, bf], "rgba(24, 58, 94, 0.92)", "rgba(205, 238, 255, 0.22)", 0.8);
+        poly([peak, bf, br], "rgba(7, 22, 42, 0.95)", null, 0);
+        // Sculpted snowpack ridge facets with subtle sunlit warm/cool split
+        const sl = p(m.x - m.w * 0.24, m.h * 0.42 - 2, m.z - m.w * 0.12);
+        const sf = p(m.x, m.h * 0.36 - 2, m.z - m.w * 0.22);
+        const sr = p(m.x + m.w * 0.24, m.h * 0.44 - 2, m.z - m.w * 0.12);
+        poly([peak, sl, sf], "rgba(242, 250, 255, 0.68)", null, 0);
+        poly([peak, sf, sr], Utils.rgba(aurora, 0.18), null, 0);
       }
 
-      function drawHome3D(h, time, chNear) {
+      // Sculpted organic crystalline 3D Iceberg (NO rectangular boxes!)
+      function drawIceberg3D(pl, isHome) {
+        const p = (x, y, z) => Camera3D.project(x, y, z, view);
+        const seed = Math.round(pl.x1 * 17 + pl.w * 31 + pl.y * 13);
+        const rand = Utils.rng(seed);
+        const z1 = pl.z - pl.w * 0.5, z2 = pl.z + pl.w * 0.5;
+        const len = pl.x2 - pl.x1;
+        const segs = Math.max(4, Math.min(8, Math.round(len / 1.9)));
+
+        // Organic undulating top rim vertices (faithfully covers walkable collision footprint)
+        const frontTop = [], backTop = [], midShelf = [], deepKeel = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const x = pl.x1 + u * len;
+          const edgeWave = (i === 0 || i === segs) ? 0 : (rand() - 0.5) * 0.52;
+          const zF = z1 - 0.28 + edgeWave;
+          const zB = z2 + 0.30 - edgeWave * 0.8;
+          const yLip = pl.y + ((i === 0 || i === segs) ? -0.02 : (rand() - 0.5) * 0.08);
+          frontTop.push({ x, y: yLip, z: zF });
+          backTop.push({ x, y: yLip + 0.06, z: zB });
+          const dip = 2.0 + rand() * 1.4;
+          midShelf.push({ x: x + (rand() - 0.5) * 0.65, y: pl.y - dip, z: zF - 0.25 + (rand() - 0.5) * 0.7 });
+          const endTaper = Math.sin(u * Math.PI);
+          const keelDepth = 5.4 + endTaper * 5.8 + rand() * 2.4;
+          deepKeel.push({
+            x: x + (0.5 - u) * 1.15 + (rand() - 0.5) * 0.6,
+            y: pl.y - keelDepth,
+            z: pl.z + (rand() - 0.5) * 0.9
+          });
+        }
+
+        // Back-face sculpted cliff bevel (adds believable 3D iceberg thickness)
+        for (let i = 0; i < segs; i++) {
+          const b0 = p(frontTop[i].x, frontTop[i].y, frontTop[i].z);
+          const b1 = p(midShelf[i].x, midShelf[i].y, midShelf[i].z);
+          const k0 = p(deepKeel[i].x, deepKeel[i].y, deepKeel[i].z);
+          const k1 = p(deepKeel[i + 1].x, deepKeel[i + 1].y, deepKeel[i + 1].z);
+          const m1 = p(midShelf[i + 1].x, midShelf[i + 1].y, midShelf[i + 1].z);
+          const f1 = p(frontTop[i + 1].x, frontTop[i + 1].y, frontTop[i + 1].z);
+
+          // Upper sunlit / shaded crystalline cliff facets
+          const litUpper = i % 2 === 0;
+          poly([b0, f1, m1], litUpper ? "#3a89b5" : "#226590", "rgba(215, 246, 255, 0.42)", 0.7);
+          poly([b0, m1, b1], litUpper ? "#20648f" : "#13476b", "rgba(180, 234, 255, 0.25)", 0.6);
+
+          // Lower translucent submerged keel facets tapering into the abyss!
+          poly([b1, m1, k1], i % 2 === 0 ? "#124c75" : "#0b3657", "rgba(110, 210, 245, 0.22)", 0.5);
+          poly([b1, k1, k0], i % 2 === 0 ? "#0a3252" : "#072238", "rgba(95, 195, 235, 0.16)", 0.5);
+        }
+
+        // Left & right angular iceberg side walls
+        const lTopB = p(backTop[0].x, backTop[0].y, backTop[0].z);
+        const lTopF = p(frontTop[0].x, frontTop[0].y, frontTop[0].z);
+        const lMid = p(midShelf[0].x, midShelf[0].y, midShelf[0].z);
+        const lKeel = p(deepKeel[0].x, deepKeel[0].y, deepKeel[0].z);
+        poly([lTopB, lTopF, lMid, lKeel], "#55a4cc", "rgba(235,250,255,0.5)", 0.9);
+
+        const rTopF = p(frontTop[segs].x, frontTop[segs].y, frontTop[segs].z);
+        const rTopB = p(backTop[segs].x, backTop[segs].y, backTop[segs].z);
+        const rMid = p(midShelf[segs].x, midShelf[segs].y, midShelf[segs].z);
+        const rKeel = p(deepKeel[segs].x, deepKeel[segs].y, deepKeel[segs].z);
+        poly([rTopF, rTopB, rKeel, rMid], "#0e3b5c", "rgba(140,218,248,0.3)", 0.8);
+
+        // Organic thick sculpted snow-cap plateau surface (warm sunlit left -> cool icy right!)
+        const topPoly = [...frontTop.map(v => p(v.x, v.y, v.z)), ...backTop.slice().reverse().map(v => p(v.x, v.y, v.z))];
+        const pL = p(pl.x1, pl.y, pl.z), pR = p(pl.x2, pl.y, pl.z);
+        let snowFill = "#dff4ff";
+        if (pL && pR) {
+          const sg = ctx.createLinearGradient(pL.x, pL.y, pR.x, pR.y);
+          sg.addColorStop(0, isHome ? "#fff6e8" : "#f4fcff");
+          sg.addColorStop(0.55, isHome ? "#e8f6ff" : "#d8f0fc");
+          sg.addColorStop(1, "#b2dcf2");
+          snowFill = sg;
+        }
+        poly(topPoly, snowFill, "#ffffff", 1.3);
+
+        // Soft hanging snow overhang lip & glistening icicles along front edge
+        for (let i = 0; i < segs; i++) {
+          const a = frontTop[i], b = frontTop[i + 1];
+          const lipA = p(a.x, a.y - 0.34, a.z - 0.05);
+          const lipB = p(b.x, b.y - 0.42, b.z - 0.05);
+          poly([p(a.x, a.y, a.z), p(b.x, b.y, b.z), lipB, lipA], "rgba(232,248,255,0.92)", null, 0);
+          // Delicate icicle spires hanging beneath snow lip
+          const ix = (a.x + b.x) * 0.5, iz = (a.z + b.z) * 0.5 - 0.06;
+          const icTopL = p(ix - 0.14, a.y - 0.25, iz);
+          const icTopR = p(ix + 0.14, a.y - 0.25, iz);
+          const icTip = p(ix, a.y - (0.85 + (i % 3) * 0.38), iz);
+          poly([icTopL, icTopR, icTip], "rgba(185, 238, 255, 0.85)", "rgba(255,255,255,0.65)", 0.5);
+        }
+
+        // Subtle sunlit snow stepping-stone path guiding player straight toward the Home Cabin
+        for (let sx = pl.x1 + 1.4; sx < pl.x2 - (isHome ? 5.2 : 1.0); sx += 2.0) {
+          const sp = p(sx, pl.y + 0.03, pl.z + Math.sin(sx * 0.7) * 0.14);
+          if (sp) {
+            ctx.fillStyle = isHome ? "rgba(138, 128, 118, 0.65)" : "rgba(255, 255, 255, 0.55)";
+            ctx.beginPath(); ctx.ellipse(sp.x, sp.y, 0.48 * sp.scale, 0.20 * sp.scale, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = isHome ? "rgba(255, 224, 150, 0.45)" : "rgba(69, 245, 194, 0.42)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Sculpted arched crystalline glacial ice bridge with timber rope posts
+      function drawIceBridge3D(br) {
+        const p = (x, y, z) => Camera3D.project(x, y, z, view);
+        const steps = 10;
+        const railF = [], railB = [];
+        for (let i = 0; i < steps; i++) {
+          const u0 = i / steps, u1 = (i + 1) / steps;
+          const x0 = Utils.lerp(br.x1, br.x2, u0), x1 = Utils.lerp(br.x1, br.x2, u1);
+          const y0 = Utils.lerp(br.y1, br.y2, u0) + Math.sin(u0 * Math.PI) * br.arch;
+          const y1 = Utils.lerp(br.y1, br.y2, u1) + Math.sin(u1 * Math.PI) * br.arch;
+          const z0 = Utils.lerp(br.z1, br.z2, u0), z1 = Utils.lerp(br.z1, br.z2, u1);
+          const hw = br.w * 0.5;
+          const thick0 = 0.52 + (1 - Math.sin(u0 * Math.PI)) * 0.48;
+          const thick1 = 0.52 + (1 - Math.sin(u1 * Math.PI)) * 0.48;
+
+          // Translucent sculpted glacial arch underside
+          poly([p(x0, y0, z0 - hw), p(x1, y1, z1 - hw), p(x1, y1 - thick1, z1 - hw + 0.16), p(x0, y0 - thick0, z0 - hw + 0.16)],
+            i % 2 === 0 ? "rgba(44, 134, 178, 0.88)" : "rgba(30, 106, 150, 0.88)", "rgba(210, 246, 255, 0.5)", 0.7);
+          // Snow-dusted arched walking surface
+          poly([p(x0, y0, z0 - hw), p(x1, y1, z1 - hw), p(x1, y1, z1 + hw), p(x0, y0, z0 + hw)],
+            "rgba(232, 248, 255, 0.94)", "#ffffff", 0.8);
+
+          // Tiny crystal icicles beneath bridge arch
+          if (i % 2 === 1) {
+            const xm = (x0 + x1) * 0.5, ym = (y0 + y1) * 0.5 - thick0, zm = (z0 + z1) * 0.5 - hw;
+            poly([p(xm - 0.1, ym, zm), p(xm + 0.1, ym, zm), p(xm, ym - 0.75, zm)], "rgba(180,235,255,0.78)", null, 0);
+          }
+
+          // Rustic wooden rope posts along bridge edges
+          if (i % 3 === 0 || i === steps - 1) {
+            const pf = p(x0, y0, z0 - hw + 0.12), pfT = p(x0, y0 + 0.88, z0 - hw + 0.12);
+            const pb = p(x0, y0, z0 + hw - 0.12), pbT = p(x0, y0 + 0.88, z0 + hw - 0.12);
+            if (pf && pfT) { ctx.strokeStyle = "#5c3c24"; ctx.lineWidth = Math.max(2, 0.12 * pf.scale); ctx.beginPath(); ctx.moveTo(pf.x, pf.y); ctx.lineTo(pfT.x, pfT.y); ctx.stroke(); railF.push(pfT); }
+            if (pb && pbT) { ctx.strokeStyle = "#452d1b"; ctx.lineWidth = Math.max(1.5, 0.09 * pb.scale); ctx.beginPath(); ctx.moveTo(pb.x, pb.y); ctx.lineTo(pbT.x, pbT.y); ctx.stroke(); railB.push(pbT); }
+          }
+        }
+        // Draped hemp safety ropes connecting timber posts
+        const drawRope = (pts, col) => {
+          if (pts.length < 2) return;
+          ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+        };
+        drawRope(railB, "rgba(166, 130, 88, 0.65)");
+        drawRope(railF, "rgba(218, 182, 132, 0.88)");
+      }
+
+      // Proper sculpted 3D alpine log cabin with porch, stairs, notched logs, icicles & hinged door!
+      function drawHome3D(h, time, doorOpen) {
         const p = (x, y, z) => Camera3D.project(x, y, z, view);
         const x1 = h.x - h.w * 0.5, x2 = h.x + h.w * 0.5;
         const z1 = h.z - h.d * 0.5, z2 = h.z + h.d * 0.5;
-        // Warm golden snow spill lighting the front porch
-        const gPt = p(h.x, h.y + 0.05, z1 - 0.9);
-        if (gPt) {
+        const openAmt = Utils.clamp(doorOpen || 0, 0, 1);
+        const flicker = 0.92 + Math.sin(time * 9.3) * 0.05 + Math.cos(time * 5.7) * 0.03;
+
+        // 1. Warm flickering golden fireplace light spilling across the snow porch & path!
+        const spillPt = p(x1 - 1.2, h.y + 0.05, h.z);
+        if (spillPt) {
           ctx.save(); ctx.globalCompositeOperation = "lighter";
-          const gg = ctx.createRadialGradient(gPt.x, gPt.y, 4, gPt.x, gPt.y, 4.6 * gPt.scale);
-          gg.addColorStop(0, "rgba(255, 200, 100, 0.48)"); gg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(gPt.x, gPt.y, 4.6 * gPt.scale, 1.9 * gPt.scale, 0, 0, Math.PI * 2); ctx.fill();
+          const rad = (4.6 + openAmt * 2.2) * spillPt.scale;
+          const gg = ctx.createRadialGradient(spillPt.x, spillPt.y, 4, spillPt.x, spillPt.y, rad);
+          gg.addColorStop(0, `rgba(255, 200, 105, ${(0.34 + openAmt * 0.24) * flicker})`);
+          gg.addColorStop(0.55, `rgba(255, 160, 70, ${(0.12 + openAmt * 0.12) * flicker})`);
+          gg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(spillPt.x, spillPt.y, rad, rad * 0.42, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        // Timber & stone cabin body
-        drawBox3D(x1, x2, h.y + h.h, h.y, z1, z2, "#e8f6ff", "#4d3527", "#36241a", "#c8e6f5");
-        // Pitched snow-covered 3D A-frame roof
-        const rL = p(x1 - 0.45, h.y + h.h - 0.1, h.z), rR = p(x2 + 0.45, h.y + h.h - 0.1, h.z);
-        const rTopL = p(x1 - 0.35, h.y + h.h + 1.9, h.z), rTopR = p(x2 + 0.35, h.y + h.h + 1.9, h.z);
-        const rf1 = p(x1 - 0.45, h.y + h.h - 0.15, z1 - 0.4), rf2 = p(x2 + 0.45, h.y + h.h - 0.15, z1 - 0.4);
-        const rb1 = p(x1 - 0.45, h.y + h.h - 0.15, z2 + 0.4), rb2 = p(x2 + 0.45, h.y + h.h - 0.15, z2 + 0.4);
-        poly([rTopL, rTopR, rb2, rb1], "#b4ddf2", "#e8fbff", 1);
-        poly([rTopL, rTopR, rf2, rf1], "#eefaff", "#a4d8f2", 1.2);
-        // Stone chimney + rising warm smoke puffs
-        drawBox3D(x2 - 1.3, x2 - 0.5, h.y + h.h + 2.5, h.y + h.h + 0.6, h.z - 0.35, h.z + 0.35, "#dcebf5", "#5a6875", "#3b4652", "#9fb4c4");
-        for (let i = 0; i < 4; i++) {
-          const ph = (time * 0.55 + i * 0.25) % 1;
-          const sp = p(x2 - 0.9 + ph * 0.9, h.y + h.h + 2.8 + ph * 3.8, h.z + Math.sin(time * 2 + i) * 0.3);
-          if (sp) {
-            ctx.fillStyle = `rgba(225,240,250,${((1 - ph) * 0.38).toFixed(2)})`;
-            ctx.beginPath(); ctx.arc(sp.x, sp.y, (0.28 + ph * 0.6) * sp.scale, 0, Math.PI * 2); ctx.fill();
+
+        // 2. River-stone foundation plinth sitting solidly in snow
+        drawBox3D(x1 - 0.15, x2 + 0.15, h.y + 0.45, h.y, z1 - 0.15, z2 + 0.15, "#a6b5c2", "#697782", "#47525c", "#323a42");
+
+        // 3. Wooden front porch deck & stepped stairs leading directly toward the approaching explorer (on -X side!)
+        const porchX1 = x1 - 1.95;
+        drawBox3D(porchX1, x1 + 0.05, h.y + 0.42, h.y + 0.18, z1 - 0.15, z2 + 0.15, "#9c6c46", "#6b462a", "#4a2f1c", "#362214");
+        // Two wooden porch steps descending to snow path
+        drawBox3D(porchX1 - 0.55, porchX1, h.y + 0.26, h.y + 0.08, h.z - 1.05, h.z + 1.05, "#a6754e", "#6e492c", "#472e1b", "#332012");
+        drawBox3D(porchX1 - 1.05, porchX1 - 0.55, h.y + 0.12, h.y, h.z - 1.05, h.z + 1.05, "#b07f57", "#734d30", "#4a301c", "#332012");
+
+        // 4. Stacked horizontal round timber log walls with warm wood shading!
+        drawBox3D(x1, x2, h.y + h.h, h.y + 0.45, z1, z2, "#e8f6ff", "#6e4426", "#54321c", "#2d1a0e");
+        // Log courses along visible front (-Z) wall
+        for (let ly = h.y + 0.65; ly < h.y + h.h; ly += 0.34) {
+          const a = p(x1 - 0.18, ly, z1 - 0.01), b = p(x2 + 0.18, ly, z1 - 0.01);
+          if (a && b) {
+            ctx.strokeStyle = "#3a2112"; ctx.lineWidth = Math.max(1.2, 0.06 * a.scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            ctx.strokeStyle = "rgba(218, 168, 118, 0.38)"; ctx.lineWidth = Math.max(0.8, 0.03 * a.scale);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y - 1.4); ctx.lineTo(b.x, b.y - 1.4); ctx.stroke();
+          }
+          // Notched interlocking log end stubs sticking out on left corner facing player
+          const stub = p(x1 - 0.22, ly - 0.1, z1 - 0.02);
+          if (stub) {
+            ctx.fillStyle = "#91603b"; ctx.beginPath(); ctx.arc(stub.x, stub.y, Math.max(2, 0.14 * stub.scale), 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#3d2414"; ctx.lineWidth = 0.8; ctx.stroke();
           }
         }
-        // Glowing warm amber windows + doorway (opens bright gold when Explorer arrives!)
-        poly([p(x1 + 0.5, h.y + 2.1, z1 - 0.02), p(x1 + 1.4, h.y + 2.1, z1 - 0.02), p(x1 + 1.4, h.y + 1.2, z1 - 0.02), p(x1 + 0.5, h.y + 1.2, z1 - 0.02)], "#ffcf70", "#2c1d15", 1.4);
-        poly([p(x2 - 1.4, h.y + 2.1, z1 - 0.02), p(x2 - 0.5, h.y + 2.1, z1 - 0.02), p(x2 - 0.5, h.y + 1.2, z1 - 0.02), p(x2 - 1.4, h.y + 1.2, z1 - 0.02)], "#ffcf70", "#2c1d15", 1.4);
-        const doorCol = chNear ? "#fff0b0" : "#ffd06b";
-        poly([p(h.x - 0.55, h.y + 1.9, z1 - 0.03), p(h.x + 0.55, h.y + 1.9, z1 - 0.03), p(h.x + 0.55, h.y, z1 - 0.03), p(h.x - 0.55, h.y, z1 - 0.03)], doorCol, "#2e1f15", 1.6);
 
-        // Beacon label above Last Home
-        const lbl = p(h.x, h.y + h.h + 3.6 + Math.sin(time * 2.5) * 0.25, h.z);
+        // 5. Recessed Left-Side (-X) Main Entry Wall facing the walking explorer!
+        const dx1 = x1 - 0.03;
+        // Doorframe warm hearth interior (shines brighter as door swings open!)
+        const doorB = h.y + 0.42, doorT = h.y + 2.38;
+        poly([p(dx1, doorT, h.z - 0.68), p(dx1, doorT, h.z + 0.68), p(dx1, doorB, h.z + 0.68), p(dx1, doorB, h.z - 0.68)],
+          openAmt > 0.05 ? "#ffdf99" : "#4a2e1a", "#2c1a0e", 2);
+        if (openAmt > 0.05) {
+          // Warm hearth glow interior gradient
+          const dMid = p(dx1, (doorT + doorB) * 0.5, h.z);
+          if (dMid) {
+            const ig = ctx.createRadialGradient(dMid.x, dMid.y, 2, dMid.x, dMid.y, 1.4 * dMid.scale);
+            ig.addColorStop(0, `rgba(255, 245, 200, ${0.95 * flicker})`);
+            ig.addColorStop(0.55, `rgba(255, 175, 70, ${0.85 * openAmt})`);
+            ig.addColorStop(1, "rgba(120, 48, 18, 0.9)");
+            poly([p(dx1, doorT, h.z - 0.66), p(dx1, doorT, h.z + 0.66), p(dx1, doorB, h.z + 0.66), p(dx1, doorB, h.z - 0.66)], ig, "#2c1a0e", 1.5);
+          }
+        }
+        // Hinged paneled oak door swinging inward smoothly (`openAmt` 0 -> 1)
+        const swingAngle = openAmt * Math.PI * 0.48;
+        const hingeZ = h.z - 0.66;
+        const doorW = 1.32;
+        const dEndX = dx1 + Math.sin(swingAngle) * doorW;
+        const dEndZ = hingeZ + Math.cos(swingAngle) * doorW;
+        poly([p(dx1, doorT, hingeZ), p(dEndX, doorT, dEndZ), p(dEndX, doorB, dEndZ), p(dx1, doorB, hingeZ)],
+          "#6b3e22", "#2e190c", 1.6);
+        // Brass doorknob
+        const knob = p(dx1 + Math.sin(swingAngle) * 1.05, h.y + 1.3, hingeZ + Math.cos(swingAngle) * 1.05);
+        if (knob) { ctx.fillStyle = "#ffd875"; ctx.beginPath(); ctx.arc(knob.x, knob.y, Math.max(2, 0.08 * knob.scale), 0, Math.PI * 2); ctx.fill(); }
+
+        // 6. Front Porch Timber Posts, Handrails & Swaying Warm Brass Lantern
+        for (const pz of [z1 + 0.1, z2 - 0.1]) {
+          const postB = p(porchX1 + 0.18, h.y + 0.42, pz), postT = p(porchX1 + 0.18, h.y + h.h - 0.05, pz);
+          if (postB && postT) {
+            ctx.strokeStyle = "#4d311c"; ctx.lineWidth = Math.max(3, 0.18 * postB.scale);
+            ctx.beginPath(); ctx.moveTo(postB.x, postB.y); ctx.lineTo(postT.x, postT.y); ctx.stroke();
+          }
+        }
+        // Front porch railing left of stairs
+        const r1 = p(porchX1 + 0.18, h.y + 1.15, z1 + 0.1), r2 = p(porchX1 + 0.18, h.y + 1.15, h.z - 1.05);
+        const r3 = p(porchX1 + 0.18, h.y + 1.15, h.z + 1.05), r4 = p(porchX1 + 0.18, h.y + 1.15, z2 - 0.1);
+        if (r1 && r2) { ctx.strokeStyle = "#6e4729"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(r1.x, r1.y); ctx.lineTo(r2.x, r2.y); ctx.stroke(); }
+        if (r3 && r4) { ctx.strokeStyle = "#6e4729"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(r3.x, r3.y); ctx.lineTo(r4.x, r4.y); ctx.stroke(); }
+        // Swaying warm porch lantern hanging over the steps!
+        const lanPt = p(porchX1 + 0.35 + Math.sin(time * 2.1) * 0.05, h.y + h.h - 0.62, h.z);
+        const lanTop = p(porchX1 + 0.35, h.y + h.h - 0.12, h.z);
+        if (lanPt && lanTop) {
+          ctx.strokeStyle = "#2b1d14"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lanTop.x, lanTop.y); ctx.lineTo(lanPt.x, lanPt.y); ctx.stroke();
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          const lg = ctx.createRadialGradient(lanPt.x, lanPt.y, 1, lanPt.x, lanPt.y, 1.3 * lanPt.scale);
+          lg.addColorStop(0, "rgba(255,248,210,0.95)"); lg.addColorStop(0.35, "rgba(255,190,85,0.55)"); lg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lanPt.x, lanPt.y, 1.3 * lanPt.scale, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = "#ffe596"; ctx.beginPath(); ctx.arc(lanPt.x, lanPt.y, Math.max(2.5, 0.14 * lanPt.scale), 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 7. Cross-mullioned glowing cabin windows with shutters along front wall
+        const drawWindow = (wx1, wx2, wy1, wy2) => {
+          const wz = z1 - 0.02;
+          poly([p(wx1, wy2, wz), p(wx2, wy2, wz), p(wx2, wy1, wz), p(wx1, wy1, wz)], `rgba(255, 208, 112, ${0.95 * flicker})`, "#2e1b10", 2);
+          const xm = (wx1 + wx2) * 0.5, ym = (wy1 + wy2) * 0.5;
+          const m1 = p(xm, wy1, wz - 0.01), m2 = p(xm, wy2, wz - 0.01), m3 = p(wx1, ym, wz - 0.01), m4 = p(wx2, ym, wz - 0.01);
+          if (m1 && m2 && m3 && m4) {
+            ctx.strokeStyle = "#3d2415"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.moveTo(m3.x, m3.y); ctx.lineTo(m4.x, m4.y); ctx.stroke();
+          }
+          // Snow-dusted sill
+          poly([p(wx1 - 0.1, wy1 + 0.05, wz - 0.06), p(wx2 + 0.1, wy1 + 0.05, wz - 0.06), p(wx2 + 0.1, wy1 - 0.08, wz - 0.06), p(wx1 - 0.1, wy1 - 0.08, wz - 0.06)], "#f0f9ff", null, 0);
+        };
+        drawWindow(x1 + 0.65, x1 + 1.65, h.y + 1.15, h.y + 2.15);
+        drawWindow(x2 - 1.65, x2 - 0.65, h.y + 1.15, h.y + 2.15);
+
+        // 8. Overhanging snow-covered timber gable roof (extends over porch!)
+        const rx1 = porchX1 - 0.25, rx2 = x2 + 0.55;
+        const rTopL = p(rx1 + 0.08, h.y + h.h + 2.15, h.z), rTopR = p(rx2 - 0.08, h.y + h.h + 2.15, h.z);
+        const rf1 = p(rx1, h.y + h.h - 0.18, z1 - 0.55), rf2 = p(rx2, h.y + h.h - 0.18, z1 - 0.55);
+        const rb1 = p(rx1, h.y + h.h - 0.18, z2 + 0.55), rb2 = p(rx2, h.y + h.h - 0.18, z2 + 0.55);
+        // Gable triangular timber wall above left porch
+        poly([rTopL, rf1, rb1], "#59351e", "#2d190d", 1.2);
+        // Back & front thick sculpted snow roof planes
+        poly([rTopL, rTopR, rb2, rb1], "#b8dcef", "#e8f8ff", 1);
+        poly([rTopL, rTopR, rf2, rf1], "#f7fcff", "#b0d9f0", 1.4);
+        // Tiny icicles hanging along roof eaves
+        for (let ix = rx1 + 0.5; ix < rx2 - 0.3; ix += 0.9) {
+          const it = p(ix, h.y + h.h - 0.18, z1 - 0.54);
+          const ib = p(ix, h.y + h.h - 0.65 - ((Math.round(ix) % 2) * 0.25), z1 - 0.54);
+          if (it && ib) { ctx.strokeStyle = "rgba(210, 244, 255, 0.85)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(it.x, it.y); ctx.lineTo(ib.x, ib.y); ctx.stroke(); }
+        }
+
+        // 9. River-stone chimney + soft warm curling hearth smoke
+        drawBox3D(x2 - 1.45, x2 - 0.6, h.y + h.h + 2.85, h.y + h.h + 0.8, h.z - 0.4, h.z + 0.4, "#e6f2fa", "#6e7a85", "#4c5661", "#333a42");
+        for (let i = 0; i < 6; i++) {
+          const ph = (time * 0.45 + i * 0.167) % 1;
+          const sp = p(x2 - 1.0 + ph * 1.4, h.y + h.h + 3.0 + ph * 4.4, h.z + Math.sin(time * 1.8 + i) * 0.35);
+          if (sp) {
+            ctx.fillStyle = `rgba(232,240,248,${((1 - ph) * 0.34).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, (0.28 + ph * 0.72) * sp.scale, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Subtle warm alpine sign label
+        const lbl = p(h.x, h.y + h.h + 4.1 + Math.sin(time * 2.1) * 0.15, h.z);
         if (lbl) {
-          ctx.font = "900 12px monospace"; ctx.textAlign = "center";
-          ctx.fillStyle = "#ffe296"; ctx.fillText("★ LAST HOME", lbl.x, lbl.y);
+          ctx.font = "800 11px Georgia, serif"; ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(255, 232, 178, 0.94)";
+          ctx.fillText("Home Cabin", lbl.x, lbl.y);
         }
       }
 
@@ -1383,18 +1982,44 @@
           poly([tip, l, f], "rgba(210,248,255,0.88)", "#fff", 0.7);
           poly([tip, f, r], "rgba(72,224,255,0.75)", null, 0);
         } else if (pr.kind === "pine") {
-          const base = p(pr.x, pr.y, pr.z), top = p(pr.x, pr.y + 2.8 * s, pr.z);
-          const l = p(pr.x - 0.7 * s, pr.y + 0.4, pr.z), r = p(pr.x + 0.7 * s, pr.y + 0.4, pr.z);
-          if (base && top) { ctx.strokeStyle = "#3b2618"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y + 0.6 * top.scale); ctx.stroke(); }
-          poly([top, l, r], "#154248", "#d6f2ff", 1.1);
+          // Layered realistic snow-covered alpine evergreen pine tree!
+          const base = p(pr.x, pr.y, pr.z), trunkTop = p(pr.x, pr.y + 0.75 * s, pr.z);
+          if (base && trunkTop) {
+            ctx.strokeStyle = "#4a2e1b"; ctx.lineWidth = Math.max(2.5, 0.22 * base.scale);
+            ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
+          }
+          for (let tier = 0; tier < 3; tier++) {
+            const ty = pr.y + (0.65 + tier * 0.72) * s;
+            const tw = (1.02 - tier * 0.22) * s;
+            const th = (1.28 - tier * 0.14) * s;
+            const tip = p(pr.x, ty + th, pr.z);
+            const l = p(pr.x - tw, ty, pr.z), m = p(pr.x, ty - 0.12 * s, pr.z - tw * 0.35), r = p(pr.x + tw, ty, pr.z);
+            poly([tip, l, m], "#1f5954", "rgba(220,246,255,0.45)", 0.7);
+            poly([tip, m, r], "#0f3335", null, 0);
+            // Soft snow pillow resting on upper boughs
+            const sl = p(pr.x - tw * 0.65, ty + th * 0.38, pr.z - 0.08 * s);
+            const sr = p(pr.x + tw * 0.45, ty + th * 0.42, pr.z - 0.08 * s);
+            poly([tip, sl, sr], "rgba(235, 248, 255, 0.78)", null, 0);
+          }
         } else if (pr.kind === "lantern") {
           const b = p(pr.x, pr.y, pr.z), t = p(pr.x, pr.y + 1.5, pr.z);
           if (b && t) {
-            ctx.strokeStyle = "#2b4257"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
-            ctx.fillStyle = "#ffd06b"; ctx.beginPath(); ctx.arc(t.x, t.y, 0.24 * t.scale, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#3a271a"; ctx.lineWidth = Math.max(2, 0.10 * b.scale); ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+            ctx.save(); ctx.globalCompositeOperation = "lighter";
+            const lg = ctx.createRadialGradient(t.x, t.y, 1, t.x, t.y, 1.0 * t.scale);
+            lg.addColorStop(0, "rgba(255,235,180,0.7)"); lg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(t.x, t.y, 1.0 * t.scale, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            ctx.fillStyle = "#ffe296"; ctx.beginPath(); ctx.arc(t.x, t.y, Math.max(2, 0.16 * t.scale), 0, Math.PI * 2); ctx.fill();
           }
         } else {
-          drawBox3D(pr.x - 0.4 * s, pr.x + 0.4 * s, pr.y + 0.55 * s, pr.y, pr.z - 0.35 * s, pr.z + 0.35 * s, "#e0f4ff", "#4c6275", "#2d3c4a", "#9bc2d9");
+          // Natural faceted snow-dusted glacial boulder (NO rectangular rock box!)
+          const top = p(pr.x - 0.08 * s, pr.y + 0.85 * s, pr.z);
+          const l = p(pr.x - 0.58 * s, pr.y, pr.z + 0.1 * s);
+          const f = p(pr.x + 0.05 * s, pr.y, pr.z - 0.48 * s);
+          const r = p(pr.x + 0.62 * s, pr.y, pr.z + 0.05 * s);
+          poly([top, l, f], "#9fc4d9", "rgba(240,252,255,0.65)", 0.7);
+          poly([top, f, r], "#3d5e75", null, 0);
         }
       }
 
@@ -1421,37 +2046,22 @@
           ctx.restore();
         }
 
-        // 3. 3D Snow-Capped Mountains
+        // 3. 3D Snow-Capped Mountains + atmospheric icy mist & glacial sea horizon
         for (const m of world.mountains) drawMountain3D(m, time, lvl.aurora);
+        // Glacial mist & deep arctic sea beneath the floating icebergs
+        const seaG = ctx.createLinearGradient(0, view.h * 0.64, 0, view.h);
+        seaG.addColorStop(0, "rgba(18, 56, 88, 0)");
+        seaG.addColorStop(0.55, "rgba(12, 48, 78, 0.38)");
+        seaG.addColorStop(1, "rgba(4, 20, 38, 0.72)");
+        ctx.fillStyle = seaG; ctx.fillRect(0, view.h * 0.64, view.w, view.h * 0.36);
 
-        // 4. Platforms, Bridges, Gears, Props, Home & Explorer sorted back-to-front by X/Z!
+        // 4. Sculpted 3D Icebergs, Arched Ice Bridges, Gears, Props, Log Home & Human Explorer
         const items = [];
-        for (const pl of world.platforms) items.push({ key: pl.z + 200, fn: () => {
-          drawBox3D(pl.x1, pl.x2, pl.y, pl.y - pl.h, pl.z - pl.w * 0.5, pl.z + pl.w * 0.5, pl.isHome ? "#eafbff" : "#d4f2ff", "#1f5a85", "#123654", "#9beaff");
-          // Luminous glowing stepping-stone lane guiding player straight to Last Home!
-          for (let sx = pl.x1 + 1.4; sx < pl.x2 - 1.2; sx += 2.2) {
-            const p0 = Camera3D.project(sx - 0.5, pl.y + 0.03, pl.z, view);
-            const p1 = Camera3D.project(sx + 0.5, pl.y + 0.03, pl.z, view);
-            if (p0 && p1) {
-              ctx.strokeStyle = pl.isHome ? "rgba(255,212,110,0.75)" : "rgba(69,245,194,0.58)";
-              ctx.lineWidth = Math.max(2, 0.14 * p0.scale);
-              ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-            }
-          }
-        }});
-        for (const br of world.bridges) items.push({ key: (br.z1 + br.z2) * 0.5 + 180, fn: () => {
-          const steps = 6;
-          for (let i = 0; i < steps; i++) {
-            const u0 = i / steps, u1 = (i + 1) / steps;
-            const x1 = Utils.lerp(br.x1, br.x2, u0), x2 = Utils.lerp(br.x1, br.x2, u1);
-            const y0 = Utils.lerp(br.y1, br.y2, (u0 + u1) * 0.5) + Math.sin((u0 + u1) * 0.5 * Math.PI) * br.arch;
-            const zc = Utils.lerp(br.z1, br.z2, (u0 + u1) * 0.5);
-            drawBox3D(x1, x2, y0, y0 - 0.55, zc - br.w * 0.5, zc + br.w * 0.5, "#d8f4ff", "#2e7aa6", "#1a4d70", "#a6e6ff");
-          }
-        }});
+        for (const pl of world.platforms) items.push({ key: pl.z + 200, fn: () => drawIceberg3D(pl, !!pl.isHome) });
+        for (const br of world.bridges) items.push({ key: (br.z1 + br.z2) * 0.5 + 180, fn: () => drawIceBridge3D(br) });
         for (const g of world.gears) items.push({ key: g.z + 170, fn: () => drawGear3D(g, time) });
         for (const pr of world.props) items.push({ key: pr.z, fn: () => drawProp3D(pr, time) });
-        if (world.home) items.push({ key: world.home.z + 1, fn: () => drawHome3D(world.home, time, mode === "victory") });
+        if (world.home) items.push({ key: world.home.z + 1, fn: () => drawHome3D(world.home, time, world.home.doorOpen || 0) });
         items.push({ key: ch.z - 0.5, fn: () => Character3D.draw(ctx, ch, view, time) });
         items.sort((a, b) => b.key - a.key);
         for (const it of items) it.fn();
@@ -1477,7 +2087,68 @@
           }
         }
 
-        // 6. 3D Particles & Popups
+        // 6. Live Shutter Aiming Reticle, Targeted Gear Lock & Flash Beam FX
+        if (mode === "playing") {
+          const aim = Input.aim;
+          const tGear = Game.getTargetGear ? Game.getTargetGear() : null;
+          const src = Camera3D.project(ch.x + (Math.cos(ch.facing) >= 0 ? 0.25 : -0.25), ch.y + 1.55, ch.z, view);
+          if (tGear) {
+            const gPt = Camera3D.project(tGear.x, tGear.y + 0.35, tGear.z, view);
+            if (gPt) {
+              const rad = Math.max(20, tGear.r * gPt.scale * 1.12);
+              const pulse = 1 + Math.sin(time * 6) * 0.06;
+              ctx.save();
+              ctx.strokeStyle = tGear.frozenTimer > 0 ? "rgba(69,245,194,0.88)" : "rgba(255,190,85,0.92)";
+              ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
+              ctx.beginPath(); ctx.ellipse(gPt.x, gPt.y, rad * pulse, rad * 0.44 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+              ctx.setLineDash([]);
+              // Subtle dashed aim line from explorer cryo pack to targeted gear
+              if (src) {
+                ctx.strokeStyle = tGear.frozenTimer > 0 ? "rgba(69,245,194,0.34)" : "rgba(91,233,255,0.36)";
+                ctx.lineWidth = 1.6; ctx.setLineDash([5, 7]);
+                ctx.beginPath(); ctx.moveTo(src.x, src.y); ctx.lineTo(gPt.x, gPt.y); ctx.stroke();
+                ctx.setLineDash([]);
+              }
+              ctx.font = "900 10px monospace"; ctx.textAlign = "center";
+              ctx.fillStyle = tGear.frozenTimer > 0 ? "#45f5c2" : "#ffbe55";
+              ctx.fillText(tGear.frozenTimer > 0 ? "◎ LOCKED • FROZEN" : "◎ TARGET • CLICK / C", gPt.x, gPt.y - Math.max(30, rad * 0.62));
+              ctx.restore();
+            }
+          }
+          // Subtle mouse aiming crosshair on canvas when mouse device is active
+          if (Input.getDevice() === "mouse" && aim.active && aim.x > 0 && aim.y > 0) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(91, 233, 255, 0.78)"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(aim.x, aim.y, 12, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(aim.x - 18, aim.y); ctx.lineTo(aim.x - 8, aim.y);
+            ctx.moveTo(aim.x + 8, aim.y); ctx.lineTo(aim.x + 18, aim.y);
+            ctx.moveTo(aim.x, aim.y - 18); ctx.lineTo(aim.x, aim.y - 8);
+            ctx.moveTo(aim.x, aim.y + 8); ctx.lineTo(aim.x, aim.y + 18);
+            ctx.stroke();
+            ctx.fillStyle = "#45f5c2"; ctx.beginPath(); ctx.arc(aim.x, aim.y, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          // Active fired Shutter Flash Beam
+          if (state.flashBeam && state.flashBeam.life > 0 && src) {
+            const fb = state.flashBeam;
+            const dst = Camera3D.project(fb.tx, fb.ty, fb.tz, view);
+            if (dst) {
+              const a = Utils.clamp(fb.life / fb.max, 0, 1);
+              ctx.save(); ctx.globalCompositeOperation = "lighter";
+              ctx.strokeStyle = Utils.rgba("#45f5c2", a * 0.9); ctx.lineWidth = 10 * a; ctx.lineCap = "round";
+              ctx.beginPath(); ctx.moveTo(src.x, src.y); ctx.lineTo(dst.x, dst.y); ctx.stroke();
+              ctx.strokeStyle = Utils.rgba("#ffffff", a); ctx.lineWidth = 3.5 * a;
+              ctx.beginPath(); ctx.moveTo(src.x, src.y); ctx.lineTo(dst.x, dst.y); ctx.stroke();
+              const fg = ctx.createRadialGradient(dst.x, dst.y, 2, dst.x, dst.y, 46 * a + 10);
+              fg.addColorStop(0, Utils.rgba("#ffffff", a)); fg.addColorStop(0.4, Utils.rgba("#5be9ff", a * 0.7)); fg.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(dst.x, dst.y, 46 * a + 10, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        // 7. 3D Particles & Popups
         for (const pt of particles) {
           const pp = Camera3D.project(pt.x, pt.y, pt.z, view);
           if (!pp) continue;
@@ -1534,55 +2205,230 @@
       return { init, resize, render, getView: () => view };
     })();
 
-    /* 9. INPUT — Keyboard, Mouse Camera Orbit & Mobile Touch */
+    /* 9. INPUT — Unified Keyboard, Mouse Aiming/Targeting & Touch Manager */
     const Input = (() => {
       const keys = new Set();
-      const inp = { left: false, right: false, up: false, down: false, jumpHeld: false, jumpPressed: false };
-      let drag = false, lastX = 0, lastY = 0;
+      const inp = { left: false, right: false, up: false, down: false, aimLeft: false, aimRight: false, jumpHeld: false, jumpPressed: false, jumpForceFull: false };
+      const aim = { x: 0, y: 0, angle: 0, active: false, hoveredGearId: null };
+      let device = "keyboard"; // keyboard | mouse | touch
+      let drag = false, dragBtn = 0, dragMoved = false, dragPointerId = null;
+      let startX = 0, startY = 0, lastX = 0, lastY = 0;
+      let lastTouchMs = 0, lastActionMs = {};
+
+      function canFire(name, cooldownMs) {
+        const now = performance.now();
+        if (lastActionMs[name] && now - lastActionMs[name] < cooldownMs) return false;
+        lastActionMs[name] = now;
+        return true;
+      }
+
+      function setDevice(next) {
+        if (device === next) return;
+        device = next;
+        UI.syncDevice(device);
+      }
+
+      function isEditableTarget(el) {
+        if (!el || !el.tagName) return false;
+        const tag = String(el.tagName).toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!el.isContentEditable;
+      }
 
       function sync() {
         inp.left = keys.has("KeyA") || keys.has("ArrowLeft");
         inp.right = keys.has("KeyD") || keys.has("ArrowRight");
         inp.up = keys.has("KeyW") || keys.has("ArrowUp");
         inp.down = keys.has("KeyS") || keys.has("ArrowDown");
+        inp.aimLeft = keys.has("KeyQ") || keys.has("KeyJ");
+        inp.aimRight = keys.has("KeyL");
         inp.jumpHeld = keys.has("Space");
+      }
+
+      function pulseBtn(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add("is-active");
+        setTimeout(() => el.classList.remove("is-active"), 160);
+      }
+
+      function triggerJump(full = true, srcDevice) {
+        if (srcDevice) setDevice(srcDevice);
+        Audio.unlock();
+        if (!canFire("jump", 65)) return;
+        inp.jumpPressed = true;
+        if (full) inp.jumpForceFull = true;
+        pulseBtn("btn-jump");
+        pulseBtn("t-jump");
+      }
+
+      function releaseAll() {
+        keys.clear();
+        drag = false; dragMoved = false; dragPointerId = null;
+        sync();
+        inp.jumpPressed = false; inp.jumpForceFull = false;
+      }
+
+      function updateAimFromPointer(clientX, clientY, canvas) {
+        const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+        aim.x = clientX - rect.left;
+        aim.y = clientY - rect.top;
+        aim.active = true;
+        // Find closest spinning gear under the mouse reticle for intuitive lock-on!
+        const st = Game.state;
+        if (st && st.world && st.mode === "playing") {
+          const view = Renderer3D.getView();
+          const chPt = Camera3D.project(st.ch.x, st.ch.y + 1.4, st.ch.z, view);
+          if (chPt) aim.angle = Math.atan2(aim.y - chPt.y, aim.x - chPt.x);
+          let bestId = null, bestDist = 110;
+          for (const g of st.world.gears) {
+            const gPt = Camera3D.project(g.x, g.y + 0.3, g.z, view);
+            if (!gPt) continue;
+            const d = Math.hypot(gPt.x - aim.x, gPt.y - aim.y);
+            const hitR = Math.max(46, g.r * gPt.scale * 1.35);
+            if (d <= hitR && d < bestDist) { bestDist = d; bestId = g.id; }
+          }
+          aim.hoveredGearId = bestId;
+          if (bestId) Game.setTargetGear(bestId);
+        }
       }
 
       function init(canvas) {
         window.addEventListener("keydown", e => {
-          if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+          if (isEditableTarget(e.target)) return;
+          const isSpace = e.code === "Space" || e.key === " ";
+          const isTab = e.code === "Tab";
+          if (isSpace || isTab || ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+          setDevice("keyboard");
           Audio.unlock();
-          keys.add(e.code); sync();
-          if (e.code === "Space" && !e.repeat) inp.jumpPressed = true;
-          if (e.code === "KeyC" || e.code === "KeyF") Game.triggerFlash();
-          if (e.code === "KeyP") Game.togglePause();
-          if (e.code === "KeyM") { Config.set("muted", !Config.get().muted); Audio.sync(); UI.syncHUD(); }
-        });
-        window.addEventListener("keyup", e => { keys.delete(e.code); sync(); });
-        window.addEventListener("blur", () => { keys.clear(); sync(); });
 
-        canvas.addEventListener("pointerdown", e => { drag = true; lastX = e.clientX; lastY = e.clientY; Audio.unlock(); });
+          const code = isSpace ? "Space" : e.code;
+          // One-shot UI/system keys first (safe even if modals are open!)
+          if (!e.repeat && code === "Escape") {
+            if (!UI.closeTopModal()) Game.togglePause();
+            return;
+          }
+          if (!e.repeat && code === "KeyP") {
+            if (canFire("pause", 160)) Game.togglePause();
+            return;
+          }
+          if (!e.repeat && code === "KeyH") {
+            if (canFire("help", 160)) UI.toggleHelp();
+            return;
+          }
+          if (!e.repeat && code === "KeyM") {
+            Config.set("muted", !Config.get().muted); Audio.sync(); UI.syncHUD(); return;
+          }
+          if (!e.repeat && code === "KeyR" && (Game.state.mode === "playing" || Game.state.mode === "paused" || Game.state.mode === "defeat")) {
+            if (canFire("restart", 280)) Game.restartLevel();
+            return;
+          }
+
+          keys.add(code); sync();
+          if (Game.state.mode !== "playing") return;
+
+          if (isSpace && !e.repeat) triggerJump(true, "keyboard");
+          if (!e.repeat && (code === "KeyC" || code === "KeyF")) {
+            if (canFire("flash", 100)) Game.triggerFlash("target");
+          }
+          if (!e.repeat && code === "KeyE") {
+            if (canFire("interact", 140)) Game.interact();
+          }
+          if (!e.repeat && isTab) {
+            if (canFire("target", 100)) { Game.cycleTarget(); pulseBtn("btn-target"); }
+          }
+        });
+        window.addEventListener("keyup", e => {
+          const code = (e.code === "Space" || e.key === " ") ? "Space" : e.code;
+          keys.delete(code); sync();
+        });
+
+        // Release ALL simultaneous inputs on focus loss, tab switch, or page hide
+        window.addEventListener("blur", releaseAll);
+        window.addEventListener("pagehide", releaseAll);
+        document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
+
+        // Unified Pointer/Mouse aiming, click-to-target/flash, and drag-to-orbit!
+        canvas.addEventListener("contextmenu", e => { e.preventDefault(); releaseAll(); });
+        canvas.addEventListener("pointerdown", e => {
+          if (e.pointerType === "touch") { lastTouchMs = performance.now(); setDevice("touch"); }
+          else if (performance.now() - lastTouchMs > 300) setDevice("mouse");
+          Audio.unlock();
+          if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
+          drag = true; dragBtn = e.button || 0; dragMoved = false; dragPointerId = e.pointerId;
+          startX = lastX = e.clientX; startY = lastY = e.clientY;
+          updateAimFromPointer(e.clientX, e.clientY, canvas);
+        });
         window.addEventListener("pointermove", e => {
-          if (!drag) return;
-          Camera3D.cam.targetYaw = Utils.clamp(Camera3D.cam.targetYaw + (e.clientX - lastX) * 0.004, -0.7, 0.5);
-          Camera3D.cam.targetPitch = Utils.clamp(Camera3D.cam.targetPitch + (e.clientY - lastY) * 0.003, 0.14, 0.62);
+          if (e.pointerType === "mouse" && performance.now() - lastTouchMs > 300) setDevice("mouse");
+          updateAimFromPointer(e.clientX, e.clientY, canvas);
+          if (!drag || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+          if (!dragMoved && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) dragMoved = true;
+          if (dragMoved) {
+            Camera3D.cam.targetYaw = Utils.clamp(Camera3D.cam.targetYaw + (e.clientX - lastX) * 0.004, -0.7, 0.5);
+            Camera3D.cam.targetPitch = Utils.clamp(Camera3D.cam.targetPitch + (e.clientY - lastY) * 0.003, 0.14, 0.62);
+          }
           lastX = e.clientX; lastY = e.clientY;
         });
-        window.addEventListener("pointerup", () => { drag = false; });
+        const endPointer = e => {
+          if (!drag || (dragPointerId !== null && e.pointerId !== dragPointerId)) return;
+          const wasShortClick = !dragMoved && dragBtn === 0;
+          drag = false; dragMoved = false; dragPointerId = null;
+          // Short Left-Click on canvas fires Shutter Flash toward targeted gear / cursor!
+          if (wasShortClick && Game.state.mode === "playing" && canFire("flash", 100)) {
+            updateAimFromPointer(e.clientX, e.clientY, canvas);
+            Game.triggerFlash("aim");
+          }
+        };
+        window.addEventListener("pointerup", endPointer);
+        window.addEventListener("pointercancel", () => { drag = false; dragMoved = false; dragPointerId = null; });
 
-        // Mobile touch buttons
-        const bind = (id, key) => {
+        // Dedicated clickable HUD buttons (safe against duplicate pointerdown+click!)
+        const bindTap = (id, fn, cooldown = 90) => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.addEventListener("pointerdown", e => { e.preventDefault(); Audio.unlock(); keys.add(key); sync(); if (key === "Space") inp.jumpPressed = true; });
-          el.addEventListener("pointerup", () => { keys.delete(key); sync(); });
-          el.addEventListener("pointercancel", () => { keys.delete(key); sync(); });
+          let lastTap = 0;
+          const fire = e => {
+            e.preventDefault(); e.stopPropagation();
+            if (e.pointerType === "touch") { lastTouchMs = performance.now(); setDevice("touch"); }
+            else if (e.pointerType === "mouse" && performance.now() - lastTouchMs > 300) setDevice("mouse");
+            const now = performance.now();
+            if (now - lastTap < cooldown) return;
+            lastTap = now;
+            if (typeof el.blur === "function") el.blur();
+            fn();
+          };
+          el.addEventListener("pointerdown", fire);
+          el.addEventListener("click", fire);
         };
-        bind("t-left", "KeyA"); bind("t-right", "KeyD"); bind("t-jump", "Space");
-        document.getElementById("t-flash")?.addEventListener("pointerdown", e => { e.preventDefault(); Audio.unlock(); Game.triggerFlash(); });
+
+        bindTap("btn-jump", () => triggerJump(true), 80);
+        bindTap("btn-target", () => { Game.cycleTarget(); pulseBtn("btn-target"); }, 110);
+        bindTap("t-jump", () => triggerJump(true, "touch"), 80);
+        bindTap("t-flash", () => { Audio.unlock(); setDevice("touch"); if (canFire("flash", 100)) Game.triggerFlash("target"); }, 100);
+
+        // Mobile hold buttons with multi-touch pointerId isolation
+        const bindHold = (id, key) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          let activePid = null;
+          el.addEventListener("pointerdown", e => {
+            e.preventDefault(); e.stopPropagation();
+            lastTouchMs = performance.now(); setDevice("touch");
+            Audio.unlock(); activePid = e.pointerId;
+            keys.add(key); sync();
+          });
+          const rel = e => {
+            if (activePid !== null && e.pointerId !== undefined && e.pointerId !== activePid) return;
+            activePid = null; keys.delete(key); sync();
+          };
+          el.addEventListener("pointerup", rel);
+          el.addEventListener("pointercancel", rel);
+          el.addEventListener("pointerleave", rel);
+        };
+        bindHold("t-left", "KeyA"); bindHold("t-right", "KeyD");
       }
 
-      return { init, inp };
+      return { init, inp, aim, getDevice: () => device, setDevice, triggerJump, reset: releaseAll, releaseAll, canFire };
     })();
 
     /* 10. UI — Main Menu, 5 Levels, Settings, Help & Results */
@@ -1616,18 +2462,61 @@
         $("btn-help-ok").onclick = () => $("help-modal").classList.add("is-hidden");
 
         $("btn-menu").onclick = Game.showMenu;
-        $("btn-pause").onclick = Game.togglePause;
+        $("btn-restart").onclick = () => { $("btn-restart").blur(); Game.restartLevel(); };
+        $("btn-pause").onclick = () => { $("btn-pause").blur(); Game.togglePause(); };
+        $("btn-resume").onclick = () => { $("btn-resume").blur(); Game.togglePause(); };
+        $("btn-p-restart").onclick = () => { $("pause-overlay").classList.add("is-hidden"); Game.restartLevel(); };
+        $("btn-p-help").onclick = () => toggleHelp();
+        $("btn-p-menu").onclick = () => { $("pause-overlay").classList.add("is-hidden"); Game.showMenu(); };
         $("btn-lb-toggle").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
         $("btn-menu-lb").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
         $("btn-lb-close").onclick = () => $("leaderboard-panel").classList.add("is-hidden");
         $("btn-audio").onclick = () => { Config.set("muted", !Config.get().muted); Audio.sync(); syncHUD(); };
-        $("btn-flash").onclick = () => { Audio.unlock(); Game.triggerFlash(); };
+        $("btn-flash").onclick = () => { $("btn-flash").blur(); Audio.unlock(); Game.triggerFlash("target"); };
 
         $("r-next").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.startLevel(Math.min(5, Config.get().levelId + 1)); };
-        $("r-replay").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.startLevel(Config.get().levelId); };
+        $("r-replay").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.restartLevel(); };
         $("r-menu").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.showMenu(); };
         syncMenu();
+        syncDevice(Input.getDevice());
         renderLeaderboard();
+      }
+
+      function toggleHelp() {
+        const m = $("help-modal");
+        if (!m) return;
+        const opening = m.classList.contains("is-hidden");
+        m.classList.toggle("is-hidden");
+        if (opening) Input.releaseAll();
+      }
+
+      function closeTopModal() {
+        for (const id of ["help-modal", "settings-modal", "levels-modal"]) {
+          const el = $(id);
+          if (el && !el.classList.contains("is-hidden")) {
+            el.classList.add("is-hidden");
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function syncDevice(dev) {
+        const pill = $("hud-device");
+        if (pill) {
+          pill.textContent = dev === "mouse" ? "MOUSE" : dev === "touch" ? "TOUCH" : "KEY";
+          pill.className = `device-pill ${dev}`;
+        }
+        const hint = $("hud-hint");
+        if (hint) {
+          if (dev === "mouse") {
+            hint.innerHTML = `<b>Aim &amp; Left-Click</b> Freeze Gear • <b>Drag</b> Orbit • <kbd>A</kbd><kbd>D</kbd> Walk • <kbd>SPACE</kbd> Jump • <kbd>R</kbd> Restart`;
+          } else if (dev === "touch") {
+            hint.innerHTML = `Tap <b>◀ ▶</b> Walk • <b>▲</b> Jump • <b>⚡</b> Freeze Gear • Tap Gear to Target`;
+          } else {
+            hint.innerHTML = `<kbd>A</kbd><kbd>D</kbd> Walk • <kbd>W</kbd><kbd>S</kbd> Depth • <kbd>SPACE</kbd> Jump • <kbd>TAB</kbd> Target • <kbd>E</kbd>/<kbd>C</kbd> Freeze • <kbd>P</kbd> Pause • <kbd>R</kbd> Restart`;
+          }
+        }
       }
 
       const LB_KEY = "glacier_3d_leaderboard_v1";
@@ -1749,7 +2638,7 @@
         syncMenu();
       }
 
-      return { init, syncMenu, syncHUD, showBanner, showResult, recordRun, renderLeaderboard };
+      return { init, syncMenu, syncHUD, syncDevice, toggleHelp, closeTopModal, showBanner, showResult, recordRun, renderLeaderboard };
     })();
 
     /* 11. GAME — Main rAF Delta-Time Loop & State Orchestrator */
@@ -1757,9 +2646,51 @@
       const state = {
         mode: "menu", // menu | playing | paused | victory | defeat
         world: null, ch: null, time: 0, runTime: 0, steps: 0, hearts: 3, energy: 100,
-        flashAlpha: 0, flashCd: 0, victoryTimer: 0,
+        flashAlpha: 0, flashCd: 0, flashBeam: null, targetGearId: null, victoryTimer: 0,
         particles: [], popups: []
       };
+
+      function getTargetGear() {
+        const gs = state.world?.gears || [];
+        if (!gs.length) return null;
+        if (state.targetGearId) {
+          const found = gs.find(g => g.id === state.targetGearId);
+          if (found) return found;
+        }
+        // Default to closest gear ahead (or nearest overall)
+        let best = gs[0], bestScore = Infinity;
+        for (const g of gs) {
+          const d = Math.abs(g.x - state.ch.x) + (g.x < state.ch.x - 1 ? 18 : 0);
+          if (d < bestScore) { bestScore = d; best = g; }
+        }
+        state.targetGearId = best.id;
+        return best;
+      }
+
+      function setTargetGear(id) {
+        if (state.world?.gears.some(g => g.id === id)) state.targetGearId = id;
+      }
+
+      function cycleTarget() {
+        const gs = state.world?.gears || [];
+        if (!gs.length) { UI.showBanner("NO GEARS IN THIS SECTION", "teal", 1.4); return null; }
+        const curIdx = gs.findIndex(g => g.id === state.targetGearId);
+        const next = gs[(curIdx + 1) % gs.length];
+        state.targetGearId = next.id;
+        popup(next.x, next.y + 2.6, next.z, "◎ TARGET LOCKED", "#5be9ff");
+        Audio.warn();
+        return next;
+      }
+
+      function interact() {
+        if (state.mode !== "playing") return;
+        const t = getTargetGear();
+        if (t && Math.abs(t.x - state.ch.x) < 18) {
+          triggerFlash("target");
+        } else {
+          popup(state.ch.x, state.ch.y + 2.8, state.ch.z, "WALK TOWARD HOME!", "#45f5c2");
+        }
+      }
 
       function burst(x, y, z, col, count = 14) {
         for (let i = 0; i < count; i++) {
@@ -1781,11 +2712,16 @@
       }
 
       function startLevel(id) {
+        if (document.activeElement && typeof document.activeElement.blur === "function") document.activeElement.blur();
+        Input.releaseAll();
         previewLevel(id);
         state.mode = "playing"; state.hearts = 3; state.energy = 100;
         state.runTime = 0; state.steps = 0;
-        state.flashAlpha = 0; state.flashCd = 0; state.victoryTimer = 0;
+        state.flashAlpha = 0; state.flashCd = 0; state.flashBeam = null; state.victoryTimer = 0; state.enterProgress = 0; state.enterStartZ = 0;
+        state.targetGearId = state.world.gears[0]?.id || null;
         document.getElementById("menu-overlay").classList.add("is-hidden");
+        document.getElementById("pause-overlay")?.classList.add("is-hidden");
+        document.getElementById("result-modal")?.classList.add("is-hidden");
         document.getElementById("hud-top").classList.remove("is-hidden");
         document.getElementById("hud-bottom").classList.remove("is-hidden");
         document.getElementById("tracker-pill").classList.remove("is-hidden");
@@ -1794,8 +2730,17 @@
         UI.showBanner(`LEVEL ${state.world.level.id}: ${state.world.level.name}`, "teal", 2.5);
       }
 
+      function restartLevel() {
+        const cur = state.world?.level?.id || Config.get().levelId;
+        startLevel(cur);
+        UI.showBanner("LEVEL RESTARTED", "amber", 1.5);
+      }
+
       function showMenu() {
-        state.mode = "menu";
+        Input.releaseAll();
+        state.mode = "menu"; state.flashBeam = null;
+        document.getElementById("pause-overlay")?.classList.add("is-hidden");
+        document.getElementById("result-modal")?.classList.add("is-hidden");
         document.getElementById("menu-overlay").classList.remove("is-hidden");
         document.getElementById("hud-top").classList.add("is-hidden");
         document.getElementById("hud-bottom").classList.add("is-hidden");
@@ -1806,30 +2751,48 @@
       }
 
       function togglePause() {
-        if (state.mode === "playing") state.mode = "paused";
-        else if (state.mode === "paused") state.mode = "playing";
+        const po = document.getElementById("pause-overlay");
+        if (state.mode === "playing") {
+          state.mode = "paused"; Input.releaseAll();
+          po?.classList.remove("is-hidden");
+        } else if (state.mode === "paused") {
+          state.mode = "playing"; Input.releaseAll();
+          po?.classList.add("is-hidden");
+        }
         UI.syncHUD();
       }
 
-      function triggerFlash() {
+      function triggerFlash(source = "target") {
         if (state.mode !== "playing" || state.energy < 20 || state.flashCd > 0) return;
         state.energy = Math.max(0, state.energy - 20);
         state.flashAlpha = 1; state.flashCd = 0.65;
         Audio.flash();
+        const tGear = getTargetGear();
         let froze = 0;
+        let beamTarget = null;
         for (const g of state.world.gears) {
-          if (Math.abs(g.x - state.ch.x) < 16) {
-            g.frozenTimer = 4.2; g.revealTimer = 4.2; froze++;
-            burst(g.x, g.y + 0.5, g.z, "#45f5c2", 18);
-            popup(g.x, g.y + 2.4, g.z, "❄ FROZEN!", "#45f5c2");
+          const isTargeted = tGear && g.id === tGear.id;
+          if (Math.abs(g.x - state.ch.x) < 18 || isTargeted) {
+            if (Math.abs(g.x - state.ch.x) < 22) {
+              g.frozenTimer = 4.2; g.revealTimer = 4.2; froze++;
+              burst(g.x, g.y + 0.5, g.z, "#45f5c2", 18);
+              popup(g.x, g.y + 2.4, g.z, isTargeted ? "❄ TARGET FROZEN!" : "❄ FROZEN!", "#45f5c2");
+              if (!beamTarget || isTargeted) beamTarget = { tx: g.x, ty: g.y + 0.4, tz: g.z };
+            }
           }
         }
+        if (beamTarget) state.flashBeam = { ...beamTarget, life: 0.42, max: 0.42 };
+        else state.flashBeam = { tx: state.ch.x + (Math.cos(state.ch.facing) >= 0 ? 7 : -7), ty: state.ch.y + 1.2, tz: state.ch.z, life: 0.28, max: 0.28 };
         if (froze > 0) Audio.freeze();
-        else popup(state.ch.x, state.ch.y + 2.6, state.ch.z, "FLASH!", "#5be9ff");
+        else popup(state.ch.x, state.ch.y + 2.6, state.ch.z, source === "aim" ? "SHUTTER PULSE!" : "FLASH!", "#5be9ff");
       }
 
       const physCb = {
-        onJump: () => { Audio.jump(); burst(state.ch.x, state.ch.y, state.ch.z, "#e8f9ff", 6); },
+        onJump: (c) => {
+          Audio.jump();
+          burst(c.x, c.y + 0.05, c.z, "#e8f9ff", 10);
+          burst(c.x, c.y + 0.05, c.z, "#45f5c2", 5);
+        },
         onLand: (c) => { Audio.land(); burst(c.x, c.y, c.z, "#dff6ff", 8); },
         onStep: (c) => { state.steps++; Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
         onGearFail: (g, c) => { Audio.fail(); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
@@ -1848,6 +2811,17 @@
         state.time += dt;
         if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.8);
         if (state.flashCd > 0) state.flashCd = Math.max(0, state.flashCd - dt);
+        if (state.flashBeam) {
+          state.flashBeam.life -= dt;
+          if (state.flashBeam.life <= 0) state.flashBeam = null;
+        }
+        // Keyboard shutter aim rotation smoothly nudges camera/aim angle while Q/L held
+        if (state.mode === "playing") {
+          const aimTurn = (Input.inp.aimRight ? 1 : 0) - (Input.inp.aimLeft ? 1 : 0);
+          if (aimTurn !== 0) {
+            Camera3D.cam.targetYaw = Utils.clamp(Camera3D.cam.targetYaw + aimTurn * dt * 0.9, -0.7, 0.5);
+          }
+        }
 
         // Update spinning gears
         const gMul = Config.get().gearScale * state.world.level.gearSpeed;
@@ -1859,9 +2833,39 @@
 
         if (state.mode === "menu") {
           state.ch.anim = "idle"; state.ch.animTime += dt;
+          Character3D.updateFX(state.ch, dt);
           Camera3D.follow(state.ch, dt, "menu", state.time);
+        } else if (state.mode === "entering_home") {
+          // Proper walked-in home entry cinematic: door opens, explorer walks up steps and straight inside!
+          const hm = state.world.home;
+          state.enterProgress = Math.min(1, (state.enterProgress || 0) + dt / 1.9);
+          const u = state.enterProgress;
+          // Phase 1 (0..0.3): door swings smoothly open; Phase 2 (0.2..0.85): walk up porch steps into doorway
+          hm.doorOpen = u < 0.78 ? Utils.clamp(u / 0.30, 0, 1) : Utils.clamp((1 - u) / 0.22, 0, 1);
+          const entryStartX = hm.x - hm.w * 0.5 - 2.6;
+          const entryEndX = hm.x - hm.w * 0.5 + 0.15;
+          const walkU = Utils.clamp((u - 0.08) / 0.68, 0, 1);
+          state.ch.x = Utils.lerp(entryStartX, entryEndX, walkU);
+          state.ch.z = Utils.lerp(state.enterStartZ || hm.z, hm.z, Math.min(1, walkU * 2));
+          // Gently step up the wooden porch steps onto the deck!
+          const stepUp = walkU < 0.35 ? 0 : walkU < 0.60 ? ((walkU - 0.35) / 0.25) * 0.42 : 0.42;
+          state.ch.y = hm.y + stepUp;
+          state.ch.vx = walkU < 1 ? 3.2 : 0; state.ch.vz = 0; state.ch.facing = 0; state.ch.grounded = true;
+          state.ch.anim = walkU < 1 ? "walk" : "idle";
+          state.ch.animTime += dt;
+          // Softly fade inside the warm golden doorway interior once across the threshold
+          state.ch.opacity = walkU < 0.72 ? 1 : Utils.clamp(1 - (walkU - 0.72) / 0.28, 0, 1);
+          Character3D.updateFX(state.ch, dt);
+          Camera3D.follow(hm, dt, "victory", state.time);
+          if (state.enterProgress >= 1) {
+            state.mode = "victory"; state.victoryTimer = 0.6;
+            state.ch.opacity = 0; hm.doorOpen = 0;
+            burst(hm.x - 1.2, hm.y + 2.4, hm.z, "#ffd88a", 28);
+            burst(hm.x - 1.2, hm.y + 2.4, hm.z, "#45f5c2", 16);
+          }
         } else if (state.mode === "victory") {
           state.ch.anim = "victory"; state.ch.animTime += dt;
+          Character3D.updateFX(state.ch, dt);
           Camera3D.follow(state.world.home, dt, "victory", state.time);
           state.victoryTimer -= dt;
           if (state.victoryTimer <= 0 && document.getElementById("result-modal").classList.contains("is-hidden")) {
@@ -1894,16 +2898,18 @@
             }
           }
 
-          // Check reaching the LAST HOME doorway!
+          // Check reaching the front of the Home Cabin — triggers proper walk-in door entry!
           const hm = state.world.home;
-          if (hm && Math.abs(state.ch.x - hm.x) < 2.2 && Math.abs(state.ch.z - hm.z) < 2.5) {
-            state.mode = "victory"; state.victoryTimer = 1.6;
-            state.ch.anim = "victory"; state.ch.vx = 0; state.ch.vz = 0; state.ch.y = hm.y;
+          if (hm && state.ch.x >= hm.x - hm.w * 0.5 - 2.6 && Math.abs(state.ch.z - hm.z) < 2.8) {
+            Input.releaseAll();
+            state.mode = "entering_home";
+            state.enterProgress = 0;
+            state.enterStartZ = state.ch.z;
+            state.ch.vx = 0; state.ch.vz = 0; state.ch.y = hm.y;
+            state.ch.grounded = true; state.ch.anim = "walk";
             Audio.homeWin();
-            burst(hm.x, hm.y + 2, hm.z, "#ffbe55", 32);
-            burst(hm.x, hm.y + 2, hm.z, "#45f5c2", 24);
-            popup(hm.x, hm.y + 4.4, hm.z, "★ HOME REACHED!", "#ffe08a");
-            UI.showBanner("★ LEVEL COMPLETE — WELCOME HOME!", "amber", 2.8);
+            popup(hm.x - 1.5, hm.y + 4.0, hm.z, "Welcome Home!", "#ffe6a8");
+            UI.showBanner("★ WALKING INTO HOME CABIN", "amber", 2.4);
           }
 
           Camera3D.follow(state.ch, dt, "playing", state.time);
@@ -1940,7 +2946,7 @@
         requestAnimationFrame(loop);
       }
 
-      return { state, start, startLevel, previewLevel, showMenu, togglePause, triggerFlash };
+      return { state, start, startLevel, restartLevel, previewLevel, showMenu, togglePause, triggerFlash, getTargetGear, setTargetGear, cycleTarget, interact };
     })();
 
     window.addEventListener("DOMContentLoaded", Game.start);
