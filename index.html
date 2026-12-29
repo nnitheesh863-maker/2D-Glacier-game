@@ -193,7 +193,16 @@
       .progress-wrap { display: flex; flex-direction: column; gap: 3px; width: min(260px, 28vw); }
       .progress-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-dim); }
       .progress-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; border: 1px solid rgba(154,224,255,0.2); }
-      .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--teal), var(--amber)); transition: width 0.12s linear; box-shadow: 0 0 12px var(--cyan); }
+      .progress-fill {
+        position: relative; height: 100%; width: 0%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--cyan), var(--teal), var(--amber));
+        transition: width 0.12s linear; box-shadow: 0 0 12px var(--cyan); overflow: hidden;
+      }
+      .progress-fill::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+        animation: loadSweep 1.8s linear infinite;
+      }
       .chip {
         padding: 5px 10px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--border);
         font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; white-space: nowrap;
@@ -2311,7 +2320,25 @@
         ctx.fillStyle = "#fff9e8";
         ctx.beginPath(); ctx.arc(mx, my, Math.max(18, Math.min(view.w, view.h) * 0.032), 0, Math.PI * 2); ctx.fill();
 
-        // 2. Flowing Multi-Layer Aurora Borealis Curtains
+        // 1b. Occasional shooting star / polar meteor streaking cleanly across upper twilight sky!
+        if (cfg.quality !== "performance") {
+          const mCycle = 9.5;
+          const mLocal = time % mCycle;
+          if (mLocal < 1.15) {
+            const mp = mLocal / 1.15;
+            const msx = view.w * (0.78 - mp * 0.42);
+            const msy = view.h * (0.08 + mp * 0.22);
+            const tail = 95 * (1 - Math.abs(mp - 0.5) * 1.4);
+            const alpha = Math.sin(mp * Math.PI) * 0.85;
+            const mg = ctx.createLinearGradient(msx, msy, msx + tail, msy - tail * 0.52);
+            mg.addColorStop(0, `rgba(255,255,255,${alpha.toFixed(2)})`);
+            mg.addColorStop(1, "rgba(150,235,255,0)");
+            ctx.strokeStyle = mg; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(msx, msy); ctx.lineTo(msx + tail, msy - tail * 0.52); ctx.stroke();
+          }
+        }
+
+        // 2. Flowing Multi-Layer Aurora Borealis Curtains + Rising Vertical Light Pillars
         if (cfg.quality !== "performance") {
           ctx.save(); ctx.globalCompositeOperation = "lighter";
           for (let b = 0; b < 3; b++) {
@@ -2322,7 +2349,33 @@
             ctx.strokeStyle = Utils.rgba(b === 0 ? lvl.aurora : b === 1 ? "#5be9ff" : "#a87dff", 0.075);
             ctx.lineWidth = 58 - b * 10; ctx.lineCap = "round"; ctx.stroke();
           }
+          // Vertical shimmering aurora rays
+          for (let pIdx = 0; pIdx < 9; pIdx++) {
+            const px = ((pIdx * 0.12 + time * 0.008) % 1) * view.w;
+            const pyTop = view.h * (0.06 + Math.sin(time * 0.7 + pIdx) * 0.03);
+            const ph = view.h * (0.16 + 0.06 * Math.sin(time * 1.1 + pIdx * 1.7));
+            const pg = ctx.createLinearGradient(px, pyTop, px, pyTop + ph);
+            pg.addColorStop(0, "rgba(0,0,0,0)");
+            pg.addColorStop(0.5, Utils.rgba(pIdx % 2 === 0 ? lvl.aurora : "#5be9ff", 0.055));
+            pg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = pg; ctx.fillRect(px - 10, pyTop, 20, ph);
+          }
           ctx.restore();
+        }
+
+        // 2b. Soaring silhouette arctic birds gliding smoothly across far mountain peaks
+        if (cfg.quality !== "performance") {
+          for (let bi = 0; bi < 4; bi++) {
+            const bx = (((bi * 0.27 + time * (0.022 + bi * 0.004)) % 1.2) - 0.1) * view.w;
+            const by = view.h * (0.28 + bi * 0.045) + Math.sin(time * 1.6 + bi * 2) * 14;
+            const wing = Math.sin(time * 5.2 + bi * 1.9) * 6;
+            const ws = 8 + (bi % 2) * 3;
+            ctx.strokeStyle = "rgba(18, 42, 68, 0.58)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(bx - ws, by - wing); ctx.quadraticCurveTo(bx - ws * 0.4, by - 4, bx, by);
+            ctx.quadraticCurveTo(bx + ws * 0.4, by - 4, bx + ws, by - wing);
+            ctx.stroke();
+          }
         }
 
         // 3. 3D Snow-Capped Mountains + Luminous Arctic Ocean + Moonlight Reflection Shimmer!
@@ -2333,7 +2386,7 @@
         seaG.addColorStop(0.28, "rgba(12, 54, 90, 0.72)");
         seaG.addColorStop(1, "rgba(3, 18, 36, 0.96)");
         ctx.fillStyle = seaG; ctx.fillRect(0, horY, view.w, view.h - horY);
-        // Shimmering animated water moonlight ripples across the arctic sea
+        // Shimmering animated water moonlight ripples & drifting pack-ice floes across the arctic sea
         if (cfg.quality !== "performance") {
           for (let w = 0; w < 16; w++) {
             const wy = horY + 14 + w * ((view.h - horY - 14) / 16);
@@ -2341,6 +2394,15 @@
             const ww = 42 + w * 14 + Math.cos(time * 2.1 + w) * 14;
             ctx.fillStyle = `rgba(210, 242, 255, ${(0.04 + (1 - w / 16) * 0.09).toFixed(3)})`;
             ctx.fillRect(wx - ww * 0.5, wy, ww, 2 + w * 0.14);
+          }
+          for (let fl = 0; fl < 6; fl++) {
+            const fx = (((fl * 0.19 - time * (0.012 + fl * 0.002)) % 1.2) + 1.2) % 1.2 * view.w - view.w * 0.1;
+            const fy = horY + 26 + (fl % 3) * 32 + Math.sin(time * 1.8 + fl) * 3;
+            const fw = 36 + fl * 8;
+            ctx.fillStyle = "rgba(195, 232, 250, 0.22)";
+            ctx.beginPath(); ctx.ellipse(fx, fy, fw, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(240, 252, 255, 0.34)";
+            ctx.beginPath(); ctx.ellipse(fx - fw * 0.18, fy - 1.5, fw * 0.55, 2.8, 0, 0, Math.PI * 2); ctx.fill();
           }
         }
 
@@ -2435,6 +2497,40 @@
               fg.addColorStop(0, Utils.rgba("#ffffff", a)); fg.addColorStop(0.4, Utils.rgba("#5be9ff", a * 0.7)); fg.addColorStop(1, "rgba(0,0,0,0)");
               ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(dst.x, dst.y, 46 * a + 10, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
+            }
+          }
+        }
+
+        // 6b. Expanding 3D Shockwave Rings & Surface Snow Sparkle Glints
+        for (const rg of (state.rings || [])) {
+          const rp = Camera3D.project(rg.x, rg.y + 0.04, rg.z, view);
+          if (!rp) continue;
+          const p = 1 - rg.life / rg.max;
+          const rad = (0.3 + p * rg.maxR) * rp.scale;
+          ctx.save();
+          ctx.strokeStyle = Utils.rgba(rg.col, (1 - p) * 0.82);
+          ctx.lineWidth = Math.max(1, (1 - p) * 3.4);
+          ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rad, rad * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        if (cfg.quality !== "performance") {
+          for (let i = 0; i < world.platforms.length; i++) {
+            const pl = world.platforms[i];
+            for (let k = 0; k < 4; k++) {
+              const ph = time * 2.4 + i * 3.1 + k * 1.9;
+              const gl = Math.max(0, Math.sin(ph));
+              if (gl < 0.72) continue;
+              const gx = pl.x1 + 0.8 + ((k * 0.27 + 0.12) % 0.85) * (pl.x2 - pl.x1 - 1.6);
+              const gz = pl.z + Math.sin(i + k * 2.3) * (pl.w * 0.32);
+              const gp = Camera3D.project(gx, pl.y + 0.05, gz, view);
+              if (!gp) continue;
+              const a = (gl - 0.72) / 0.28;
+              ctx.strokeStyle = `rgba(255,255,255,${(a * 0.85).toFixed(2)})`; ctx.lineWidth = 1.2;
+              const gs = 3 + a * 4.5;
+              ctx.beginPath();
+              ctx.moveTo(gp.x - gs, gp.y); ctx.lineTo(gp.x + gs, gp.y);
+              ctx.moveTo(gp.x, gp.y - gs); ctx.lineTo(gp.x, gp.y + gs);
+              ctx.stroke();
             }
           }
         }
@@ -2971,8 +3067,11 @@
         mode: "menu", // menu | playing | paused | entering_home | victory | defeat
         world: null, ch: null, time: 0, runTime: 0, steps: 0, score: 0, combo: 0, comboTimer: 0, hearts: 3, energy: 100,
         flashAlpha: 0, flashCd: 0, flashBeam: null, targetGearId: null, victoryTimer: 0, enterProgress: 0, enterStartZ: 0,
-        particles: [], popups: []
+        particles: [], popups: [], rings: []
       };
+      function addRing(x, y, z, col, maxR = 2.6, life = 0.55) {
+        state.rings.push({ x, y, z, col, maxR, life, max: life });
+      }
 
       function getTargetGear() {
         const gs = state.world?.gears || [];
@@ -3032,7 +3131,7 @@
         Config.set("fog", lvl.fog);
         state.world = LevelBuilder.build(lvl);
         state.ch = Character3D.create(state.world.startX, state.world.startY, state.world.startZ);
-        state.particles = []; state.popups = [];
+        state.particles = []; state.popups = []; state.rings = [];
       }
 
       function startLevel(id) {
@@ -3107,17 +3206,23 @@
         }
         if (beamTarget) state.flashBeam = { ...beamTarget, life: 0.42, max: 0.42 };
         else state.flashBeam = { tx: state.ch.x + (Math.cos(state.ch.facing) >= 0 ? 7 : -7), ty: state.ch.y + 1.2, tz: state.ch.z, life: 0.28, max: 0.28 };
-        if (froze > 0) { Audio.freeze(); Camera3D.shake(0.18); state.score += 50 * froze; }
-        else { Camera3D.shake(0.08); popup(state.ch.x, state.ch.y + 2.6, state.ch.z, source === "aim" ? "SHUTTER PULSE!" : "FLASH!", "#5be9ff"); }
+        if (froze > 0) {
+          Audio.freeze(); Camera3D.shake(0.18); state.score += 50 * froze;
+          if (beamTarget) addRing(beamTarget.tx, beamTarget.ty - 0.3, beamTarget.tz, "#45f5c2", 5.2, 0.7);
+        } else {
+          Camera3D.shake(0.08); addRing(state.ch.x, state.ch.y + 0.1, state.ch.z, "#5be9ff", 3.6, 0.5);
+          popup(state.ch.x, state.ch.y + 2.6, state.ch.z, source === "aim" ? "SHUTTER PULSE!" : "FLASH!", "#5be9ff");
+        }
       }
 
       const physCb = {
         onJump: (c) => {
           Audio.jump();
+          addRing(c.x, c.y, c.z, "#e8f9ff", 1.8, 0.4);
           burst(c.x, c.y + 0.05, c.z, "#e8f9ff", 10);
           burst(c.x, c.y + 0.05, c.z, "#45f5c2", 5);
         },
-        onLand: (c) => { Audio.land(); Camera3D.shake(0.12); burst(c.x, c.y, c.z, "#dff6ff", 8); },
+        onLand: (c) => { Audio.land(); Camera3D.shake(0.12); addRing(c.x, c.y, c.z, "#d4f2ff", 2.2, 0.45); burst(c.x, c.y, c.z, "#dff6ff", 8); },
         onStep: (c) => { state.steps++; Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
         onGearFail: (g, c) => { Audio.fail(); Camera3D.shake(0.28); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
         onGearCross: (g, c) => { Audio.freeze(); state.score += 200; burst(c.x, c.y + 1, c.z, "#ffbe55", 16); popup(c.x, c.y + 2.8, c.z, "✦ +200 SAFE CROSS!", "#ffbe55"); },
@@ -3199,6 +3304,8 @@
           if (state.enterProgress >= 1) {
             state.mode = "victory"; state.victoryTimer = 0.7;
             state.ch.opacity = 0; hm.doorOpen = 0;
+            addRing(x1, hm.y + 0.4, hm.z, "#ffd88a", 4.5, 0.85);
+            addRing(x1, hm.y + 0.4, hm.z, "#45f5c2", 3.2, 0.7);
             burst(x1, hm.y + 2.2, hm.z, "#ffd88a", 24);
             burst(x1, hm.y + 2.2, hm.z, "#45f5c2", 14);
           }
@@ -3231,6 +3338,7 @@
               state.score += pts;
               Audio.freeze();
               burst(sh.x, sh.y, sh.z, "#6bf0ff", 12);
+              addRing(sh.x, sh.y - 0.8, sh.z, "#6bf0ff", 2.1, 0.48);
               popup(sh.x, sh.y + 0.8, sh.z, state.combo > 1 ? `+${pts} ×${state.combo}` : `+${pts}`, "#a8f7ff");
             }
           }
@@ -3243,6 +3351,7 @@
               state.score += 150;
               Audio.homeWin();
               burst(bz.x, bz.y + 1.2, bz.z, "#ffb84d", 20);
+              addRing(bz.x, bz.y, bz.z, "#ffbe55", 3.4, 0.65);
               popup(bz.x, bz.y + 2.6, bz.z, "✓ CHECKPOINT +150", "#ffe596");
               UI.showBanner("CHECKPOINT LIT — RESPAWN SAVED", "amber", 1.8);
             }
@@ -3288,6 +3397,17 @@
           const p = state.particles[i]; p.life -= dt;
           if (p.life <= 0) { state.particles.splice(i, 1); continue; }
           p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy -= 8 * dt;
+        }
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          state.rings[i].life -= dt;
+          if (state.rings[i].life <= 0) state.rings.splice(i, 1);
+        }
+        // Continuous cozy embers rising from every lit Checkpoint Brazier
+        if (Math.random() < dt * 8) {
+          for (const bz of (state.world?.braziers || [])) {
+            if (!bz.lit) continue;
+            state.particles.push({ x: bz.x + (Math.random() - 0.5) * 0.4, y: bz.y + 1.25, z: bz.z, vx: (Math.random() - 0.5) * 0.6, vy: 1.8 + Math.random() * 1.4, vz: (Math.random() - 0.5) * 0.4, r: 0.14, life: 0.7, max: 0.7, col: "#ffcf70" });
+          }
         }
         for (let i = state.popups.length - 1; i >= 0; i--) {
           const p = state.popups[i]; p.life -= dt; p.y += dt * 1.4;
