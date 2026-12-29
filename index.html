@@ -1529,7 +1529,12 @@
 
         theme: "polar",
         showGridCoords: false,
+        showCollisionBounds: false,
         showRangeRings: true,
+        gearSpeedScale: 1.0,
+        gearSafeAngleDeg: 52,
+        gearGapAngleDeg: 38,
+        gearGlowIntensity: 1.0,
         showAfterimages: true,
         showSnowBokeh: true,
         cameraShake: 0.8,
@@ -1615,7 +1620,12 @@
         bool("photosensitiveSafeMode");
         bool("endlessMode");
         bool("showGridCoords");
+        bool("showCollisionBounds");
         bool("showRangeRings");
+        num("gearSpeedScale", 0.15, 2.5);
+        num("gearSafeAngleDeg", 25, 75);
+        num("gearGapAngleDeg", 15, 65);
+        num("gearGlowIntensity", 0.2, 1.6);
         bool("showAfterimages");
         bool("showSnowBokeh");
         bool("muted");
@@ -2062,8 +2072,37 @@
           };
         });
 
+        // Procedural Giant Rotating Mechanical Cryo-Brass Gears suspended over dangerous crevasses!
+        const gearPresets = [
+          { rMul: 0.94, radius: 58, teeth: 14, omega: 0.46, dir: 1, sectors: 4, elevZ: 6, metal: "brass" },
+          { rMul: 1.02, radius: 46, teeth: 12, omega: 0.72, dir: -1, sectors: 3, elevZ: 10, metal: "steel" },
+          { rMul: 0.96, radius: 64, teeth: 16, omega: 0.34, dir: -1, sectors: 4, elevZ: 4, metal: "copper" },
+          { rMul: 1.04, radius: 42, teeth: 10, omega: 0.88, dir: 1, sectors: 3, elevZ: 12, metal: "brass" },
+          { rMul: 0.98, radius: 52, teeth: 14, omega: 0.58, dir: 1, sectors: 4, elevZ: 8, metal: "steel" }
+        ];
+        const gears = gearPresets.map((gp, i) => {
+          const ang = (i / gearPresets.length) * Math.PI * 2 + 0.35 + (rng() - 0.5) * 0.3;
+          const dist = maxRadius * gp.rMul;
+          return {
+            id: `gear_${i + 1}`,
+            x: Math.cos(ang) * dist,
+            y: Math.sin(ang) * dist,
+            elevZ: gp.elevZ,
+            outerR: gp.radius,
+            innerR: gp.radius * 0.46,
+            teeth: gp.teeth,
+            omega: gp.omega,              // radians/sec base angular velocity
+            dir: gp.dir,                  // +1 CW, -1 CCW
+            phaseOffset: rng() * Math.PI * 2,
+            angle: rng() * Math.PI * 2,
+            sectors: gp.sectors,          // repeating safe + gap wedges
+            metal: gp.metal,
+            sparkTimer: rng() * 1.6
+          };
+        });
+
         const world = {
-          size, radius, maxRadius, tiles, tileList, spawnTiles, bridges, decorProps, crevasses,
+          size, radius, maxRadius, tiles, tileList, spawnTiles, bridges, decorProps, crevasses, gears,
           getTile: (q, r) => tiles.get(Utils.hexKey(q, r)) || null,
           getTileAtWorld: (wx, wy) => {
             const h = Utils.worldToHex(wx, wy, size);
@@ -2319,47 +2358,254 @@
     })();
 
     /* -------------------------------------------------------------------
-       8B. EXPLORER SYSTEM — Articulated 3D Canvas Arctic Explorer Sprite
-       Animations: idle, walk, jump, fall, land, victory
-       Physics: gravity, accel, snow/ice friction, coyote time, collision
+       7B. GEAR SYSTEM — Rotating Cryo-Brass Mechanical Gears over Crevasses
+       Features: angular velocity, direction, phase offset, safe/gap angles
        ------------------------------------------------------------------- */
-    const ExplorerSystem = (() => {
-      const PHYS = {
-        accel: 1220,
-        airAccel: 680,
-        maxSpeed: 190,
-        snowFriction: 11.2,
-        iceFriction: 3.6,
-        airDrag: 1.35,
-        gravity: 920,
-        jumpVel: 325,
-        coyoteMax: 0.11,
-        bufferMax: 0.12,
-        stepHeight: 11,
-        radius: 12
+    const GearSystem = (() => {
+      const PALETTES = {
+        brass:  { top: "#c89b54", side: "#6e4e21", rim: "#ffe3a3", spoke: "#997034" },
+        steel:  { top: "#7ba0b8", side: "#344e63", rim: "#d2f0ff", spoke: "#52758f" },
+        copper: { top: "#c97a4f", side: "#6e3820", rim: "#ffccb0", spoke: "#995332" }
       };
 
-      const input = { left: false, right: false, up: false, down: false, jumpHeld: false, jumpPressed: false, cheer: false };
+      const wrapTau = (a) => {
+        const tau = Math.PI * 2;
+        return ((a % tau) + tau) % tau;
+      };
 
-      function create(x = 0, y = 66, z = 14) {
-        return {
-          x, y, z, vx: 0, vy: 0, vz: 0,
-          facing: 1, grounded: true, groundZ: z,
-          coyoteTimer: 0, jumpBufferTimer: 0,
-          anim: "idle", animTime: 0, landTimer: 0, cheerTimer: 0,
-          squashX: 1, squashY: 1,
-          dustTimer: 0, lastGround: { x, y, z },
-          harvestCd: new Map(),
-          scarf: Array.from({ length: 5 }, (_, i) => ({ x: -i * 4.5, y: 0 }))
-        };
+      function getSectorFrac() {
+        const cfg = Config.get();
+        const safe = cfg.gearSafeAngleDeg;
+        const gap = cfg.gearGapAngleDeg;
+        return safe / Math.max(1, safe + gap);
       }
 
-      function sampleGround(world, x, y) {
-        const t = world.getTileAtWorld(x, y);
-        if (t && t.iceType !== "abyss") {
-          return { z: t.elevZ, surface: t.iceType === "thin" ? "ice" : "snow", tile: t };
+      function update(world, dt, sim) {
+        if (!world || !world.gears) return;
+        const speedMul = Config.get().gearSpeedScale;
+        for (const g of world.gears) {
+          g.angle = wrapTau(g.angle + g.omega * g.dir * speedMul * dt);
+          g.sparkTimer -= dt;
+          if (g.sparkTimer <= 0 && sim) {
+            g.sparkTimer = 0.7 + Math.random() * 1.1;
+            const sa = Math.random() * Math.PI * 2;
+            const sr = g.outerR * 0.72;
+            sim.particles.push({
+              kind: "spark",
+              x: g.x + Math.cos(sa) * sr, y: g.y + Math.sin(sa) * sr,
+              vx: Math.cos(sa + g.dir * 1.3) * 55, vy: Math.sin(sa + g.dir * 1.3) * 55,
+              r: 2.1, life: 0.36, maxLife: 0.36, color: "#ffd88a"
+            });
+          }
         }
-        // Check arched 3D ice bridges spanning crevasses!
+      }
+
+      // Exact polar safe/gap sector collision check!
+      function sampleGearAt(world, x, y) {
+        if (!world || !world.gears) return null;
+        const speedMul = Config.get().gearSpeedScale;
+        const safeFrac = getSectorFrac();
+        const tau = Math.PI * 2;
+
+        for (const g of world.gears) {
+          const dx = x - g.x, dy = y - g.y;
+          const r = Math.hypot(dx, dy);
+          if (r > g.outerR + 6) continue;
+
+          // Central bearing hub is always solid & safe
+          if (r <= g.innerR * 0.56) {
+            return {
+              kind: "gear", gear: g, z: g.elevZ + 2, surface: "metal",
+              omega: g.omega * g.dir * speedMul, integrity: 1, safe: true
+            };
+          }
+
+          // Compute angle relative to live gear rotation + phase offset
+          const rel = wrapTau(Math.atan2(dy, dx) - g.angle - g.phaseOffset);
+          const period = tau / g.sectors;
+          const posInSector = (rel % period) / period;
+          if (posInSector <= safeFrac) {
+            return {
+              kind: "gear", gear: g, z: g.elevZ, surface: "metal",
+              omega: g.omega * g.dir * speedMul, integrity: 1, safe: true
+            };
+          }
+          // Inside an open dangerous GAP notch -> fall through into crevasse!
+          return null;
+        }
+        return null;
+      }
+
+      // High-craft glowing 3D mechanical gear renderer
+      function draw(ctx, g, sim, th, flash, tx, ty, is4K) {
+        const TILT = Utils.TILT_Y;
+        const cx = tx(g.x);
+        const topY = ty(g.y, g.elevZ);
+        const pal = PALETTES[g.metal] || PALETTES.brass;
+        const glow = Config.get().gearGlowIntensity;
+        const safeFrac = getSectorFrac();
+        const tau = Math.PI * 2;
+        const period = tau / g.sectors;
+        const rot = g.angle + g.phaseOffset;
+
+        ctx.save();
+
+        // 1. Deep chasm abyssal shadow & glowing cyan/amber aura underneath gear
+        const underG = ctx.createRadialGradient(cx, topY + 26, 8, cx, topY + 26, g.outerR * 1.25);
+        underG.addColorStop(0, Utils.hexToRgba(th.strobe, 0.24 * glow));
+        underG.addColorStop(0.55, Utils.hexToRgba("#ff9d3b", 0.08 * glow));
+        underG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.translate(cx, topY + 24);
+        ctx.scale(1, TILT);
+        ctx.fillStyle = underG;
+        ctx.beginPath(); ctx.arc(0, 0, g.outerR * 1.25, 0, tau); ctx.fill();
+        ctx.restore();
+
+        // 2. Transform into tilted 3D plane aligned with gear center
+        const drawLayer = (yOff, isTop) => {
+          ctx.save();
+          ctx.translate(cx, topY + yOff);
+          ctx.scale(1, TILT);
+          ctx.rotate(rot);
+
+          // Draw SAFE metallic spoke-deck sectors + outer beveled gear teeth
+          for (let s = 0; s < g.sectors; s++) {
+            const a0 = s * period;
+            const aSafeEnd = a0 + period * safeFrac;
+            const aGapEnd = (s + 1) * period;
+
+            // Solid extruded deck wedge
+            ctx.beginPath();
+            ctx.arc(0, 0, g.outerR, a0, aSafeEnd);
+            ctx.arc(0, 0, g.innerR * 0.56, aSafeEnd, a0, true);
+            ctx.closePath();
+            ctx.fillStyle = isTop ? pal.top : pal.side;
+            ctx.fill();
+            if (isTop) {
+              ctx.strokeStyle = pal.rim;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+
+              // Luminous SAFE sector strip (emerald-cyan)
+              ctx.beginPath();
+              ctx.arc(0, 0, g.outerR - 6, a0 + 0.05, aSafeEnd - 0.05);
+              ctx.strokeStyle = Utils.hexToRgba(th.teal, (0.72 + flash * 0.22) * glow);
+              ctx.lineWidth = 4.2;
+              ctx.stroke();
+
+              // Danger GAP warning dashed arc (glowing coral-amber)
+              ctx.beginPath();
+              ctx.setLineDash([5, 5]);
+              ctx.arc(0, 0, g.outerR - 5, aSafeEnd + 0.06, aGapEnd - 0.06);
+              ctx.strokeStyle = Utils.hexToRgba(th.danger, 0.58 * glow);
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // Interlocking beveled gear teeth along the safe arc!
+            const teethInArc = Math.max(2, Math.round((g.teeth / g.sectors) * safeFrac));
+            const stepA = (aSafeEnd - a0) / teethInArc;
+            for (let k = 0; k < teethInArc; k++) {
+              const ta = a0 + (k + 0.5) * stepA;
+              ctx.save();
+              ctx.rotate(ta);
+              ctx.fillStyle = isTop ? pal.top : pal.side;
+              ctx.fillRect(g.outerR - 1, -5.2, 11, 10.4);
+              if (isTop) {
+                ctx.strokeStyle = pal.rim;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(g.outerR - 1, -5.2, 11, 10.4);
+              }
+              ctx.restore();
+            }
+          }
+
+          // Central metallic hub disc + counter-rotating inner plasma bearing
+          ctx.beginPath(); ctx.arc(0, 0, g.innerR * 0.62, 0, tau);
+          ctx.fillStyle = isTop ? pal.spoke : pal.side;
+          ctx.fill();
+          if (isTop) {
+            ctx.strokeStyle = pal.rim; ctx.lineWidth = 2; ctx.stroke();
+            // Decorative rivet bolts
+            ctx.fillStyle = pal.rim;
+            for (let r = 0; r < 6; r++) {
+              const ra = (r / 6) * tau;
+              ctx.beginPath(); ctx.arc(Math.cos(ra) * g.innerR * 0.42, Math.sin(ra) * g.innerR * 0.42, 2.2, 0, tau); ctx.fill();
+            }
+          }
+          ctx.restore();
+        };
+
+        // Extruded 3D thickness skirt + crisp lit top face
+        drawLayer(13, false);
+        drawLayer(6, false);
+        drawLayer(0, true);
+
+        // Glowing central cryo-plasma bearing core (additive bloom!)
+        ctx.save();
+        if (is4K) ctx.globalCompositeOperation = "lighter";
+        const pulse = 0.78 + 0.22 * Math.sin(sim.time * 4.2 + g.phaseOffset);
+        const cg = ctx.createRadialGradient(cx, topY, 2, cx, topY, 22 * glow);
+        cg.addColorStop(0, "#ffffff");
+        cg.addColorStop(0.32, Utils.hexToRgba(th.strobe, 0.85 * pulse * glow));
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cx, topY, 22 * glow, 0, tau); ctx.fill();
+        ctx.restore();
+
+        // Subtle rotation direction chevron above hub
+        ctx.save();
+        ctx.translate(cx, topY - 12);
+        ctx.strokeStyle = Utils.hexToRgba(th.amber, 0.78);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, g.dir > 0 ? -0.9 : 2.2, g.dir > 0 ? 0.5 : 3.6);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      return { update, sampleGearAt, draw, getSectorFrac };
+    })();
+
+    /* -------------------------------------------------------------------
+       8A. COLLISION 3D — Swept Surfaces, Bridges, Gears & Actors
+       ------------------------------------------------------------------- */
+    const Collision3D = (() => {
+      const STRUCT_BOUNDS = {
+        core: { radius: 28, height: 64 },
+        extractor: { radius: 17, height: 32 },
+        beacon: { radius: 14, height: 38 },
+        rail: { radius: 16, height: 24 },
+        mortar: { radius: 16, height: 22 },
+        anchor: { radius: 16, height: 30 }
+      };
+
+      const structBounds = (type) => STRUCT_BOUNDS[type] || { radius: 16, height: 24 };
+
+      // Sample highest walkable surface at (x, y) below maxAllowedZ (prevents underside snapping!)
+      function sampleSupport(world, structures, x, y, prevZ, stepAllowance = 12) {
+        let best = null;
+        const consider = (cand) => {
+          if (!cand) return;
+          // Reject surfaces strictly above player's feet + step allowance so we never teleport upward through ceilings/undersides
+          if (cand.z > prevZ + stepAllowance) return;
+          if (!best || cand.z > best.z) best = cand;
+        };
+
+        // 1. Hex Glacier Platform
+        const tile = world.getTileAtWorld(x, y);
+        if (tile && tile.iceType !== "abyss") {
+          consider({
+            z: tile.elevZ, surface: tile.iceType === "thin" ? "ice" : "snow",
+            kind: "tile", tile, integrity: tile.integrity / tile.maxIntegrity
+          });
+        }
+
+        // 2. Arched 3D Ice Bridges (continuous parabolic deck height + wide seam overlap)
         for (const br of world.bridges) {
           if (br.a.iceType === "abyss" || br.b.iceType === "abyss") continue;
           const ax = br.a.x, ay = br.a.y, bx = br.b.x, by = br.b.y;
@@ -2368,17 +2614,246 @@
           if (len2 < 1) continue;
           const u = Utils.clamp(((x - ax) * abx + (y - ay) * aby) / len2, 0, 1);
           const cx = ax + abx * u, cy = ay + aby * u;
-          if (Math.hypot(x - cx, y - cy) < br.width * 0.72) {
-            const zArch = Utils.lerp(br.a.elevZ, br.b.elevZ, u) + Math.sin(u * Math.PI) * (br.archZ - Math.max(br.a.elevZ, br.b.elevZ) + 4);
-            return { z: zArch, surface: "ice", tile: null, onBridge: true };
+          if (Math.hypot(x - cx, y - cy) <= br.width * 0.85) {
+            const baseZ = Utils.lerp(br.a.elevZ, br.b.elevZ, u);
+            const archLift = Math.sin(u * Math.PI) * Math.max(0, br.archZ - Math.max(br.a.elevZ, br.b.elevZ) + 4);
+            consider({
+              z: baseZ + archLift, surface: "ice",
+              kind: "bridge", bridge: br, integrity: 1
+            });
           }
         }
-        return null;
+
+        // 3. Rotating Mechanical Gears over Crevasses
+        const gearSup = GearSystem.sampleGearAt(world, x, y);
+        if (gearSup) consider(gearSup);
+
+        // 4. Structure Top Pads (allows jumping onto low bunkers/turrets cleanly!)
+        for (const s of structures) {
+          if (s.hp <= 0 || s.type === "core") continue;
+          const b = structBounds(s.type);
+          if (Utils.dist(x, y, s.x, s.y) <= b.radius - 1) {
+            consider({
+              z: (s.elevZ || 0) + b.height, surface: "metal",
+              kind: "structure", structure: s, integrity: 1
+            });
+          }
+        }
+
+        return best;
+      }
+
+      // Strictly validate whether a ground sample is safe for respawn anchoring
+      function isSafeGround(support, structures, x, y) {
+        if (!support || support.kind !== "tile" || !support.tile) return false;
+        const t = support.tile;
+        if (t.iceType === "abyss" || t.integrity / t.maxIntegrity < 0.28) return false;
+        // Must not overlap any structure footprint
+        for (const s of structures) {
+          const b = structBounds(s.type);
+          if (Utils.dist(x, y, s.x, s.y) < b.radius + 13) return false;
+        }
+        return true;
+      }
+
+      // Find nearest guaranteed intact & unoccupied platform for rescue
+      function findNearestSafeGround(world, structures, x, y) {
+        let best = null, bestDist = Infinity;
+        for (const t of world.tileList) {
+          if (t.iceType === "abyss" || t.integrity / t.maxIntegrity < 0.3 || t.structureId) continue;
+          let blocked = false;
+          for (const s of structures) {
+            const b = structBounds(s.type);
+            if (Utils.dist(t.x, t.y, s.x, s.y) < b.radius + 14) { blocked = true; break; }
+          }
+          if (blocked) continue;
+          const d = Utils.dist(x, y, t.x, t.y);
+          if (d < bestDist) { bestDist = d; best = t; }
+        }
+        if (best) return { x: best.x, y: best.y, z: best.elevZ, key: best.key };
+        // Absolute fallback: offset ledge right beside Core Spire
+        const coreTile = world.getTile(0, 0);
+        return { x: 0, y: 48, z: coreTile ? coreTile.elevZ : 14, key: coreTile ? coreTile.key : "0,0" };
+      }
+
+      // Resolve horizontal cylinder collisions against structures (smooth wall slide!)
+      function resolveStructureWalls(ex, radius, height, structures) {
+        for (const s of structures) {
+          if (s.hp <= 0) continue;
+          const b = structBounds(s.type);
+          const sBase = s.elevZ || 0;
+          const sTop = sBase + b.height;
+          // Clear vertically above or below structure
+          if (ex.z >= sTop - 3 || ex.z + height <= sBase) continue;
+          const dx = ex.x - s.x, dy = ex.y - s.y;
+          const d = Math.hypot(dx, dy);
+          const minD = radius + b.radius;
+          if (d < minD) {
+            const nx = d > 0.001 ? dx / d : 1;
+            const ny = d > 0.001 ? dy / d : 0;
+            const push = minD - d;
+            ex.x += nx * push;
+            ex.y += ny * push;
+            // Remove only velocity moving INTO wall so sliding stays buttery smooth!
+            const vn = ex.vx * nx + ex.vy * ny;
+            if (vn < 0) {
+              ex.vx -= vn * nx;
+              ex.vy -= vn * ny;
+            }
+          }
+        }
+      }
+
+      // Resolve 3D cylinder collisions against moving friendly units & hostile enemies/bosses
+      function resolveMovingActors(ex, radius, height, units, enemies, sim) {
+        // Friendly units: gentle solid push-out
+        for (const u of units) {
+          if (u.dead) continue;
+          const uBase = (sim.world.getTileAtWorld(u.x, u.y)?.elevZ) || 0;
+          if (ex.z >= uBase + 22 || ex.z + height <= uBase) continue;
+          const dx = ex.x - u.x, dy = ex.y - u.y, d = Math.hypot(dx, dy);
+          const minD = radius + u.radius;
+          if (d < minD && d > 0.01) {
+            const nx = dx / d, ny = dy / d, push = (minD - d) * 0.65;
+            ex.x += nx * push; ex.y += ny * push;
+          }
+        }
+        // Enemies (including Boss Leviathan segments): solid knockback + bounce!
+        for (const e of enemies) {
+          if (e.dead || e.falling) continue;
+          const eBase = (sim.world.getTileAtWorld(e.x, e.y)?.elevZ) || 0;
+          const eH = e.isBoss ? 34 : 20;
+          if (ex.z >= eBase + eH || ex.z + height <= eBase) continue;
+
+          const checkCircle = (cx, cy, cr) => {
+            const dx = ex.x - cx, dy = ex.y - cy, d = Math.hypot(dx, dy);
+            const minD = radius + cr;
+            if (d < minD) {
+              const nx = d > 0.001 ? dx / d : 1, ny = d > 0.001 ? dy / d : 0;
+              ex.x += nx * (minD - d + 0.5);
+              ex.y += ny * (minD - d + 0.5);
+              if (ex.bumpCooldown <= 0 && !StroboscopeSystem.isOverActive()) {
+                ex.bumpCooldown = 0.45;
+                ex.vx += nx * 165; ex.vy += ny * 165;
+                sim.spawnBurst(cx + nx * cr, cy + ny * cr, e.color, 5, 65);
+              }
+            }
+          };
+          checkCircle(e.x, e.y, e.radius);
+          if (e.segments) {
+            for (let i = 0; i < e.segments.length; i++) {
+              checkCircle(e.segments[i].x, e.segments[i].y, 18 - i * 1.8);
+            }
+          }
+        }
+      }
+
+      // Optional live 3D collision debug wireframe renderer
+      function drawDebugBounds(ctx, sim, th, tx, ty) {
+        const TILT = Utils.TILT_Y;
+        ctx.save();
+        ctx.lineWidth = 1.2;
+
+        // Safe ground anchor marker
+        if (sim.explorer?.lastSafeGround) {
+          const sg = sim.explorer.lastSafeGround;
+          ctx.strokeStyle = "#45f5c2";
+          ctx.beginPath(); ctx.ellipse(tx(sg.x), ty(sg.y, sg.z), 10, 10 * TILT, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Explorer cylinder
+        if (sim.explorer) {
+          const ex = sim.explorer;
+          ctx.strokeStyle = ex.grounded ? "#45f5c2" : "#ffbe55";
+          ctx.beginPath(); ctx.ellipse(tx(ex.x), ty(ex.y, ex.z), 12, 12 * TILT, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(tx(ex.x), ty(ex.y, ex.z + 34), 12, 12 * TILT, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Structure cylinders
+        ctx.strokeStyle = "rgba(91, 233, 255, 0.55)";
+        for (const s of sim.structures) {
+          const b = structBounds(s.type);
+          ctx.beginPath(); ctx.ellipse(tx(s.x), ty(s.y, s.elevZ || 0), b.radius, b.radius * TILT, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(tx(s.x), ty(s.y, (s.elevZ || 0) + b.height), b.radius, b.radius * TILT, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Bridge deck collision bands
+        ctx.strokeStyle = "rgba(255, 190, 85, 0.45)";
+        for (const br of sim.world.bridges) {
+          ctx.beginPath();
+          ctx.moveTo(tx(br.a.x), ty(br.a.y, br.a.elevZ));
+          ctx.quadraticCurveTo(tx(br.midX), ty(br.midY, br.archZ + 4), tx(br.b.x), ty(br.b.y, br.b.elevZ));
+          ctx.stroke();
+        }
+        // Rotating gear SAFE (teal) & GAP (red) angular collision wedges
+        if (sim.world.gears) {
+          const safeFrac = GearSystem.getSectorFrac(), tau = Math.PI * 2;
+          for (const g of sim.world.gears) {
+            const period = tau / g.sectors, rot = g.angle + g.phaseOffset;
+            ctx.save(); ctx.translate(tx(g.x), ty(g.y, g.elevZ)); ctx.scale(1, TILT);
+            for (let s = 0; s < g.sectors; s++) {
+              const a0 = rot + s * period, aMid = a0 + period * safeFrac, aEnd = rot + (s + 1) * period;
+              ctx.strokeStyle = "rgba(69, 245, 194, 0.85)";
+              ctx.beginPath(); ctx.arc(0, 0, g.outerR + 2, a0, aMid); ctx.stroke();
+              ctx.strokeStyle = "rgba(255, 85, 128, 0.85)";
+              ctx.beginPath(); ctx.arc(0, 0, g.outerR + 2, aMid, aEnd); ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
+
+      return {
+        structBounds, sampleSupport, isSafeGround, findNearestSafeGround,
+        resolveStructureWalls, resolveMovingActors, drawDebugBounds
+      };
+    })();
+
+    /* -------------------------------------------------------------------
+       8B. EXPLORER SYSTEM — Hardened 3D Physics & Articulated Sprite
+       Animations: idle, walk, jump, fall, land, victory
+       Guarantees: no double-jump, no tunneling, no infinite fall, safe respawn
+       ------------------------------------------------------------------- */
+    const ExplorerSystem = (() => {
+      const PHYS = {
+        accel: 1220, airAccel: 680, maxSpeed: 192,
+        snowFriction: 11.4, iceFriction: 3.8, airDrag: 1.35,
+        gravity: 920, jumpVel: 330, maxFallSpeed: 620,
+        coyoteMax: 0.11, bufferMax: 0.11, jumpLockDur: 0.08,
+        stepHeight: 11, maxFallDuration: 2.2, rescueZ: -44,
+        radius: 12, height: 34, maxSubDt: 1 / 120, maxSubSteps: 6
+      };
+
+      const input = { left: false, right: false, up: false, down: false, jumpHeld: false, jumpPressed: false };
+
+      function create(x = 0, y = 66, z = 14) {
+        return {
+          x, y, z, vx: 0, vy: 0, vz: 0,
+          facing: 1, grounded: true, groundZ: z,
+          canJump: true, spaceReleasedSinceJump: true,
+          jumpLockTimer: 0, coyoteTimer: 0, jumpBufferTimer: 0,
+          fallDuration: 0, bumpCooldown: 0,
+          anim: "idle", animTime: 0, landTimer: 0, cheerTimer: 0,
+          squashX: 1, squashY: 1, dustTimer: 0,
+          lastSafeGround: { x, y, z, key: "0,0" },
+          harvestCd: new Map(),
+          scarf: Array.from({ length: 5 }, (_, i) => ({ x: -i * 4.5, y: 0 }))
+        };
+      }
+
+      function sampleGround(world, x, y, structures = [], prevZ = 999) {
+        return Collision3D.sampleSupport(world, structures, x, y, prevZ, PHYS.stepHeight);
+      }
+
+      function clearInputs(ex) {
+        input.left = input.right = input.up = input.down = input.jumpHeld = input.jumpPressed = false;
+        if (ex) ex.spaceReleasedSinceJump = true;
       }
 
       function triggerJump(ex) {
         if (!ex) return;
-        ex.jumpBufferTimer = PHYS.bufferMax;
+        if (ex.spaceReleasedSinceJump) {
+          ex.jumpBufferTimer = PHYS.bufferMax;
+          input.jumpPressed = true;
+        }
       }
 
       function triggerVictory(ex, dur = 999) {
@@ -2387,124 +2862,117 @@
         ex.anim = "victory";
       }
 
-      function update(ex, dt, sim) {
-        if (!ex || !sim.world) return;
-        ex.animTime += dt;
-
-        // Smooth squash-and-stretch recovery
-        ex.squashX = Utils.lerp(ex.squashX, 1, Math.min(1, dt * 13));
-        ex.squashY = Utils.lerp(ex.squashY, 1, Math.min(1, dt * 13));
-        if (ex.landTimer > 0) ex.landTimer = Math.max(0, ex.landTimer - dt);
-        if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = Math.max(0, ex.cheerTimer - dt);
-
-        // Title / Victory diorama pose
-        if (sim.mode === "title") {
-          ex.anim = "idle";
-          const g = sampleGround(sim.world, ex.x, ex.y);
-          if (g) ex.z = ex.groundZ = g.z;
-          updateScarf(ex, dt, sim.time);
-          return;
+      function rescueToSafeGround(ex, sim) {
+        let target = ex.lastSafeGround;
+        // Re-validate saved tile hasn't calved or been occupied
+        const checkTile = target?.key ? sim.world.tiles.get(target.key) : null;
+        if (!checkTile || checkTile.iceType === "abyss" || checkTile.integrity / checkTile.maxIntegrity < 0.25) {
+          target = Collision3D.findNearestSafeGround(sim.world, sim.structures, ex.x, ex.y);
+          ex.lastSafeGround = target;
         }
-        if (sim.mode === "victory") {
-          ex.anim = "victory";
-          ex.vz -= PHYS.gravity * dt;
-          ex.z += ex.vz * dt;
-          if (ex.z <= ex.groundZ) {
-            ex.z = ex.groundZ;
-            ex.vz = 205; // rhythmic joyful cheer hops!
-            ex.squashX = 1.24; ex.squashY = 0.78;
-          }
-          updateScarf(ex, dt, sim.time);
-          return;
-        }
-        if (sim.mode !== "playing") return;
+        ex.x = target.x; ex.y = target.y; ex.z = target.z;
+        ex.vx = 0; ex.vy = 0; ex.vz = 0;
+        ex.groundZ = target.z;
+        ex.grounded = true;
+        ex.fallDuration = 0;
+        ex.canJump = true;
+        ex.jumpLockTimer = 0.08;
+        ex.jumpBufferTimer = 0;
+        ex.coyoteTimer = 0;
+        ex.squashX = 1.24; ex.squashY = 0.78;
+        sim.spawnBurst(ex.x, ex.y, Config.theme().strobe, 14, 100);
+        sim.addPopup(ex.x, ex.y - 26, "SAFE LANDING", Config.theme().teal, 0.95);
+      }
 
-        // Decay crystal harvest cooldowns
-        for (const [k, v] of ex.harvestCd) {
-          if (v - dt <= 0) ex.harvestCd.delete(k); else ex.harvestCd.set(k, v - dt);
-        }
+      function stepSub(ex, dt, sim) {
+        if (ex.jumpLockTimer > 0) ex.jumpLockTimer = Math.max(0, ex.jumpLockTimer - dt);
+        if (ex.bumpCooldown > 0) ex.bumpCooldown = Math.max(0, ex.bumpCooldown - dt);
 
-        // Input direction vector
         let ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
         let iy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
         if (ix !== 0) ex.facing = ix > 0 ? 1 : -1;
         if (ix !== 0 && iy !== 0) { const inv = 1 / Math.SQRT2; ix *= inv; iy *= inv; }
 
-        const gHere = sampleGround(sim.world, ex.x, ex.y);
-        const fric = !ex.grounded ? PHYS.airDrag : (gHere && gHere.surface === "ice" ? PHYS.iceFriction : PHYS.snowFriction);
+        const gBefore = Collision3D.sampleSupport(sim.world, sim.structures, ex.x, ex.y, ex.z, PHYS.stepHeight);
+        const fric = !ex.grounded ? PHYS.airDrag : (gBefore && gBefore.surface === "ice" ? PHYS.iceFriction : PHYS.snowFriction);
         const acc = ex.grounded ? PHYS.accel : PHYS.airAccel;
 
-        // Horizontal acceleration + friction
         if (ix !== 0 || iy !== 0) {
           ex.vx += ix * acc * dt;
           ex.vy += iy * acc * dt;
           const spd = Math.hypot(ex.vx, ex.vy);
-          if (spd > PHYS.maxSpeed) {
-            ex.vx = (ex.vx / spd) * PHYS.maxSpeed;
-            ex.vy = (ex.vy / spd) * PHYS.maxSpeed;
-          }
+          if (spd > PHYS.maxSpeed) { ex.vx = (ex.vx / spd) * PHYS.maxSpeed; ex.vy = (ex.vy / spd) * PHYS.maxSpeed; }
           if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = 0;
         } else {
           const damp = Math.exp(-fric * dt);
-          ex.vx *= damp;
-          ex.vy *= damp;
+          ex.vx *= damp; ex.vy *= damp;
           if (Math.abs(ex.vx) < 2) ex.vx = 0;
           if (Math.abs(ex.vy) < 2) ex.vy = 0;
         }
 
-        // Coyote time & jump buffer
-        if (ex.grounded) ex.coyoteTimer = PHYS.coyoteMax;
-        else ex.coyoteTimer = Math.max(0, ex.coyoteTimer - dt);
+        // Strict single-jump latch (zero accidental double jumping!)
+        if (!input.jumpHeld) ex.spaceReleasedSinceJump = true;
+
+        if (ex.grounded && ex.jumpLockTimer <= 0) {
+          ex.coyoteTimer = PHYS.coyoteMax;
+          if (ex.spaceReleasedSinceJump) ex.canJump = true;
+        } else {
+          ex.coyoteTimer = Math.max(0, ex.coyoteTimer - dt);
+        }
 
         if (input.jumpPressed) {
-          ex.jumpBufferTimer = PHYS.bufferMax;
+          if (ex.spaceReleasedSinceJump || ex.grounded) {
+            ex.jumpBufferTimer = PHYS.bufferMax;
+          }
           input.jumpPressed = false;
         } else if (ex.jumpBufferTimer > 0) {
           ex.jumpBufferTimer = Math.max(0, ex.jumpBufferTimer - dt);
         }
 
-        if (ex.jumpBufferTimer > 0 && ex.coyoteTimer > 0) {
+        // Execute jump ONLY when single-jump latch is armed & lock expired
+        if (ex.jumpBufferTimer > 0 && ex.canJump && ex.coyoteTimer > 0 && ex.jumpLockTimer <= 0) {
           ex.vz = PHYS.jumpVel;
           ex.grounded = false;
+          ex.canJump = false;                 // hard latch: prevents any double-jump!
+          ex.spaceReleasedSinceJump = false;  // require key release before next jump!
+          ex.jumpLockTimer = PHYS.jumpLockDur;
           ex.coyoteTimer = 0;
           ex.jumpBufferTimer = 0;
-          ex.squashX = 0.78;
-          ex.squashY = 1.28;
+          ex.squashX = 0.78; ex.squashY = 1.28;
           AudioEngine.jump();
           sim.spawnBurst(ex.x, ex.y, Config.theme().snow, 6, 65);
         }
-        // Variable jump height cut when Space released early
-        if (!input.jumpHeld && ex.vz > 120) ex.vz *= Math.pow(0.28, dt * 8);
 
-        // Move X/Y with platform ledge collision check
-        const tryMove = (nx, ny) => {
-          const nextG = sampleGround(sim.world, nx, ny);
-          if (nextG && nextG.z > ex.z + PHYS.stepHeight) return false; // tall cliff wall blocks walk!
-          // Soft separation vs tall structures
-          for (const s of sim.structures) {
-            if (s.type === "core" && Utils.dist(nx, ny, s.x, s.y) < 30 && ex.z < (s.elevZ || 0) + 32) return false;
-            if (s.type !== "core" && Utils.dist(nx, ny, s.x, s.y) < 20 && ex.z < (s.elevZ || 0) + 18) return false;
-          }
-          return true;
-        };
-        if (tryMove(ex.x + ex.vx * dt, ex.y)) ex.x += ex.vx * dt; else ex.vx = 0;
-        if (tryMove(ex.x, ex.y + ex.vy * dt)) ex.y += ex.vy * dt; else ex.vy = 0;
+        // Variable jump height when Space released early
+        if (!input.jumpHeld && ex.vz > 125) ex.vz *= Math.pow(0.26, dt * 8);
 
-        // Soft outer shelf boundary
-        const maxR = sim.world.maxRadius + 30;
+        // Horizontal movement with swept ledge wall check
+        const nextX = ex.x + ex.vx * dt;
+        const supX = Collision3D.sampleSupport(sim.world, sim.structures, nextX, ex.y, ex.z, PHYS.stepHeight);
+        if (!supX || supX.z <= ex.z + PHYS.stepHeight) ex.x = nextX; else ex.vx = 0;
+
+        const nextY = ex.y + ex.vy * dt;
+        const supY = Collision3D.sampleSupport(sim.world, sim.structures, ex.x, nextY, ex.z, PHYS.stepHeight);
+        if (!supY || supY.z <= ex.z + PHYS.stepHeight) ex.y = nextY; else ex.vy = 0;
+
+        // 3D Structure Wall Slide & Moving Actor Collision Separation
+        Collision3D.resolveStructureWalls(ex, PHYS.radius, PHYS.height, sim.structures);
+        Collision3D.resolveMovingActors(ex, PHYS.radius, PHYS.height, sim.units, sim.enemies, sim);
+
+        // Soft outer shelf boundary clamp
+        const maxR = sim.world.maxRadius + 32;
         const dr = Math.hypot(ex.x, ex.y);
-        if (dr > maxR) { ex.x = (ex.x / dr) * maxR; ex.y = (ex.y / dr) * maxR; ex.vx *= -0.2; ex.vy *= -0.2; }
+        if (dr > maxR) { ex.x = (ex.x / dr) * maxR; ex.y = (ex.y / dr) * maxR; ex.vx *= -0.15; ex.vy *= -0.15; }
 
-        // Vertical gravity & landing collision
-        const gAfter = sampleGround(sim.world, ex.x, ex.y);
-        const targetZ = gAfter ? gAfter.z : -999;
+        // Vertical Gravity + Terminal Velocity Clamp + Swept Landing Test (never tunnels!)
+        const prevZ = ex.z;
         const wasGrounded = ex.grounded;
-
-        ex.vz -= PHYS.gravity * dt;
+        ex.vz = Math.max(-PHYS.maxFallSpeed, ex.vz - PHYS.gravity * dt);
         ex.z += ex.vz * dt;
 
-        if (gAfter && ex.z <= targetZ && ex.vz <= 0 && ex.z >= targetZ - 24) {
-          if (!wasGrounded && ex.vz < -95) {
+        const sup = Collision3D.sampleSupport(sim.world, sim.structures, ex.x, ex.y, prevZ, PHYS.stepHeight);
+        if (sup && ex.vz <= 0 && prevZ >= sup.z - 4 && ex.z <= sup.z) {
+          if (!wasGrounded && ex.vz < -90) {
             ex.landTimer = 0.22;
             const impact = Utils.clamp(Math.abs(ex.vz) / 380, 0.2, 1);
             ex.squashX = 1 + impact * 0.30;
@@ -2513,38 +2981,90 @@
             sim.spawnBurst(ex.x, ex.y, Config.theme().snow, 7, 82);
             if (impact > 0.72) sim.shake(2.1);
           }
-          ex.z = targetZ;
+          ex.z = sup.z;
           ex.vz = 0;
           ex.grounded = true;
-          ex.groundZ = targetZ;
-          ex.lastGround = { x: ex.x, y: ex.y, z: targetZ };
-        } else if (gAfter && ex.grounded && Math.abs(targetZ - ex.z) <= PHYS.stepHeight && ex.vz <= 0) {
-          ex.z = ex.groundZ = targetZ;
+          ex.groundZ = sup.z;
+          ex.fallDuration = 0;
+          // Save ONLY verified safe ground anchors
+          if (Collision3D.isSafeGround(sup, sim.structures, ex.x, ex.y)) {
+            ex.lastSafeGround = { x: ex.x, y: ex.y, z: sup.z, key: sup.tile.key };
+          }
+        } else if (sup && wasGrounded && ex.vz <= 0 && Math.abs(sup.z - ex.z) <= PHYS.stepHeight && ex.jumpLockTimer <= 0) {
+          // Smooth walk down/up gentle ice slopes & bridge arches without flickering airborne
+          ex.z = ex.groundZ = sup.z;
           ex.vz = 0;
-          ex.lastGround = { x: ex.x, y: ex.y, z: targetZ };
+          ex.fallDuration = 0;
+          if (Collision3D.isSafeGround(sup, sim.structures, ex.x, ex.y)) {
+            ex.lastSafeGround = { x: ex.x, y: ex.y, z: sup.z, key: sup.tile.key };
+          }
         } else {
           ex.grounded = false;
-          if (gAfter) ex.groundZ = targetZ;
+          ex.fallDuration += dt;
+          if (sup) ex.groundZ = sup.z;
         }
 
-        // Abyssal crevasse fall recovery
-        if (ex.z < -48) {
-          ex.x = ex.lastGround.x; ex.y = ex.lastGround.y; ex.z = ex.lastGround.z + 28;
-          ex.vx = 0; ex.vy = 0; ex.vz = 0; ex.grounded = false;
-          sim.spawnBurst(ex.x, ex.y, Config.theme().strobe, 12, 95);
-          sim.addPopup(ex.x, ex.y - 26, "RESCUED!", Config.theme().strobe, 0.95);
+        // Dual Infinite-Fall Watchdog (depth threshold OR max airtime fall duration)
+        if (ex.z < PHYS.rescueZ || ex.fallDuration > PHYS.maxFallDuration || !Number.isFinite(ex.z)) {
+          rescueToSafeGround(ex, sim);
         }
 
-        // Bonus Crystal Vein micro-harvest when Explorer passes over glowing crystals
-        if (gAfter && gAfter.tile && gAfter.tile.feature === "crystal" && !ex.harvestCd.has(gAfter.tile.key)) {
-          ex.harvestCd.set(gAfter.tile.key, 6.0);
+        // Carry Explorer smoothly with tangential rotation when standing on a spinning gear!
+        if (ex.grounded && gBefore && gBefore.kind === "gear" && gBefore.gear) {
+          const gg = gBefore.gear;
+          const dx = ex.x - gg.x, dy = ex.y - gg.y;
+          const omega = gBefore.omega || 0;
+          ex.x += -omega * dy * dt;
+          ex.y += omega * dx * dt;
+        }
+
+        // Bonus Crystal Vein harvest
+        if (sup && sup.kind === "tile" && sup.tile.feature === "crystal" && !ex.harvestCd.has(sup.tile.key)) {
+          ex.harvestCd.set(sup.tile.key, 6.0);
           sim.shards += 8; sim.stats.shardsEarned += 8;
           AudioEngine.pickup();
-          sim.spawnBurst(gAfter.tile.x, gAfter.tile.y, Config.theme().crystal, 8, 78);
+          sim.spawnBurst(sup.tile.x, sup.tile.y, Config.theme().crystal, 8, 78);
           sim.addPopup(ex.x, ex.y - 28, "+8 SHARDS", Config.theme().crystal, 0.95);
         }
+      }
 
-        // Animation State Selection
+      function update(ex, dt, sim) {
+        if (!ex || !sim.world) return;
+        ex.animTime += dt;
+        ex.squashX = Utils.lerp(ex.squashX, 1, Math.min(1, dt * 13));
+        ex.squashY = Utils.lerp(ex.squashY, 1, Math.min(1, dt * 13));
+        if (ex.landTimer > 0) ex.landTimer = Math.max(0, ex.landTimer - dt);
+        if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = Math.max(0, ex.cheerTimer - dt);
+
+        if (sim.mode === "title") {
+          ex.anim = "idle";
+          const g = Collision3D.sampleSupport(sim.world, sim.structures, ex.x, ex.y, 999, PHYS.stepHeight);
+          if (g) ex.z = ex.groundZ = g.z;
+          updateScarf(ex, dt, sim.time);
+          return;
+        }
+        if (sim.mode === "victory") {
+          ex.anim = "victory";
+          ex.vz = Math.max(-PHYS.maxFallSpeed, ex.vz - PHYS.gravity * dt);
+          ex.z += ex.vz * dt;
+          if (ex.z <= ex.groundZ) {
+            ex.z = ex.groundZ; ex.vz = 205; ex.squashX = 1.24; ex.squashY = 0.78;
+          }
+          updateScarf(ex, dt, sim.time);
+          return;
+        }
+        if (sim.mode !== "playing") return;
+
+        for (const [k, v] of ex.harvestCd) {
+          if (v - dt <= 0) ex.harvestCd.delete(k); else ex.harvestCd.set(k, v - dt);
+        }
+
+        // Fixed sub-stepping eliminates tunneling on any frame rate / delta spike
+        const steps = Math.min(PHYS.maxSubSteps, Math.max(1, Math.ceil(dt / PHYS.maxSubDt)));
+        const subDt = dt / steps;
+        for (let i = 0; i < steps; i++) stepSub(ex, subDt, sim);
+
+        // Animation State Machine
         const moveSpd = Math.hypot(ex.vx, ex.vy);
         if (ex.cheerTimer > 0) ex.anim = "victory";
         else if (!ex.grounded) ex.anim = ex.vz > 18 ? "jump" : "fall";
@@ -2674,49 +3194,74 @@
           ctx.restore();
         };
 
-        // Back leg & boot
-        drawLimb(-f * 3, -11, lLeg, 11.5, 5, "#10283d", "#071625");
-        // Back parka arm
-        drawLimb(-f * 5, -22, lArm, 11, 4.4, "#153652", "#ffbe55");
+        // Back leg with articulated knee plate & crampon boot
+        drawLimb(-f * 3, -11, lLeg, 11.8, 5.2, "#0d2438", "#071422");
+        // Back parka arm with elbow cuff
+        drawLimb(-f * 5.2, -22.5, lArm, 11.4, 4.6, "#143550", "#e69c3c");
 
-        // Expedition Cryo-Beacon Backpack
-        ctx.fillStyle = "#1a3b56";
-        ctx.strokeStyle = th.iceEdge;
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(-f * 9.5, -25, 7, 13, 2); ctx.fill(); ctx.stroke();
+        // Twin-Cylinder Brass/Steel Cryo-Beacon Backpack with glowing plasma coil
+        ctx.fillStyle = "#1c3852";
+        ctx.strokeStyle = "#d9a95e";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(-f * 10.5, -26, 8, 14, 2.4); ctx.fill(); ctx.stroke();
         ctx.fillStyle = flare ? th.amber : th.strobe;
-        ctx.fillRect(-f * 8 + (f > 0 ? 0.5 : -2.5), -22, 3, 6);
+        ctx.fillRect(-f * 8.6 + (f > 0 ? 0.4 : -2.6), -23.5, 3.2, 8.5);
+        // Pack antenna beacon
+        ctx.strokeStyle = "#ffdca0"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(-f * 6.5, -26); ctx.lineTo(-f * 6.5, -32); ctx.stroke();
+        if (Math.sin(t * 5) > 0) {
+          ctx.fillStyle = th.strobe; ctx.beginPath(); ctx.arc(-f * 6.5, -32.8, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
 
-        // Layered 3D Insulated Expedition Parka Torso
-        const pg = ctx.createLinearGradient(-8, -26, 8, -9);
-        pg.addColorStop(0, "#e6f8ff");
-        pg.addColorStop(0.35, "#3a89b8");
-        pg.addColorStop(1, "#0f2c47");
+        // High-Craft 3D Insulated Arctic Expedition Parka Torso
+        const pg = ctx.createLinearGradient(-9, -26, 9, -8);
+        pg.addColorStop(0, "#f4fbff");
+        pg.addColorStop(0.28, "#4ba2d4");
+        pg.addColorStop(0.72, "#194d78");
+        pg.addColorStop(1, "#0b2238");
         ctx.fillStyle = pg;
         ctx.beginPath();
-        ctx.moveTo(-6.5, -24);
-        ctx.lineTo(6.5, -24);
-        ctx.lineTo(8.5, -9);
-        ctx.lineTo(-8.5, -9);
+        ctx.moveTo(-7, -24.5);
+        ctx.lineTo(7, -24.5);
+        ctx.lineTo(9.2, -8.5);
+        ctx.lineTo(-9.2, -8.5);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = th.iceHighlight; ctx.lineWidth = 0.9; ctx.stroke();
-        // High-contrast arctic rescue stripe
-        ctx.fillStyle = th.amber;
-        ctx.fillRect(-7.2, -16, 14.4, 2.8);
+        ctx.strokeStyle = th.iceHighlight; ctx.lineWidth = 1; ctx.stroke();
+        // Crossed brass expedition harness straps & glowing chest gauge
+        ctx.strokeStyle = "#d9a95e"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(0, -16); ctx.lineTo(4, -24); ctx.stroke();
+        ctx.fillStyle = th.amber; ctx.fillRect(-7.8, -15.5, 15.6, 2.7);
+        ctx.fillStyle = th.strobe; ctx.beginPath(); ctx.arc(f * 2.2, -19.5, 1.7, 0, Math.PI * 2); ctx.fill();
 
-        // Front leg & insulated ice boot
-        drawLimb(f * 3, -11, rLeg, 11.5, 5.2, "#1c4a70", "#0a1c2e");
+        // Front leg with armored knee pad & steel crampon boot highlight
+        drawLimb(f * 3, -11, rLeg, 11.8, 5.4, "#205580", "#0a1c2e");
+        ctx.fillStyle = "#b8eaff"; ctx.fillRect(f * 2.2, -2, 3.2, 1.2);
 
-        // Fur-trimmed insulated hood & 3D helmet
-        ctx.fillStyle = "#143450";
-        ctx.beginPath(); ctx.arc(0, -30, 8.2, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#dff6ff"; ctx.lineWidth = 2.2; ctx.stroke();
-        // Glowing Cyan Panoramic Alpine Visor
-        ctx.fillStyle = th.strobe;
-        ctx.beginPath(); ctx.ellipse(f * 3.8, -30, 4.4, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        // Fur-trimmed insulated hood (layered rim highlights) & 3D helmet
+        ctx.fillStyle = "#12304c";
+        ctx.beginPath(); ctx.arc(0, -30.5, 8.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#eef9ff"; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.strokeStyle = "#8dc8e6"; ctx.lineWidth = 1.0;
+        ctx.beginPath(); ctx.arc(0, -30.5, 9.8, -1.8, 1.1); ctx.stroke();
+
+        // Glowing Cyan Panoramic Alpine Visor with curved specular reflection
+        const vg = ctx.createLinearGradient(f * 1, -33, f * 7, -28);
+        vg.addColorStop(0, "#ffffff");
+        vg.addColorStop(0.3, th.strobe);
+        vg.addColorStop(1, "#007ea7");
+        ctx.fillStyle = vg;
+        ctx.beginPath(); ctx.ellipse(f * 3.9, -30.5, 4.8, 3.0, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff";
-        ctx.beginPath(); ctx.arc(f * 5.0, -31, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(f * 5.2, -31.6, 1.35, 0, Math.PI * 2); ctx.fill();
+
+        // Subtle freezing breath frost puff every ~2.6s!
+        const breathPhase = (t * 0.42) % 1;
+        if (breathPhase < 0.35 && !flare) {
+          const bp = breathPhase / 0.35;
+          ctx.fillStyle = Utils.hexToRgba(th.snow, (1 - bp) * 0.42);
+          ctx.beginPath(); ctx.arc(f * (9.5 + bp * 12), -29 - bp * 4, 2.2 + bp * 4.5, 0, Math.PI * 2); ctx.fill();
+        }
 
         // Front arm (+ blazing cryo flare raised high in victory pose!)
         drawLimb(f * 5, -22, rArm, 11.5, 4.6, "#2c74a2", "#ffbe55");
@@ -2736,7 +3281,7 @@
         ctx.restore();
       }
 
-      return { create, update, draw, triggerJump, triggerVictory, sampleGround, input, PHYS };
+      return { create, update, draw, triggerJump, triggerVictory, sampleGround, clearInputs, rescueToSafeGround, input, PHYS };
     })();
 
     /* -------------------------------------------------------------------
@@ -3024,6 +3569,7 @@
         const dt = Math.min(rawDt, 0.05) * (sim.mode === "playing" ? sim.speed : 1);
         sim.time += dt;
         StroboscopeSystem.update(sim.mode === "paused" ? 0 : dt, sim);
+        GearSystem.update(sim.world, sim.mode === "paused" ? 0 : dt, sim);
         sim.screenShake = Math.max(0, sim.screenShake - rawDt * 24);
 
         if (sim.mode === "title") {
@@ -3831,6 +4377,13 @@
         // 6. Deep Glowing Crevasses beneath Glacier Icefield
         AlpineArt.drawDeepCrevasses(ctx, sim.world, th, sim.time, tx, ty);
 
+        // 6B. Giant Rotating Cryo-Brass Mechanical Gears suspended over Crevasses
+        if (sim.world.gears) {
+          for (const g of sim.world.gears) {
+            if (inView(g.x, g.y)) GearSystem.draw(ctx, g, sim, th, flash, tx, ty, is4K);
+          }
+        }
+
         // 7. Depth-sorted 3D Frozen Terrain Platforms (frustum-culled!)
         for (const t of sim.world.tileList) {
           if (inView(t.x, t.y)) AlpineArt.drawTerrainPlatform(ctx, t, sim, th, flash, cfg, tx, ty, patterns, is4K);
@@ -3871,6 +4424,7 @@
 
         drawProjectiles3D(sim, th, tx, ty, is4K);
         drawParticles3D(sim, th, tx, ty);
+        if (cfg.showCollisionBounds) Collision3D.drawDebugBounds(ctx, sim, th, tx, ty);
         drawPopups3D(sim, tx, ty);
         ctx.restore();
 
@@ -4324,6 +4878,11 @@
           keys.delete(e.code);
           syncExplorerInput();
         });
+        // Prevent stuck keys when tabbing away from the window
+        window.addEventListener("blur", () => {
+          keys.clear();
+          ExplorerSystem.clearInputs(Simulation.sim.explorer);
+        });
       }
 
       function syncExplorerInput() {
@@ -4452,9 +5011,10 @@
         if (e.code === "KeyP") EventBus.emit("action:togglePause");
         else if (e.code === "Space") {
           e.preventDefault();
+          if (e.repeat) return; // Block OS auto-repeat from causing accidental double-jumps!
           if (sim.mode === "playing") {
-            ExplorerSystem.input.jumpPressed = true;
             ExplorerSystem.input.jumpHeld = true;
+            ExplorerSystem.triggerJump(sim.explorer);
           }
         }
         else if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyX") {
@@ -4712,7 +5272,12 @@
           addCheck("showSnowBokeh", "DSLR Snowfall & Depth Bokeh");
           addCheck("showAfterimages", "Stroboscopic Ghost Afterimages");
           addCheck("showRangeRings", "Structure Range Rings");
+          addCheck("showCollisionBounds", "3D Collision Wireframes");
           addCheck("showGridCoords", "Hex Axial Coordinates");
+          addRange("gearSpeedScale", "Gear Rotation Speed", 0.15, 2.5, 0.05, v => `${v.toFixed(2)}×`);
+          addRange("gearSafeAngleDeg", "Gear Safe Sector Angle", 25, 75, 1, v => `${v}°`);
+          addRange("gearGapAngleDeg", "Gear Gap Notch Angle", 15, 65, 1, v => `${v}°`);
+          addRange("gearGlowIntensity", "Gear Glow Intensity", 0.2, 1.6, 0.05, v => `${Math.round(v * 100)}%`);
           addCheck("muted", "Mute Audio");
         } else if (activeCfgTab === "optics") {
           addSelect("sweepMode", "Strobe Sweep Mode", Object.entries(Config.STROBE_MODES).map(([k, v]) => [k, `${v.label} — ${v.desc}`]));
