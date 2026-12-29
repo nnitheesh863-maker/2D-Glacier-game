@@ -449,7 +449,7 @@
   <!-- Minimal In-Game HUD -->
   <header id="hud-top" class="glass crystal is-hidden">
     <div class="hud-left">
-      <button id="btn-menu" class="icon-btn" title="Main Menu">☰</button>
+      <button id="btn-menu" class="icon-btn" title="Main Menu" aria-label="Main Menu">☰</button>
       <span id="hud-lvl" class="lvl-pill">LEVEL 1 / 5</span>
       <div class="progress-wrap">
         <div class="progress-meta"><span>START</span><span id="hud-pct">0% → HOME</span></div>
@@ -460,12 +460,12 @@
       <span id="hud-device" class="device-pill" title="Active Input Device">KEY</span>
       <span id="hud-hearts" class="chip hearts">♥♥♥</span>
       <span id="hud-energy" class="chip energy">⚡ 100</span>
-      <button id="btn-restart" class="icon-btn" type="button" title="Restart Level (R)">↻</button>
-      <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)">⏸</button>
-      <button id="btn-lb-toggle" class="icon-btn" type="button" title="Leaderboard" style="color:var(--amber);border-color:rgba(255,190,85,0.45);">🏆</button>
-      <button id="btn-audio" class="icon-btn" type="button" title="Mute (M)">🔊</button>
-      <button id="btn-settings" class="icon-btn" type="button" title="Settings">⚙</button>
-      <button id="btn-help" class="icon-btn" type="button" title="Control Guide (H)">?</button>
+      <button id="btn-restart" class="icon-btn" type="button" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+      <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+      <button id="btn-lb-toggle" class="icon-btn" type="button" title="Leaderboard" aria-label="Toggle Real Records" style="color:var(--amber);border-color:rgba(255,190,85,0.45);">🏆</button>
+      <button id="btn-audio" class="icon-btn" type="button" title="Mute (M)" aria-label="Toggle Audio Mute">🔊</button>
+      <button id="btn-settings" class="icon-btn" type="button" title="Settings" aria-label="Open Settings">⚙</button>
+      <button id="btn-help" class="icon-btn" type="button" title="Control Guide (H)" aria-label="Open Control Guide">?</button>
     </div>
   </header>
 
@@ -484,7 +484,7 @@
       <h3>🏆 Real Records</h3>
       <div style="display:flex;gap:4px;align-items:center;">
         <button id="btn-lb-clear" class="icon-btn" type="button" title="Clear Saved Runs" style="height:24px;min-width:24px;padding:0 6px;font-size:9.5px;color:var(--text-dim);">Clear</button>
-        <button id="btn-lb-close" class="icon-btn" type="button" style="height:24px;min-width:24px;padding:0;font-size:11px;">✕</button>
+        <button id="btn-lb-close" class="icon-btn" type="button" aria-label="Close Real Records" style="height:24px;min-width:24px;padding:0;font-size:11px;">✕</button>
       </div>
     </div>
     <div class="divider"></div>
