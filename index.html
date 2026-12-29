@@ -1252,7 +1252,7 @@
         ch.squashX = Utils.lerp(ch.squashX, 1, Math.min(1, dt * 12));
         ch.squashY = Utils.lerp(ch.squashY, 1, Math.min(1, dt * 12));
 
-        // Update 3D physics secondary motion (fluttering scarf, footprints & breath vapor)
+        // Update 3D physics secondary motion (distance-coupled walkPhase, footprints & breath vapor)
         Character3D.updateFX(ch, dt);
 
         // Footstep & snow footprint cadence
@@ -2109,6 +2109,7 @@
         }
       }
 
+      // Steel truss gantry + toothed gear + mirror laser beam + dynamic light-bridge path
       function drawGear3D(g, time) {
         const frozen = g.frozenTimer > 0;
         const p = (x, y, z) => Camera3D.project(x, y, z, view);
