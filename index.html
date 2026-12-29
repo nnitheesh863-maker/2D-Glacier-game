@@ -374,6 +374,7 @@
 
   <!-- Live Movement Tracking Pill -->
   <div id="tracker-pill" class="glass is-hidden">
+    <span>SCORE <strong id="tr-score" style="color:var(--amber);">0</strong></span>
     <span>DIST <strong id="tr-dist">0m</strong></span>
     <span>STEPS <strong id="tr-steps">0</strong></span>
     <span>TIME <strong id="tr-time">00:00</strong></span>
@@ -780,12 +781,13 @@
 
     /* 4. CAMERA 3D — True Perspective Camera (FIXED PITCH & DEPTH YAW) */
     const Camera3D = (() => {
-      const cam = { x: 4.2, y: 6.2, z: -15.5, targetX: 4.2, targetY: 6.2, targetZ: -15.5, yaw: 0.16, pitch: 0.27, targetYaw: 0.16, targetPitch: 0.27, fov: 720 };
+      const cam = { x: 4.2, y: 6.2, z: -15.5, targetX: 4.2, targetY: 6.2, targetZ: -15.5, yaw: 0.16, pitch: 0.27, targetYaw: 0.16, targetPitch: 0.27, fov: 720, shakeMag: 0, sx: 0, sy: 0 };
+      function shake(mag) { cam.shakeMag = Math.max(cam.shakeMag, mag); }
 
       function project(wx, wy, wz, view) {
         const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
         const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-        const rx = wx - cam.x, ry = wy - cam.y, rz = wz - cam.z;
+        const rx = wx - cam.x - cam.sx, ry = wy - cam.y - cam.sy, rz = wz - cam.z;
         // Rotate horizontally around Y (+yaw angles path gracefully away into the 3D horizon)
         const cx = rx * cy - rz * sy;
         const cz0 = rx * sy + rz * cy;
@@ -825,9 +827,14 @@
         cam.z = Utils.lerp(cam.z, cam.targetZ, ease);
         cam.yaw = Utils.lerp(cam.yaw, cam.targetYaw, ease);
         cam.pitch = Utils.lerp(cam.pitch, cam.targetPitch, ease);
+        if (cam.shakeMag > 0.005) {
+          cam.sx = Math.sin(time * 52) * cam.shakeMag;
+          cam.sy = Math.cos(time * 63) * cam.shakeMag * 0.7;
+          cam.shakeMag *= Math.exp(-dt * 9.5);
+        } else { cam.shakeMag = 0; cam.sx = 0; cam.sy = 0; }
       }
 
-      return { cam, project, follow };
+      return { cam, project, follow, shake };
     })();
 
     /* 5. LEVEL BUILDER — Generates Single Continuous 3D Path to Last Home */
@@ -839,6 +846,8 @@
         const gears = [];
         const props = [];
         const hazards = [];
+        const shards = [];
+        const braziers = [];
         let cursorX = 0;
         let lastY = 0;
         let lastZ = 0;
@@ -854,18 +863,33 @@
             };
             platforms.push(p);
 
-            // Decorate sides of path with 3D crystals, alpine rocks, pine trees & lanterns!
+            // Decorate sides of path (safely inside undulating iceberg rim!) with pines, crystals, lanterns & boulders
             const count = Math.floor(seg.len / 3.2);
             for (let i = 0; i < count; i++) {
               if (seg.isHome && i >= count - 2) continue;
-              const px = p.x1 + 1.4 + i * 3.1 + (rand() - 0.5) * 0.8;
+              const px = p.x1 + 1.4 + i * 3.1 + (rand() - 0.5) * 0.6;
               const side = i % 2 === 0 ? 1 : -1;
-              const pz = p.z + side * (p.w * 0.5 - 0.55);
+              const pz = p.z + side * (p.w * 0.5 - 0.72);
               const roll = rand();
               props.push({
-                kind: roll < 0.36 ? "crystal" : roll < 0.68 ? "pine" : roll < 0.85 ? "lantern" : "rock",
+                kind: roll < 0.34 ? "crystal" : roll < 0.68 ? "pine" : roll < 0.86 ? "lantern" : "rock",
                 x: px, y: p.y, z: pz, scale: 0.78 + rand() * 0.52, seed: rand() * 6.28
               });
+            }
+            // Spawn sparkling collectible Ice Crystal Shards along every platform!
+            if (!seg.isHome) {
+              const sCount = Math.max(2, Math.floor(seg.len / 3.8));
+              for (let i = 0; i < sCount; i++) {
+                shards.push({
+                  x: p.x1 + 2.0 + i * ((seg.len - 3.2) / Math.max(1, sCount - 1 || 1)),
+                  y: p.y + 1.35 + (i % 2) * 0.25, z: p.z,
+                  got: false, ph: rand() * 6.28
+                });
+              }
+            }
+            // Warm Checkpoint Brazier at midpoint platforms (lit automatically when explorer passes!)
+            if (!seg.isHome && platforms.length === 2) {
+              braziers.push({ x: p.cx, y: p.y, z: p.z + p.w * 0.5 - 0.9, lit: false });
             }
 
             if (seg.isHome) {
@@ -875,6 +899,8 @@
             cursorX += seg.len;
             lastY = seg.y; lastZ = seg.z;
           } else if (seg.kind === "gap") {
+            // Rewarding floating shard right at the apex of every jump gap!
+            shards.push({ x: cursorX + seg.len * 0.5, y: lastY + 2.15, z: lastZ, got: false, ph: rand() * 6.28 });
             cursorX += seg.len;
           } else if (seg.kind === "bridge") {
             bridges.push({
@@ -882,6 +908,16 @@
               y1: lastY, y2: seg.y, z1: lastZ, z2: seg.z,
               w: seg.w, arch: 1.05
             });
+            // Arching shards guiding player smoothly over the ice bridge
+            for (let k = 1; k <= 3; k++) {
+              const u = k / 4;
+              shards.push({
+                x: cursorX + seg.len * u,
+                y: Utils.lerp(lastY, seg.y, u) + Math.sin(u * Math.PI) * 1.05 + 1.35,
+                z: Utils.lerp(lastZ, seg.z, u),
+                got: false, ph: k * 1.2
+              });
+            }
             cursorX += seg.len;
             lastY = seg.y; lastZ = seg.z;
           } else if (seg.kind === "gear") {
@@ -927,7 +963,7 @@
         }));
 
         return {
-          level, platforms, bridges, gears, props, hazards, home, mountains,
+          level, platforms, bridges, gears, props, hazards, shards, braziers, home, mountains,
           startX: 2.2, startY: 0, startZ: 0,
           pathLength: cursorX,
           endX: home ? home.x : cursorX - 3
@@ -1552,15 +1588,21 @@
     /* 8. RENDERER 3D — True Perspective Painter's Algorithm Engine */
     const Renderer3D = (() => {
       let canvas = null, ctx = null, view = { w: 1280, h: 720 }, dpr = 1;
-      let flakes = [], flakeSprite = null;
+      let flakes = [], stars = [], winds = [], flakeSprite = null;
 
       function init(c) {
         canvas = c; ctx = c.getContext("2d", { alpha: false });
         const rand = Utils.rng(2026);
-        flakes = Array.from({ length: 95 }, (_, i) => ({
-          x: rand(), y: rand(), r: i < 20 ? 5 + rand() * 9 : 1 + rand() * 2,
-          sy: i < 20 ? 0.015 + rand() * 0.02 : 0.04 + rand() * 0.06,
-          dx: (rand() - 0.5) * 0.03, ph: rand() * 6.28, bokeh: i < 20, alpha: i < 20 ? 0.08 + rand() * 0.12 : 0.3 + rand() * 0.45
+        flakes = Array.from({ length: 110 }, (_, i) => ({
+          x: rand(), y: rand(), r: i < 22 ? 5 + rand() * 9 : 1 + rand() * 2.2,
+          sy: i < 22 ? 0.015 + rand() * 0.02 : 0.04 + rand() * 0.065,
+          dx: (rand() - 0.5) * 0.035, ph: rand() * 6.28, bokeh: i < 22, alpha: i < 22 ? 0.08 + rand() * 0.12 : 0.3 + rand() * 0.48
+        }));
+        stars = Array.from({ length: 110 }, () => ({
+          x: rand(), y: rand() * 0.56, r: 0.6 + rand() * 1.4, ph: rand() * 6.28, sp: 1.5 + rand() * 3.0
+        }));
+        winds = Array.from({ length: 14 }, () => ({
+          x: rand(), y: 0.25 + rand() * 0.65, len: 65 + rand() * 120, sp: 0.22 + rand() * 0.25, a: 0.06 + rand() * 0.12
         }));
         const fc = document.createElement("canvas"); fc.width = 24; fc.height = 24;
         const fx = fc.getContext("2d"); fx.translate(12, 12); fx.strokeStyle = "#fff"; fx.lineWidth = 1.4; fx.lineCap = "round";
@@ -1940,7 +1982,18 @@
         ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cPt.x, cPt.y + 10, g.r * 1.45 * cPt.scale, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // Draw extruded 3D safe wedge arcs
+        // Draw machined outer clockwork gear teeth & extruded 3D safe wedge arcs
+        const toothCount = g.sectors * 6;
+        for (let k = 0; k < toothCount; k++) {
+          const a = rot + (k / toothCount) * Math.PI * 2;
+          const rel = Utils.wrapTau(a - rot);
+          if ((rel % period) / period > g.safeFrac) continue;
+          const t0 = p(g.x + Math.cos(a - 0.08) * (g.r - 0.06), g.y - 0.04, g.z + Math.sin(a - 0.08) * (g.r - 0.06));
+          const t1 = p(g.x + Math.cos(a + 0.08) * (g.r - 0.06), g.y - 0.04, g.z + Math.sin(a + 0.08) * (g.r - 0.06));
+          const o0 = p(g.x + Math.cos(a - 0.04) * (g.r + 0.42), g.y - 0.04, g.z + Math.sin(a - 0.04) * (g.r + 0.42));
+          const o1 = p(g.x + Math.cos(a + 0.04) * (g.r + 0.42), g.y - 0.04, g.z + Math.sin(a + 0.04) * (g.r + 0.42));
+          poly([t0, t1, o1, o0], frozen ? "#9effdf" : "#e3b868", frozen ? "#eafff7" : "#6b4719", 0.8);
+        }
         for (let s = 0; s < g.sectors; s++) {
           const a0 = rot + s * period, a1 = a0 + period * g.safeFrac;
           const steps = 6;
@@ -1957,13 +2010,18 @@
           }
           poly([...topOuter, ...topInner.reverse()], frozen ? "#45f5c2" : "#c89b54", frozen ? "#eafff7" : "#ffe3a3", 1.3);
         }
-        // Central hub cap
+        // Central hub cap + bronze rivets
         const hub = [];
         for (let i = 0; i < 8; i++) {
           const a = rot + (i / 8) * Math.PI * 2;
           hub.push(p(g.x + Math.cos(a) * g.r * 0.38, g.y + 0.08, g.z + Math.sin(a) * g.r * 0.38));
         }
         poly(hub, frozen ? "#9effdf" : "#ffe09a", "#1a3048", 1.2);
+        // Frozen crystalline rim shimmer
+        if (frozen && cPt) {
+          ctx.strokeStyle = "rgba(235, 255, 250, 0.85)"; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.ellipse(cPt.x, cPt.y, g.r * cPt.scale * 0.72, g.r * cPt.scale * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+        }
 
         const lbl = p(g.x, g.y + 2.2, g.z);
         if (lbl) {
@@ -1973,9 +2031,67 @@
         }
       }
 
+      function drawShard3D(sh, time) {
+        if (sh.got) return;
+        const bob = Math.sin(time * 3.4 + sh.ph) * 0.22;
+        const pt = Camera3D.project(sh.x, sh.y + bob, sh.z, view);
+        if (!pt) return;
+        const s = pt.scale * 0.42;
+        ctx.save(); ctx.translate(pt.x, pt.y);
+        // Subtle glow halo
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const gg = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 2.4);
+        gg.addColorStop(0, "rgba(150,248,255,0.65)"); gg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, s * 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        const spin = Math.cos(time * 2.6 + sh.ph) * 0.35 + 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 1.35); ctx.lineTo(s * 0.72 * spin, 0); ctx.lineTo(0, s * 1.35); ctx.lineTo(-s * 0.72 * spin, 0); ctx.closePath();
+        const dg = ctx.createLinearGradient(-s, -s, s, s);
+        dg.addColorStop(0, "#ffffff"); dg.addColorStop(0.45, "#6bf0ff"); dg.addColorStop(1, "#1e88c4");
+        ctx.fillStyle = dg; ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBrazier3D(bz, time) {
+        const b = Camera3D.project(bz.x, bz.y, bz.z, view);
+        const t = Camera3D.project(bz.x, bz.y + 1.15, bz.z, view);
+        if (!b || !t) return;
+        // Soft ground shadow
+        ctx.fillStyle = "rgba(8,22,38,0.4)";
+        ctx.beginPath(); ctx.ellipse(b.x, b.y + 1, 0.55 * b.scale, 0.18 * b.scale, 0, 0, Math.PI * 2); ctx.fill();
+        // Forged iron pedestal & bowl
+        ctx.strokeStyle = "#323c45"; ctx.lineWidth = Math.max(3, 0.18 * b.scale);
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+        ctx.fillStyle = "#48525c";
+        ctx.beginPath(); ctx.ellipse(t.x, t.y, 0.42 * t.scale, 0.18 * t.scale, 0, 0, Math.PI * 2); ctx.fill();
+        if (bz.lit) {
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          const fg = ctx.createRadialGradient(t.x, t.y - 0.3 * t.scale, 2, t.x, t.y - 0.3 * t.scale, 1.8 * t.scale);
+          fg.addColorStop(0, "rgba(255,245,190,0.95)"); fg.addColorStop(0.4, "rgba(255,150,55,0.55)"); fg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(t.x, t.y - 0.3 * t.scale, 1.8 * t.scale, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          const fH = (0.65 + Math.sin(time * 12) * 0.16) * t.scale;
+          ctx.fillStyle = "#ffb84d";
+          ctx.beginPath(); ctx.moveTo(t.x - 0.24 * t.scale, t.y); ctx.quadraticCurveTo(t.x, t.y - fH * 1.4, t.x + 0.24 * t.scale, t.y); ctx.closePath(); ctx.fill();
+          ctx.font = "900 9.5px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#ffe596";
+          ctx.fillText("✓ CHECKPOINT", t.x, t.y - fH * 1.6);
+        } else {
+          ctx.font = "800 9px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(180,220,245,0.7)";
+          ctx.fillText("BRAZIER", t.x, t.y - 0.65 * t.scale);
+        }
+      }
+
       function drawProp3D(pr, time) {
         const p = (x, y, z) => Camera3D.project(x, y, z, view);
         const s = pr.scale;
+        // Soft natural contact shadow anchored under every prop so nothing floats!
+        const sh = p(pr.x + 0.08, pr.y + 0.02, pr.z);
+        if (sh) {
+          ctx.fillStyle = "rgba(10, 28, 48, 0.34)";
+          ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 0.62 * s * sh.scale, 0.19 * s * sh.scale, 0, 0, Math.PI * 2); ctx.fill();
+        }
         if (pr.kind === "crystal") {
           const tip = p(pr.x, pr.y + 2.1 * s, pr.z);
           const l = p(pr.x - 0.36 * s, pr.y, pr.z), r = p(pr.x + 0.36 * s, pr.y, pr.z), f = p(pr.x, pr.y, pr.z - 0.3 * s);
@@ -2028,38 +2144,84 @@
         const lvl = world.level, cfg = Config.get(), is4K = cfg.quality === "cinematic4k";
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // 1. Deep Navy → Icy Blue Sky Gradient
+        // 1. Deep Navy → Icy Blue Sky Gradient + Twinkling Starfield + Polar Moon & God-Rays!
         const sky = ctx.createLinearGradient(0, 0, 0, view.h);
-        sky.addColorStop(0, lvl.skyA); sky.addColorStop(0.45, lvl.skyB); sky.addColorStop(0.72, lvl.skyC); sky.addColorStop(1, "#020814");
+        sky.addColorStop(0, lvl.skyA); sky.addColorStop(0.42, lvl.skyB); sky.addColorStop(0.70, lvl.skyC); sky.addColorStop(1, "#05192e");
         ctx.fillStyle = sky; ctx.fillRect(0, 0, view.w, view.h);
 
-        // 2. Aurora curtains
+        // Crisp twinkling alpine stars
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.45 + 0.55 * Math.sin(time * st.sp + st.ph);
+          ctx.fillStyle = `rgba(235,248,255,${(tw * 0.78).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(st.x * view.w, st.y * view.h, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Luminous Polar Moon / Low Golden Sun + atmospheric halo + subtle crepuscular rays
+        const mx = view.w * 0.24, my = view.h * 0.22;
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        const halo = ctx.createRadialGradient(mx, my, 12, mx, my, Math.min(view.w, view.h) * 0.36);
+        halo.addColorStop(0, "rgba(255, 248, 224, 0.55)");
+        halo.addColorStop(0.18, "rgba(180, 232, 255, 0.22)");
+        halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, Math.min(view.w, view.h) * 0.36, 0, Math.PI * 2); ctx.fill();
+        // Faint diagonal volumetric god-rays fanning toward the path
+        if (cfg.quality !== "performance") {
+          for (let r = 0; r < 4; r++) {
+            const ang = 0.35 + r * 0.16 + Math.sin(time * 0.18 + r) * 0.02;
+            const rg = ctx.createLinearGradient(mx, my, mx + Math.cos(ang) * view.w * 0.7, my + Math.sin(ang) * view.h * 0.8);
+            rg.addColorStop(0, "rgba(235,248,255,0.06)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.moveTo(mx, my);
+            ctx.lineTo(mx + Math.cos(ang - 0.04) * view.w * 0.75, my + Math.sin(ang - 0.04) * view.h * 0.85);
+            ctx.lineTo(mx + Math.cos(ang + 0.04) * view.w * 0.75, my + Math.sin(ang + 0.04) * view.h * 0.85);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.restore();
+        ctx.fillStyle = "#fff9e8";
+        ctx.beginPath(); ctx.arc(mx, my, Math.max(18, Math.min(view.w, view.h) * 0.032), 0, Math.PI * 2); ctx.fill();
+
+        // 2. Flowing Multi-Layer Aurora Borealis Curtains
         if (cfg.quality !== "performance") {
           ctx.save(); ctx.globalCompositeOperation = "lighter";
-          for (let b = 0; b < 2; b++) {
+          for (let b = 0; b < 3; b++) {
             ctx.beginPath();
-            const yb = view.h * (0.16 + b * 0.08);
+            const yb = view.h * (0.14 + b * 0.075);
             ctx.moveTo(0, yb);
-            for (let x = 0; x <= view.w; x += 56) ctx.lineTo(x, yb + Math.sin(x * 0.004 + time * 0.28 + b * 2) * 32);
-            ctx.strokeStyle = Utils.rgba(b === 0 ? lvl.aurora : "#5be9ff", 0.085); ctx.lineWidth = 64; ctx.lineCap = "round"; ctx.stroke();
+            for (let x = 0; x <= view.w; x += 48) ctx.lineTo(x, yb + Math.sin(x * 0.004 + time * (0.24 + b * 0.08) + b * 2) * (28 + b * 8));
+            ctx.strokeStyle = Utils.rgba(b === 0 ? lvl.aurora : b === 1 ? "#5be9ff" : "#a87dff", 0.075);
+            ctx.lineWidth = 58 - b * 10; ctx.lineCap = "round"; ctx.stroke();
           }
           ctx.restore();
         }
 
-        // 3. 3D Snow-Capped Mountains + atmospheric icy mist & glacial sea horizon
+        // 3. 3D Snow-Capped Mountains + Luminous Arctic Ocean + Moonlight Reflection Shimmer!
         for (const m of world.mountains) drawMountain3D(m, time, lvl.aurora);
-        // Glacial mist & deep arctic sea beneath the floating icebergs
-        const seaG = ctx.createLinearGradient(0, view.h * 0.64, 0, view.h);
-        seaG.addColorStop(0, "rgba(18, 56, 88, 0)");
-        seaG.addColorStop(0.55, "rgba(12, 48, 78, 0.38)");
-        seaG.addColorStop(1, "rgba(4, 20, 38, 0.72)");
-        ctx.fillStyle = seaG; ctx.fillRect(0, view.h * 0.64, view.w, view.h * 0.36);
+        const horY = view.h * 0.62;
+        const seaG = ctx.createLinearGradient(0, horY, 0, view.h);
+        seaG.addColorStop(0, "rgba(26, 78, 118, 0.25)");
+        seaG.addColorStop(0.28, "rgba(12, 54, 90, 0.72)");
+        seaG.addColorStop(1, "rgba(3, 18, 36, 0.96)");
+        ctx.fillStyle = seaG; ctx.fillRect(0, horY, view.w, view.h - horY);
+        // Shimmering animated water moonlight ripples across the arctic sea
+        if (cfg.quality !== "performance") {
+          for (let w = 0; w < 16; w++) {
+            const wy = horY + 14 + w * ((view.h - horY - 14) / 16);
+            const wx = mx + Math.sin(time * 1.4 + w * 0.9) * (24 + w * 4);
+            const ww = 42 + w * 14 + Math.cos(time * 2.1 + w) * 14;
+            ctx.fillStyle = `rgba(210, 242, 255, ${(0.04 + (1 - w / 16) * 0.09).toFixed(3)})`;
+            ctx.fillRect(wx - ww * 0.5, wy, ww, 2 + w * 0.14);
+          }
+        }
 
-        // 4. Sculpted 3D Icebergs, Arched Ice Bridges, Gears, Props, Log Home & Human Explorer
+        // 4. Sculpted 3D Icebergs, Arched Ice Bridges, Gears, Props, Shards, Braziers, Log Home & Human Explorer
         const items = [];
         for (const pl of world.platforms) items.push({ key: pl.z + 200, fn: () => drawIceberg3D(pl, !!pl.isHome) });
         for (const br of world.bridges) items.push({ key: (br.z1 + br.z2) * 0.5 + 180, fn: () => drawIceBridge3D(br) });
         for (const g of world.gears) items.push({ key: g.z + 170, fn: () => drawGear3D(g, time) });
+        for (const bz of (world.braziers || [])) items.push({ key: bz.z + 0.2, fn: () => drawBrazier3D(bz, time) });
+        for (const sh of (world.shards || [])) items.push({ key: sh.z - 0.1, fn: () => drawShard3D(sh, time) });
         for (const pr of world.props) items.push({ key: pr.z, fn: () => drawProp3D(pr, time) });
         if (world.home) items.push({ key: world.home.z + 1, fn: () => drawHome3D(world.home, time, world.home.doorOpen || 0) });
         items.push({ key: ch.z - 0.5, fn: () => Character3D.draw(ctx, ch, view, time) });
@@ -2180,8 +2342,15 @@
           ctx.fillStyle = fg; ctx.fillRect(0, 0, view.w, view.h);
         }
 
-        // 9. Tumbling Crystalline Snow & Bokeh
+        // 9. Tumbling Crystalline Snow, Bokeh & Sweeping Wind-Drift Streaks
         if (cfg.quality !== "performance") {
+          for (let i = 0; i < winds.length; i++) {
+            const wd = winds[i];
+            const wx = (((wd.x - time * wd.sp) % 1) + 1) % 1 * (view.w + wd.len * 2) - wd.len;
+            const wy = wd.y * view.h + Math.sin(time * 2 + i) * 8;
+            ctx.strokeStyle = `rgba(220, 245, 255, ${wd.a})`; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + wd.len, wy + 5); ctx.stroke();
+          }
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i]; if (f.bokeh && !is4K) continue;
             const x = ((f.x + time * f.dx + Math.sin(time * 0.7 + f.ph) * 0.015) % 1 + 1) % 1 * view.w;
@@ -2617,6 +2786,7 @@
         $("btn-flash").textContent = st.flashCd > 0 ? `CD ${st.flashCd.toFixed(1)}s` : "⚡ FLASH (C)";
         const mm = String(Math.floor(st.runTime / 60)).padStart(2, "0");
         const ss = String(Math.floor(st.runTime % 60)).padStart(2, "0");
+        $("tr-score").textContent = `${st.score || 0}`;
         $("tr-dist").textContent = `${Math.max(0, Math.round(st.ch.x - st.world.startX))}m`;
         $("tr-steps").textContent = `${st.steps}`;
         $("tr-time").textContent = `${mm}:${ss}`;
@@ -2644,9 +2814,9 @@
     /* 11. GAME — Main rAF Delta-Time Loop & State Orchestrator */
     const Game = (() => {
       const state = {
-        mode: "menu", // menu | playing | paused | victory | defeat
-        world: null, ch: null, time: 0, runTime: 0, steps: 0, hearts: 3, energy: 100,
-        flashAlpha: 0, flashCd: 0, flashBeam: null, targetGearId: null, victoryTimer: 0,
+        mode: "menu", // menu | playing | paused | entering_home | victory | defeat
+        world: null, ch: null, time: 0, runTime: 0, steps: 0, score: 0, combo: 0, comboTimer: 0, hearts: 3, energy: 100,
+        flashAlpha: 0, flashCd: 0, flashBeam: null, targetGearId: null, victoryTimer: 0, enterProgress: 0, enterStartZ: 0,
         particles: [], popups: []
       };
 
@@ -2716,7 +2886,7 @@
         Input.releaseAll();
         previewLevel(id);
         state.mode = "playing"; state.hearts = 3; state.energy = 100;
-        state.runTime = 0; state.steps = 0;
+        state.runTime = 0; state.steps = 0; state.score = 0; state.combo = 0; state.comboTimer = 0;
         state.flashAlpha = 0; state.flashCd = 0; state.flashBeam = null; state.victoryTimer = 0; state.enterProgress = 0; state.enterStartZ = 0;
         state.targetGearId = state.world.gears[0]?.id || null;
         document.getElementById("menu-overlay").classList.add("is-hidden");
@@ -2783,8 +2953,8 @@
         }
         if (beamTarget) state.flashBeam = { ...beamTarget, life: 0.42, max: 0.42 };
         else state.flashBeam = { tx: state.ch.x + (Math.cos(state.ch.facing) >= 0 ? 7 : -7), ty: state.ch.y + 1.2, tz: state.ch.z, life: 0.28, max: 0.28 };
-        if (froze > 0) Audio.freeze();
-        else popup(state.ch.x, state.ch.y + 2.6, state.ch.z, source === "aim" ? "SHUTTER PULSE!" : "FLASH!", "#5be9ff");
+        if (froze > 0) { Audio.freeze(); Camera3D.shake(0.18); state.score += 50 * froze; }
+        else { Camera3D.shake(0.08); popup(state.ch.x, state.ch.y + 2.6, state.ch.z, source === "aim" ? "SHUTTER PULSE!" : "FLASH!", "#5be9ff"); }
       }
 
       const physCb = {
@@ -2793,10 +2963,10 @@
           burst(c.x, c.y + 0.05, c.z, "#e8f9ff", 10);
           burst(c.x, c.y + 0.05, c.z, "#45f5c2", 5);
         },
-        onLand: (c) => { Audio.land(); burst(c.x, c.y, c.z, "#dff6ff", 8); },
+        onLand: (c) => { Audio.land(); Camera3D.shake(0.12); burst(c.x, c.y, c.z, "#dff6ff", 8); },
         onStep: (c) => { state.steps++; Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
-        onGearFail: (g, c) => { Audio.fail(); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
-        onGearCross: (g, c) => { Audio.freeze(); burst(c.x, c.y + 1, c.z, "#ffbe55", 16); popup(c.x, c.y + 2.8, c.z, "✦ SAFE CROSS!", "#ffbe55"); },
+        onGearFail: (g, c) => { Audio.fail(); Camera3D.shake(0.28); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
+        onGearCross: (g, c) => { Audio.freeze(); state.score += 200; burst(c.x, c.y + 1, c.z, "#ffbe55", 16); popup(c.x, c.y + 2.8, c.z, "✦ +200 SAFE CROSS!", "#ffbe55"); },
         onFall: (c) => {
           Audio.fail();
           if (state.mode === "playing") {
@@ -2876,9 +3046,38 @@
           }
         } else if (state.mode === "playing") {
           state.runTime += dt;
+          if (state.comboTimer > 0) state.comboTimer -= dt; else state.combo = 0;
           state.energy = Math.min(100, state.energy + dt * 11);
           const steps = Math.min(4, Math.max(1, Math.ceil(dt / (1 / 90))));
           for (let i = 0; i < steps; i++) Physics3D.step(state.ch, state.world, Input.inp, dt / steps, physCb);
+
+          // Collect spinning 3D Ice Crystal Shards (+score & combo multiplier!)
+          for (const sh of (state.world.shards || [])) {
+            if (sh.got) continue;
+            if (Math.hypot(state.ch.x - sh.x, state.ch.z - sh.z) < 1.35 && Math.abs((state.ch.y + 1.0) - sh.y) < 1.85) {
+              sh.got = true;
+              state.combo = Math.min(5, state.combo + 1);
+              state.comboTimer = 3.6;
+              const pts = 100 * state.combo;
+              state.score += pts;
+              Audio.freeze();
+              burst(sh.x, sh.y, sh.z, "#6bf0ff", 12);
+              popup(sh.x, sh.y + 0.8, sh.z, state.combo > 1 ? `+${pts} ×${state.combo}` : `+${pts}`, "#a8f7ff");
+            }
+          }
+
+          // Ignite Checkpoint Braziers & save safe respawn position!
+          for (const bz of (state.world.braziers || [])) {
+            if (!bz.lit && Math.abs(state.ch.x - bz.x) < 2.2) {
+              bz.lit = true;
+              state.ch.safePos = { x: bz.x, y: bz.y, z: 0 };
+              state.score += 150;
+              Audio.homeWin();
+              burst(bz.x, bz.y + 1.2, bz.z, "#ffb84d", 20);
+              popup(bz.x, bz.y + 2.6, bz.z, "✓ CHECKPOINT +150", "#ffe596");
+              UI.showBanner("CHECKPOINT LIT — RESPAWN SAVED", "amber", 1.8);
+            }
+          }
 
           // Shearing snow wind lanes
           for (const h of state.world.hazards) {
