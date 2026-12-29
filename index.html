@@ -629,6 +629,62 @@
         font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-pill);
         background: rgba(255, 85, 128, 0.22); border: 1px solid rgba(255, 85, 128, 0.55); color: var(--accent-danger);
       }
+
+      /* Interactive Shutter Disc Control Strip */
+      #disc-hud {
+        position: fixed;
+        bottom: 96px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: var(--radius-pill);
+        z-index: var(--z-hud);
+        max-width: calc(100vw - 20px);
+        white-space: nowrap;
+      }
+      .disc-pill {
+        height: 28px;
+        padding: 0 9px;
+        border-radius: var(--radius-pill);
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--text-secondary);
+        transition: all 0.14s ease;
+      }
+      .disc-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+      .disc-pill.is-active {
+        background: var(--accent-strobe-soft);
+        border-color: var(--accent-strobe);
+        color: var(--accent-ice);
+        box-shadow: var(--shadow-crystal);
+      }
+      .disc-pill.is-flash {
+        background: rgba(255, 190, 85, 0.24);
+        border-color: var(--accent-amber);
+        color: var(--accent-amber);
+      }
+      .disc-pill.is-flash:hover {
+        background: rgba(255, 190, 85, 0.36);
+        box-shadow: var(--shadow-amber);
+      }
+      .disc-sep { width: 1px; height: 18px; background: var(--border-subtle); }
+      #disc-sync-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 800;
+        color: var(--accent-teal);
+        padding: 0 6px;
+      }
+      #disc-sync-badge.is-locked { color: var(--accent-amber); text-shadow: 0 0 10px rgba(255,190,85,0.6); }
+      @media (max-width: 720px) {
+        #disc-hud { overflow-x: auto; bottom: 72px; }
+      }
       #event-banner {
         position: fixed; top: 78px; left: 50%; transform: translateX(-50%) translateY(-10px);
         padding: 9px 24px; border-radius: var(--radius-pill);
@@ -991,6 +1047,21 @@
   <div id="mode-pill" class="glass-panel is-hidden">
     <span id="mode-pill-text">Build Mode</span>
     <button id="btn-cancel-mode" class="cancel-btn">ESC</button>
+  </div>
+
+  <!-- Interactive Shutter Disc Control Strip -->
+  <div id="disc-hud" class="glass-panel crystal-frame is-hidden" aria-label="Shutter disc selection and rotation controls">
+    <button class="disc-pill is-active" data-disc="0" title="Select Disc 01 (Core)">D1</button>
+    <button class="disc-pill" data-disc="1" title="Select Disc 02 (West)">D2</button>
+    <button class="disc-pill" data-disc="2" title="Select Disc 03 (East)">D3</button>
+    <span class="disc-sep"></span>
+    <button id="btn-disc-ccw" class="disc-pill" title="Rotate CCW ([ or J)">↺</button>
+    <button id="btn-disc-cw" class="disc-pill" title="Rotate CW (] or L)">↻</button>
+    <button id="btn-disc-snap" class="disc-pill" title="Lock aim onto nearest spinning gear">⌖ GEAR</button>
+    <button id="btn-disc-aim" class="disc-pill" title="Toggle Cursor vs Manual Aim">CURSOR</button>
+    <span class="disc-sep"></span>
+    <span id="disc-sync-badge">0% SYNC</span>
+    <button id="btn-disc-fire" class="disc-pill is-flash" title="Fire selected Shutter Disc flash (C)">⚡ FLASH (C)</button>
   </div>
 
   <div id="event-banner" class="glass-panel crystal-frame" role="status"></div>
@@ -1548,6 +1619,9 @@
         shutterCooldownSec: 0.35,
         shutterEnergyCost: 6,
         shutterAutoPulse: true,
+        restrictedVisibility: 0.60,
+        spotlightSpeed: 0.42,
+        showDirectionalShadows: true,
         showAfterimages: true,
         showSnowBokeh: true,
         cameraShake: 0.8,
@@ -1645,6 +1719,9 @@
         num("shutterCooldownSec", 0.1, 2.5);
         num("shutterEnergyCost", 0, 25);
         bool("shutterAutoPulse");
+        num("restrictedVisibility", 0, 0.92);
+        num("spotlightSpeed", 0.05, 1.8);
+        bool("showDirectionalShadows");
         if (["cursor", "manual"].includes(input.shutterAimMode)) next.shutterAimMode = input.shutterAimMode;
         bool("showAfterimages");
         bool("showSnowBokeh");
@@ -2624,27 +2701,107 @@
     })();
 
     /* -------------------------------------------------------------------
-       7C. SHUTTER DISC SYSTEM — Aimable Slotted Optical Disc & Gear Sync
-       Emits directional strobe flashes toward spinning gears, temporarily
-       reveals hidden gap notches, tracks frequency sync, cooldown & energy
+       7C. SHUTTER DISC SYSTEM — 3 Selectable Interactive Optical Discs
+       Selection, hover & proximity detection, rotation controls, snap-lock,
+       glowing targeting reticles, cooldown arcs, energy & frequency sync
        ------------------------------------------------------------------- */
     const ShutterDiscSystem = (() => {
-      let aimAngle = -0.6;
-      let targetAngle = -0.6;
-      let discSpin = 0;
-      let freqTimer = 0;
-      let cooldownTimer = 0;
-      let pulseTimer = 0;
-      let beamAlpha = 0;
-      let aimedGearId = null;
-      let syncScore = 0;
+      const beamHalfArc = 0.28;
+      let discs = [];
+      let selectedIdx = 0;
+      let hoveredIdx = -1;
       let lastFlashCount = 0;
-      const beamHalfArc = 0.29;
+
+      function initForWorld(world) {
+        const r = world ? world.maxRadius : 260;
+        const westTile = world ? world.tileList.filter(t => t.iceType !== "abyss" && t.x < -r * 0.25 && Math.abs(t.y) < r * 0.4).sort((a, b) => a.x - b.x)[0] : null;
+        const eastTile = world ? world.tileList.filter(t => t.iceType !== "abyss" && t.x > r * 0.25 && Math.abs(t.y) < r * 0.4).sort((a, b) => b.x - a.x)[0] : null;
+        discs = [
+          {
+            id: "disc_1", label: "DISC 01", short: "D1",
+            x: 0, y: 0, z: 44, isCore: true,
+            aimAngle: -0.6, targetAngle: -0.6, aimMode: "cursor",
+            discSpin: 0, freqTimer: 0, cooldown: 0, pulseTimer: 0, beamAlpha: 0,
+            aimedGearId: null, syncScore: 0, nearExplorer: false
+          },
+          {
+            id: "disc_2", label: "DISC 02", short: "D2",
+            x: westTile ? westTile.x : -r * 0.42, y: westTile ? westTile.y : 24, z: (westTile?.elevZ || 6) + 28, isCore: false,
+            aimAngle: Math.PI, targetAngle: Math.PI, aimMode: "manual",
+            discSpin: 0, freqTimer: 0, cooldown: 0, pulseTimer: 0, beamAlpha: 0,
+            aimedGearId: null, syncScore: 0, nearExplorer: false
+          },
+          {
+            id: "disc_3", label: "DISC 03", short: "D3",
+            x: eastTile ? eastTile.x : r * 0.42, y: eastTile ? eastTile.y : -24, z: (eastTile?.elevZ || 6) + 28, isCore: false,
+            aimAngle: 0, targetAngle: 0, aimMode: "manual",
+            discSpin: 0, freqTimer: 0, cooldown: 0, pulseTimer: 0, beamAlpha: 0,
+            aimedGearId: null, syncScore: 0, nearExplorer: false
+          }
+        ];
+        selectedIdx = 0;
+        hoveredIdx = -1;
+      }
+
+      const active = () => discs[selectedIdx] || discs[0] || null;
+      const getDiscs = () => discs;
+
+      function selectDisc(idx) {
+        if (!discs.length) return;
+        selectedIdx = ((idx % discs.length) + discs.length) % discs.length;
+        AudioEngine.uiClick();
+        EventBus.emit("hud:sync");
+      }
+
+      function hitTest(wx, wy) {
+        for (let i = 0; i < discs.length; i++) {
+          const d = discs[i];
+          if (Utils.dist(wx, wy, d.x, d.y) <= (d.isCore ? 34 : 28)) return i;
+        }
+        return -1;
+      }
 
       function setCursorTarget(wx, wy) {
-        if (Config.get().shutterAimMode === "cursor") {
-          targetAngle = Math.atan2(wy, wx);
+        hoveredIdx = hitTest(wx, wy);
+        const sel = active();
+        if (sel && sel.aimMode === "cursor" && Config.get().shutterAimMode === "cursor") {
+          sel.targetAngle = Math.atan2(wy - sel.y, wx - sel.x);
         }
+      }
+
+      function rotateSelected(deltaRad) {
+        const sel = active();
+        if (!sel) return;
+        sel.aimMode = "manual";
+        sel.targetAngle += deltaRad;
+        sel.aimAngle += deltaRad;
+        EventBus.emit("hud:sync");
+      }
+
+      function toggleAimMode() {
+        const sel = active();
+        if (!sel) return;
+        sel.aimMode = sel.aimMode === "cursor" ? "manual" : "cursor";
+        Config.set("shutterAimMode", sel.aimMode);
+        EventBus.emit("hud:sync");
+      }
+
+      function snapToNearestGear(sim) {
+        const sel = active();
+        if (!sel || !sim?.world?.gears?.length) return null;
+        let best = null, bestD = Infinity;
+        for (const g of sim.world.gears) {
+          const d = Utils.dist(sel.x, sel.y, g.x, g.y);
+          if (d < bestD) { bestD = d; best = g; }
+        }
+        if (best) {
+          sel.aimMode = "manual";
+          sel.targetAngle = Math.atan2(best.y - sel.y, best.x - sel.x);
+          AudioEngine.uiClick();
+          EventBus.emit("toast", { text: `${sel.label} locked onto ${best.id.toUpperCase()}`, tone: "teal" });
+          EventBus.emit("hud:sync");
+        }
+        return best;
       }
 
       function computeSync(gear) {
@@ -2653,7 +2810,6 @@
         const sectorHz = (gear.omega * cfg.gearSpeedScale * gear.sectors) / (Math.PI * 2);
         if (sectorHz < 0.01) return 0;
         const ratio = cfg.shutterFreqHz / sectorHz;
-        // Harmonic match near 0.5x, 1x, 2x, 3x, 4x sector frequency!
         const nearest = Math.min(
           Math.abs(ratio - 0.5), Math.abs(ratio - 1),
           Math.abs(ratio - 2), Math.abs(ratio - 3), Math.abs(ratio - 4)
@@ -2661,12 +2817,14 @@
         return Utils.clamp(1 - nearest * 1.45, 0, 1);
       }
 
-      function fire(sim, isManual = false) {
+      function fire(sim, isManual = false, idx = selectedIdx) {
+        const d = discs[idx];
+        if (!d) return false;
         const cfg = Config.get();
-        if (cooldownTimer > 0) return false;
+        if (d.cooldown > 0) return false;
         if (isManual && sim && sim.mode === "playing" && sim.flux < cfg.shutterEnergyCost) {
           AudioEngine.error();
-          EventBus.emit("toast", { text: `Need ${cfg.shutterEnergyCost} Flux for Shutter Flash`, tone: "amber" });
+          EventBus.emit("toast", { text: `Need ${cfg.shutterEnergyCost} Flux for ${d.label}`, tone: "amber" });
           return false;
         }
         if (isManual && sim && sim.mode === "playing") {
@@ -2674,30 +2832,27 @@
         }
 
         const pulseSec = cfg.shutterPulseMs / 1000;
-        pulseTimer = pulseSec;
-        beamAlpha = 1.0;
-        cooldownTimer = isManual ? cfg.shutterCooldownSec : Math.min(cfg.shutterCooldownSec, (1 / cfg.shutterFreqHz) * 0.5);
+        d.pulseTimer = pulseSec;
+        d.beamAlpha = 1.0;
+        d.cooldown = isManual ? cfg.shutterCooldownSec : Math.min(cfg.shutterCooldownSec, (1 / cfg.shutterFreqHz) * 0.5);
         lastFlashCount++;
 
         let hits = 0;
         if (sim && sim.world && sim.world.gears) {
           for (const g of sim.world.gears) {
-            const ga = Math.atan2(g.y, g.x);
-            const diff = Math.abs(Utils.angleDiff(aimAngle, ga));
-            if (diff <= beamHalfArc + 0.16) {
-              g.revealTimer = pulseSec + 0.42;
+            const ga = Math.atan2(g.y - d.y, g.x - d.x);
+            if (Math.abs(Utils.angleDiff(d.aimAngle, ga)) <= beamHalfArc + 0.16) {
+              g.revealTimer = pulseSec + 0.44;
               g.syncScore = computeSync(g);
               hits++;
               if (sim.mode === "playing") {
-                sim.spawnBurst(g.x, g.y, g.syncScore >= 0.78 ? Config.theme().amber : Config.theme().strobe, 7, 85);
+                sim.spawnBurst(g.x, g.y, g.syncScore >= 0.78 ? Config.theme().amber : Config.theme().strobe, 7, 88);
               }
             }
           }
-          // Bonus reveal of enemies caught inside the directional shutter beam!
           for (const e of sim.enemies) {
             if (e.dead) continue;
-            const ea = Math.atan2(e.y, e.x);
-            if (Math.abs(Utils.angleDiff(aimAngle, ea)) <= beamHalfArc) {
+            if (Math.abs(Utils.angleDiff(d.aimAngle, Math.atan2(e.y - d.y, e.x - d.x))) <= beamHalfArc) {
               e.litLevel = 1.0;
               e.hitFlash = Math.max(e.hitFlash, 0.55);
             }
@@ -2708,106 +2863,174 @@
       }
 
       function update(dt, sim) {
+        if (!discs.length) initForWorld(sim?.world);
         const cfg = Config.get();
-        if (cfg.shutterAimMode === "manual") {
-          targetAngle = (cfg.shutterManualAngleDeg * Math.PI) / 180;
-        }
-        aimAngle += Utils.angleDiff(aimAngle, targetAngle) * Math.min(1, dt * 11);
-        discSpin += cfg.shutterFreqHz * Math.PI * 2 * dt;
+        const ex = sim?.explorer;
 
-        if (cooldownTimer > 0) cooldownTimer = Math.max(0, cooldownTimer - dt);
-        if (pulseTimer > 0) pulseTimer = Math.max(0, pulseTimer - dt);
-        beamAlpha = pulseTimer > 0 ? 1 : Math.max(0, beamAlpha - dt * 5.2);
-
-        // Identify closest gear inside aim cone & track live sync %
-        let bestGear = null, bestDiff = beamHalfArc + 0.2;
-        if (sim && sim.world && sim.world.gears) {
-          for (const g of sim.world.gears) {
-            const diff = Math.abs(Utils.angleDiff(aimAngle, Math.atan2(g.y, g.x)));
-            if (diff < bestDiff) { bestDiff = diff; bestGear = g; }
+        for (let i = 0; i < discs.length; i++) {
+          const d = discs[i];
+          if (i === selectedIdx && cfg.shutterAimMode === "manual" && d.aimMode === "manual") {
+            // Keep disc smoothly controllable via manual slider only when slider actively differs
           }
-        }
-        aimedGearId = bestGear ? bestGear.id : null;
-        syncScore = computeSync(bestGear);
+          d.aimAngle += Utils.angleDiff(d.aimAngle, d.targetAngle) * Math.min(1, dt * 11);
+          d.discSpin += cfg.shutterFreqHz * Math.PI * 2 * dt;
+          if (d.cooldown > 0) d.cooldown = Math.max(0, d.cooldown - dt);
+          if (d.pulseTimer > 0) d.pulseTimer = Math.max(0, d.pulseTimer - dt);
+          d.beamAlpha = d.pulseTimer > 0 ? 1 : Math.max(0, d.beamAlpha - dt * 5.2);
+          d.nearExplorer = !!(ex && Utils.dist(ex.x, ex.y, d.x, d.y) < 58);
 
-        // Auto-pulse shutter disc at configured frequency (Hz)
-        if (cfg.shutterAutoPulse) {
-          freqTimer += dt;
-          const interval = 1 / Math.max(0.4, cfg.shutterFreqHz);
-          if (freqTimer >= interval) {
-            freqTimer -= interval;
-            fire(sim, false);
+          // Closest gear inside this disc's beam cone
+          let bestGear = null, bestDiff = beamHalfArc + 0.22;
+          if (sim?.world?.gears) {
+            for (const g of sim.world.gears) {
+              const diff = Math.abs(Utils.angleDiff(d.aimAngle, Math.atan2(g.y - d.y, g.x - d.x)));
+              if (diff < bestDiff) { bestDiff = diff; bestGear = g; }
+            }
+          }
+          d.aimedGearId = bestGear ? bestGear.id : null;
+          d.syncScore = computeSync(bestGear);
+
+          if (cfg.shutterAutoPulse) {
+            d.freqTimer += dt;
+            const interval = 1 / Math.max(0.2, cfg.shutterFreqHz);
+            if (d.freqTimer >= interval + i * 0.14) {
+              d.freqTimer -= interval;
+              fire(sim, false, i);
+            }
           }
         }
       }
 
       function draw(ctx, sim, th, tx, ty, is4K) {
         const TILT = Utils.TILT_Y;
-        const cx = tx(0), cy = ty(0, 44);
-        const beamLen = (sim.world ? sim.world.maxRadius : 340) + 125;
         const glow = Config.get().gearGlowIntensity;
+        const beamLen = (sim.world ? sim.world.maxRadius : 340) + 125;
 
-        ctx.save();
-        // 1. Directional volumetric shutter searchlight beam targeting gears
-        const isFlashing = beamAlpha > 0.04;
-        ctx.save();
-        ctx.translate(cx, ty(0, 10));
-        ctx.scale(1, TILT);
-        ctx.globalCompositeOperation = "lighter";
-        const bg = ctx.createRadialGradient(0, 0, 18, 0, 0, beamLen);
-        const beamCol = syncScore >= 0.78 ? th.amber : th.strobe;
-        const strength = isFlashing ? (0.18 + beamAlpha * 0.34) * glow : 0.075;
-        bg.addColorStop(0, Utils.hexToRgba(beamCol, strength));
-        bg.addColorStop(0.65, Utils.hexToRgba(beamCol, strength * 0.42));
-        bg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, beamLen, aimAngle - beamHalfArc, aimAngle + beamHalfArc);
-        ctx.closePath();
-        ctx.fillStyle = bg;
-        ctx.fill();
+        for (let i = 0; i < discs.length; i++) {
+          const d = discs[i];
+          const isSel = i === selectedIdx;
+          const isHov = i === hoveredIdx;
+          const cx = tx(d.x), baseY = ty(d.y, d.isCore ? 10 : d.z - 22), discY = ty(d.y, d.z);
+          const isFlashing = d.beamAlpha > 0.04;
+          const beamCol = d.syncScore >= 0.78 ? th.amber : th.strobe;
 
-        // Crisp optical aiming rails
-        ctx.strokeStyle = Utils.hexToRgba(beamCol, isFlashing ? 0.65 : 0.24);
-        ctx.lineWidth = isFlashing ? 2.0 : 1.1;
-        ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aimAngle - beamHalfArc) * beamLen, Math.sin(aimAngle - beamHalfArc) * beamLen);
-        ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aimAngle + beamHalfArc) * beamLen, Math.sin(aimAngle + beamHalfArc) * beamLen);
-        ctx.stroke();
-        ctx.restore();
+          // 1. Pedestal stand for satellite discs D2 & D3
+          if (!d.isCore) {
+            ctx.save();
+            ctx.fillStyle = "rgba(1,8,18,0.48)";
+            ctx.beginPath(); ctx.ellipse(cx, baseY + 2, 16, 16 * TILT, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#d9a95e"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.lineTo(cx, discY + 6); ctx.stroke();
+            ctx.fillStyle = "#16344d"; ctx.strokeStyle = th.iceEdge; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(cx, baseY, 13, 13 * TILT, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
 
-        // 2. Rotating 3D Slotted Optical Shutter Disc mounted on Core Spire!
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(aimAngle);
-        // Slotted brass aperture wheel floating ahead of Core Spire
-        ctx.save();
-        ctx.translate(22, 0);
-        ctx.scale(0.52, 1);
-        ctx.rotate(discSpin);
-        ctx.fillStyle = "#1b364d";
-        ctx.strokeStyle = "#e8be70";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // 4 glowing shutter slits
-        ctx.fillStyle = isFlashing ? "#ffffff" : th.strobe;
-        for (let i = 0; i < 4; i++) {
-          ctx.save(); ctx.rotate((i * Math.PI) / 2);
-          ctx.fillRect(5, -2.5, 9, 5);
+          // 2. Volumetric Directional Flash Beam
+          ctx.save();
+          ctx.translate(cx, baseY + 2);
+          ctx.scale(1, TILT);
+          ctx.globalCompositeOperation = "lighter";
+          const bg = ctx.createRadialGradient(0, 0, 14, 0, 0, beamLen);
+          const strength = isFlashing ? (0.14 + d.beamAlpha * 0.28) * glow * (isSel ? 1.15 : 0.75) : (isSel ? 0.08 : 0.035);
+          bg.addColorStop(0, Utils.hexToRgba(beamCol, strength));
+          bg.addColorStop(0.6, Utils.hexToRgba(beamCol, strength * 0.36));
+          bg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.arc(0, 0, beamLen, d.aimAngle - beamHalfArc, d.aimAngle + beamHalfArc); ctx.closePath();
+          ctx.fillStyle = bg; ctx.fill();
+
+          // Targeting centerline laser reticle (crisp glowing guide for selected disc!)
+          if (isSel) {
+            ctx.setLineDash([7, 6]);
+            ctx.strokeStyle = Utils.hexToRgba(beamCol, 0.58);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(d.aimAngle) * beamLen, Math.sin(d.aimAngle) * beamLen); ctx.stroke();
+            ctx.setLineDash([]);
+          }
           ctx.restore();
+
+          // 3. Selection / Hover / Explorer Proximity Glow Ring & Cooldown Arc
+          if (isSel || isHov || d.nearExplorer) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, discY, 26, 26 * TILT, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = d.nearExplorer ? th.amber : isSel ? th.strobe : th.iceHighlight;
+            ctx.lineWidth = isSel ? 2.4 : 1.6;
+            ctx.stroke();
+            // Cooldown radial progress arc
+            if (d.cooldown > 0) {
+              const frac = 1 - Utils.clamp(d.cooldown / Math.max(0.1, Config.get().shutterCooldownSec), 0, 1);
+              ctx.beginPath();
+              ctx.arc(cx, discY, 24, -Math.PI * 0.5, -Math.PI * 0.5 + frac * Math.PI * 2);
+              ctx.strokeStyle = th.amber; ctx.lineWidth = 2.6; ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // 4. Rotating 3D Slotted Brass Optical Shutter Wheel
+          ctx.save();
+          ctx.translate(cx, discY);
+          ctx.rotate(d.aimAngle);
+          ctx.save();
+          ctx.translate(d.isCore ? 22 : 10, 0);
+          ctx.scale(0.55, 1);
+          ctx.rotate(d.discSpin);
+          ctx.fillStyle = isSel ? "#204462" : "#152d42";
+          ctx.strokeStyle = isSel ? "#ffe29e" : "#b89050";
+          ctx.lineWidth = isSel ? 2.6 : 1.9;
+          ctx.beginPath(); ctx.arc(0, 0, d.isCore ? 17 : 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isFlashing ? "#ffffff" : beamCol;
+          for (let k = 0; k < 4; k++) {
+            ctx.save(); ctx.rotate((k * Math.PI) / 2);
+            ctx.fillRect(4.5, -2.3, d.isCore ? 9 : 6.5, 4.6);
+            ctx.restore();
+          }
+          ctx.restore();
+          ctx.restore();
+
+          // 5. Glowing floating disc tag & proximity prompt
+          if (isSel || isHov || d.nearExplorer) {
+            ctx.save();
+            ctx.font = "800 9.5px monospace";
+            ctx.textAlign = "center";
+            ctx.fillStyle = d.nearExplorer ? th.amber : isSel ? th.strobe : th.iceHighlight;
+            const txt = d.nearExplorer ? `${d.short} • [C] FLASH  [J/L] ROTATE` : `${d.label}${isSel ? " • ACTIVE" : ""}`;
+            ctx.fillText(txt, cx, discY - 26);
+            ctx.restore();
+          }
+
+          // 6. Animated Corner-Bracket Target Lock Reticle around Aimed Gear!
+          if (isSel && d.aimedGearId && sim?.world?.gears) {
+            const tg = sim.world.gears.find(x => x.id === d.aimedGearId);
+            if (tg) {
+              const gx = tx(tg.x), gy = ty(tg.y, tg.elevZ);
+              const rr = tg.outerR + 18 + Math.sin(sim.time * 6) * 3;
+              ctx.save();
+              ctx.strokeStyle = d.syncScore >= 0.78 ? th.amber : th.strobe;
+              ctx.lineWidth = 2.2;
+              for (let c = 0; c < 4; c++) {
+                const a = c * (Math.PI * 0.5) + 0.35;
+                ctx.beginPath();
+                ctx.arc(gx, gy, rr, a, a + 0.32);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
         }
-        ctx.restore();
-        ctx.restore();
-        ctx.restore();
       }
 
       return {
-        setCursorTarget, fire, update, draw, computeSync,
-        getAimAngle: () => aimAngle,
-        getSyncScore: () => syncScore,
-        getCooldown: () => cooldownTimer,
-        getBeamAlpha: () => beamAlpha,
-        getAimedGearId: () => aimedGearId,
+        initForWorld, getDiscs, selectDisc, hitTest, setCursorTarget,
+        rotateSelected, toggleAimMode, snapToNearestGear, fire, update, draw, computeSync,
+        getSelectedIdx: () => selectedIdx,
+        getAimAngle: () => active()?.aimAngle || 0,
+        getSyncScore: () => active()?.syncScore || 0,
+        getCooldown: () => active()?.cooldown || 0,
+        getBeamAlpha: () => active()?.beamAlpha || 0,
+        getAimedGearId: () => active()?.aimedGearId || null,
+        getAimMode: () => active()?.aimMode || "cursor",
         getFlashCount: () => lastFlashCount
       };
     })();
@@ -3582,6 +3805,7 @@
 
         // Spawn Hero 3D Arctic Explorer on the sunlit ledge in front of Core Spire
         sim.explorer = ExplorerSystem.create(0, 68, 14);
+        ShutterDiscSystem.initForWorld(sim.world);
 
         StroboscopeSystem.reset();
         EventBus.emit("sim:reset", sim);
@@ -3812,6 +4036,7 @@
         StroboscopeSystem.update(sim.mode === "paused" ? 0 : dt, sim);
         GearSystem.update(sim.world, sim.mode === "paused" ? 0 : dt, sim);
         ShutterDiscSystem.update(sim.mode === "paused" ? 0 : dt, sim);
+        VisibilityLightingSystem.update(sim.mode === "paused" ? 0 : dt);
         sim.screenShake = Math.max(0, sim.screenShake - rawDt * 24);
 
         if (sim.mode === "title") {
@@ -4496,6 +4721,231 @@
     })();
 
     /* -------------------------------------------------------------------
+       9D. VISIBILITY LIGHTING SYSTEM — Canvas Clipping, Radial Gradients,
+           Smooth Dual Rotating Spotlights, Directional Shadows & Mist
+       ------------------------------------------------------------------- */
+    const VisibilityLightingSystem = (() => {
+      let maskCanvas = null, maskCtx = null;
+      let spotAngle = -0.4;
+      let mistPhase = 0;
+      const motes = Array.from({ length: 44 }, (_, i) => ({
+        x: Math.sin(i * 12.9898) * 0.5 + 0.5,
+        y: Math.cos(i * 78.233) * 0.5 + 0.5,
+        r: 1.0 + (i % 4) * 0.7,
+        spd: 0.015 + (i % 5) * 0.008,
+        tw: i * 1.7
+      }));
+
+      function ensureMask(w, h) {
+        if (!maskCanvas) {
+          maskCanvas = document.createElement("canvas");
+          maskCtx = maskCanvas.getContext("2d");
+        }
+        const mw = Math.max(1, Math.floor(w));
+        const mh = Math.max(1, Math.floor(h));
+        if (maskCanvas.width !== mw || maskCanvas.height !== mh) {
+          maskCanvas.width = mw; maskCanvas.height = mh;
+        }
+        return maskCtx;
+      }
+
+      function update(dt) {
+        const spd = Config.get().spotlightSpeed;
+        spotAngle = (spotAngle + spd * dt) % (Math.PI * 2);
+        mistPhase += dt;
+      }
+
+      // Dynamic elongated shadows projected away from the rotating spotlight!
+      function drawDirectionalShadows(ctx, sim, th, flash, tx, ty) {
+        if (!Config.get().showDirectionalShadows) return;
+        const TILT = Utils.TILT_Y;
+        const sDirX = Math.cos(spotAngle + Math.PI);
+        const sDirY = Math.sin(spotAngle + Math.PI);
+        const lenBase = 24 + (1 - flash) * 14;
+
+        ctx.save();
+        const castShadow = (wx, wy, wz, w, lenMul) => {
+          const sx = tx(wx), sy = ty(wy, wz);
+          const ex = sx + sDirX * lenBase * lenMul;
+          const ey = sy + sDirY * lenBase * lenMul * TILT;
+          const px = -sDirY * w, py = sDirX * w * TILT;
+          const sg = ctx.createLinearGradient(sx, sy, ex, ey);
+          sg.addColorStop(0, "rgba(1, 6, 16, 0.52)");
+          sg.addColorStop(1, "rgba(1, 6, 16, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.moveTo(sx - px, sy - py);
+          ctx.lineTo(sx + px, sy + py);
+          ctx.lineTo(ex + px * 1.45, ey + py * 1.45);
+          ctx.lineTo(ex - px * 1.45, ey - py * 1.45);
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        for (const s of sim.structures) {
+          if (s.type === "core") continue;
+          castShadow(s.x, s.y, s.elevZ || 0, s.type === "rail" ? 11 : 9, s.type === "beacon" ? 1.5 : 1.1);
+        }
+        if (sim.explorer) {
+          castShadow(sim.explorer.x, sim.explorer.y, sim.explorer.groundZ || 0, 7, 1.05);
+        }
+        for (const u of sim.units) {
+          if (!u.dead) castShadow(u.x, u.y, 6, 6, 0.85);
+        }
+        ctx.restore();
+      }
+
+      // True native Canvas clip() spotlight aperture revealing sparkling ice motes ONLY inside the beam!
+      function drawSpotlightMotesClipped(ctx, sim, th, tx, ty) {
+        const TILT = Utils.TILT_Y;
+        const cx = tx(0), cy = ty(0, 14);
+        const len = (sim.world ? sim.world.maxRadius : 320) + 140;
+        const halfArc = 0.34;
+
+        ctx.save();
+        ctx.beginPath();
+        // Twin opposing rotating spotlight cones clipped simultaneously!
+        for (let i = 0; i < 2; i++) {
+          const a = spotAngle + i * Math.PI;
+          ctx.moveTo(cx, cy);
+          ctx.ellipse(cx, cy, len, len * TILT, 0, a - halfArc, a + halfArc);
+          ctx.closePath();
+        }
+        ctx.clip(); // <-- Native Canvas clipping mask!
+
+        // Soft volumetric god-ray shimmer across clipped cones
+        const rg = ctx.createRadialGradient(cx, cy, 20, cx, cy, len);
+        rg.addColorStop(0, Utils.hexToRgba(th.iceHighlight, 0.20));
+        rg.addColorStop(0.55, Utils.hexToRgba(th.strobe, 0.08));
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(cx - len, cy - len, len * 2, len * 2);
+
+        // Sparkling ice dust motes illuminated exclusively inside clipped spotlight beams!
+        for (const m of motes) {
+          const mx = cx + ((m.x + mistPhase * m.spd) % 1 - 0.5) * len * 1.65;
+          const my = cy + ((m.y - mistPhase * m.spd * 0.45 + 1) % 1 - 0.5) * len * 1.15;
+          const tw = 0.4 + 0.6 * Math.sin(mistPhase * 4.5 + m.tw);
+          ctx.fillStyle = Utils.hexToRgba("#e8fbff", tw * 0.72);
+          ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Drifting volumetric ice-mist ribbons gliding across the lower shelf
+      function drawDriftingMist(ctx, view, th) {
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const y = view.h * (0.64 + i * 0.11);
+          const x = Math.sin(mistPhase * (0.18 + i * 0.06) + i * 2.1) * view.w * 0.18;
+          const mg = ctx.createLinearGradient(0, y - 34, 0, y + 34);
+          mg.addColorStop(0, "rgba(0,0,0,0)");
+          mg.addColorStop(0.5, Utils.hexToRgba(th.iceEdge, 0.045));
+          mg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = mg;
+          ctx.fillRect(x - 100, y - 34, view.w + 200, 68);
+        }
+        ctx.restore();
+      }
+
+      // Offscreen Restricted-Visibility Darkness Mask carved with radial gradients & beam cones!
+      function drawDarknessMask(ctx, sim, view, th, worldToScreen, cam, isOver, cfg) {
+        if (sim.mode === "title" || isOver) return; // Showcase full bright 3D diorama on menu & Over-Strobe!
+        const intensity = cfg.photosensitiveSafeMode
+          ? Math.min(0.45, cfg.restrictedVisibility)
+          : cfg.restrictedVisibility;
+        if (intensity <= 0.04) return;
+
+        const mctx = ensureMask(view.w, view.h);
+        mctx.save();
+        mctx.globalCompositeOperation = "source-over";
+        mctx.clearRect(0, 0, view.w, view.h);
+        mctx.fillStyle = `rgba(2, 9, 22, ${intensity.toFixed(3)})`;
+        mctx.fillRect(0, 0, view.w, view.h);
+
+        // Carve smooth radial lighting windows using destination-out
+        mctx.globalCompositeOperation = "destination-out";
+        const punchCircle = (wx, wy, wz, worldRadius, strength = 1) => {
+          const sp = worldToScreen(wx, wy, wz);
+          const sr = Math.max(20, worldRadius * cam.zoom);
+          const g = mctx.createRadialGradient(sp.x, sp.y, sr * 0.12, sp.x, sp.y, sr);
+          g.addColorStop(0, `rgba(0,0,0,${strength.toFixed(2)})`);
+          g.addColorStop(0.55, `rgba(0,0,0,${(strength * 0.65).toFixed(2)})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          mctx.fillStyle = g;
+          mctx.beginPath(); mctx.arc(sp.x, sp.y, sr, 0, Math.PI * 2); mctx.fill();
+        };
+
+        const punchCone = (wx, wy, wz, ang, halfArc, worldLen, strength = 1) => {
+          const sp = worldToScreen(wx, wy, wz);
+          const sl = worldLen * cam.zoom;
+          mctx.save();
+          mctx.translate(sp.x, sp.y);
+          mctx.scale(1, Utils.TILT_Y);
+          const g = mctx.createRadialGradient(0, 0, 12, 0, 0, sl);
+          g.addColorStop(0, `rgba(0,0,0,${strength.toFixed(2)})`);
+          g.addColorStop(0.7, `rgba(0,0,0,${(strength * 0.58).toFixed(2)})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          mctx.fillStyle = g;
+          mctx.beginPath(); mctx.moveTo(0, 0); mctx.arc(0, 0, sl, ang - halfArc, ang + halfArc); mctx.closePath(); mctx.fill();
+          mctx.restore();
+        };
+
+        // 1. Core Spire Sanctuary Glow + Twin Rotating Polar Spotlights
+        punchCircle(0, 0, 16, 175, 1.0);
+        const sLen = (sim.world ? sim.world.maxRadius : 320) + 120;
+        punchCone(0, 0, 16, spotAngle, 0.36, sLen, 0.94);
+        punchCone(0, 0, 16, spotAngle + Math.PI, 0.36, sLen, 0.85);
+
+        // 2. All 3 Interactive Shutter Disc Beams
+        if (typeof ShutterDiscSystem !== "undefined") {
+          for (const d of ShutterDiscSystem.getDiscs()) {
+            punchCircle(d.x, d.y, d.z * 0.4, 72, 0.9);
+            const boost = 0.65 + d.beamAlpha * 0.35;
+            punchCone(d.x, d.y, d.z * 0.3, d.aimAngle, 0.30, sLen * 0.92, boost);
+          }
+        }
+
+        // 3. Arctic Explorer Personal Halo + Headlamp Cone
+        if (sim.explorer) {
+          const ex = sim.explorer;
+          punchCircle(ex.x, ex.y, ex.z, 105, 1.0);
+          punchCone(ex.x, ex.y, ex.z + 8, ex.facing > 0 ? 0 : Math.PI, 0.58, 175, 0.96);
+        }
+
+        // 4. Strobe Beacons & Scout Skimmers
+        for (const s of sim.structures) {
+          if (s.type === "beacon" && s.hp > 0) punchCircle(s.x, s.y, s.elevZ || 0, s.range * 1.05, 0.98);
+          else if (s.hp > 0 && s.type !== "core") punchCircle(s.x, s.y, s.elevZ || 0, 62, 0.65);
+        }
+        for (const u of sim.units) {
+          if (!u.dead) punchCircle(u.x, u.y, 8, u.type === "scout" ? 130 : 75, 0.88);
+        }
+
+        // 5. Flashed Spinning Gears & Glowing Crystal Veins
+        if (sim.world?.gears) {
+          for (const g of sim.world.gears) {
+            const rev = Utils.clamp((g.revealTimer || 0) / 0.3, 0, 1);
+            punchCircle(g.x, g.y, g.elevZ, g.outerR * (1.05 + rev * 0.55), 0.38 + rev * 0.62);
+          }
+        }
+        for (const t of sim.world.tileList) {
+          if (t.feature === "crystal" && t.iceType !== "abyss") punchCircle(t.x, t.y, t.elevZ, 52, 0.52);
+          else if (t.feature === "vent" && t.iceType !== "abyss") punchCircle(t.x, t.y, t.elevZ, 58, 0.56);
+        }
+        mctx.restore();
+
+        // Composite carved darkness mask smoothly onto the main viewport!
+        ctx.drawImage(maskCanvas, 0, 0, view.w, view.h);
+      }
+
+      return {
+        update, drawDirectionalShadows, drawSpotlightMotesClipped, drawDriftingMist, drawDarknessMask,
+        getSpotAngle: () => spotAngle
+      };
+    })();
+
+    /* -------------------------------------------------------------------
        10. RENDERER — Cached 3D Alpine Icefield Pipeline & Frustum Culling
        ------------------------------------------------------------------- */
     const Renderer = (() => {
@@ -4636,9 +5086,11 @@
           if (inView(br.midX, br.midY)) AlpineArt.drawIceBridge(ctx, br, sim, th, flash, tx, ty);
         }
 
-        // 9. Volumetric Strobe Waves, Sector Cone & Aimable Shutter Disc Beam
+        // 9. Volumetric Strobe Waves, Sector Cone, Directional Shadows & Shutter Discs
+        VisibilityLightingSystem.drawDirectionalShadows(ctx, sim, th, flash, tx, ty);
         drawStrobeOptics3D(sim, th, cfg, flash, isOver, safe, tx, ty);
         ShutterDiscSystem.draw(ctx, sim, th, tx, ty, is4K);
+        if (!isPerf) VisibilityLightingSystem.drawSpotlightMotesClipped(ctx, sim, th, tx, ty);
 
         if (sim.mode === "playing") drawSpawnArrows3D(sim, th, tx, ty);
         if (cfg.showRangeRings) drawRangeRings3D(sim, th, tx, ty);
@@ -4671,7 +5123,9 @@
         drawPopups3D(sim, tx, ty);
         ctx.restore();
 
-        // 11. Foreground Parallax Snow Particles & DSLR Bokeh Orbs
+        // 11. Drifting Ice Mist, Restricted Visibility Clipping Mask & Snowfall
+        if (!isPerf) VisibilityLightingSystem.drawDriftingMist(ctx, view, th);
+        VisibilityLightingSystem.drawDarknessMask(ctx, sim, view, th, worldToScreen, cam, isOver, cfg);
         if (cfg.showSnowBokeh && !isPerf) AlpineArt.drawSnowParticles(ctx, snowFlakes, view, sim.time, th, flash, is4K);
 
         drawOpticalPost(th, flash, isOver, cfg);
@@ -5215,6 +5669,11 @@
           EventBus.emit("hud:sync"); return;
         }
         const wp = Renderer.screenToWorld(e.clientX, e.clientY);
+        const hitDisc = ShutterDiscSystem.hitTest(wp.x, wp.y);
+        if (hitDisc >= 0) {
+          ShutterDiscSystem.selectDisc(hitDisc);
+          return;
+        }
         const cu = sim.units.find(u => Utils.dist(u.x, u.y, wp.x, wp.y) <= u.radius + 14);
         if (cu) {
           if (!e.shiftKey) { sim.selectedUnitIds.clear(); for (const u of sim.units) u.selected = false; }
@@ -5270,6 +5729,15 @@
         }
         else if (e.code === "KeyC" && sim.mode === "playing") {
           ShutterDiscSystem.fire(sim, true);
+        }
+        else if (e.code === "KeyZ" && sim.mode === "playing") {
+          ShutterDiscSystem.selectDisc(ShutterDiscSystem.getSelectedIdx() + 1);
+        }
+        else if ((e.code === "BracketLeft" || e.code === "KeyJ") && sim.mode === "playing") {
+          ShutterDiscSystem.rotateSelected(-0.26);
+        }
+        else if ((e.code === "BracketRight" || e.code === "KeyL") && sim.mode === "playing") {
+          ShutterDiscSystem.rotateSelected(0.26);
         }
         else if (e.code === "Tab") { e.preventDefault(); EventBus.emit("action:cycleMode"); }
         else if (e.code === "KeyF") Renderer.fitCamera(sim.world, false);
@@ -5389,6 +5857,7 @@
         $("result-overlay").classList.add("is-hidden");
         $("hud-top").classList.remove("is-hidden");
         $("command-dock").classList.remove("is-hidden");
+        $("disc-hud").classList.remove("is-hidden");
         $("hover-readout").classList.remove("is-hidden");
         Simulation.startLevel(levelId);
         Renderer.fitCamera(Simulation.sim.world, false);
@@ -5398,6 +5867,7 @@
         $("result-overlay").classList.add("is-hidden");
         $("hud-top").classList.add("is-hidden");
         $("command-dock").classList.add("is-hidden");
+        $("disc-hud").classList.add("is-hidden");
         $("hover-readout").classList.add("is-hidden");
         $("inspector-panel").classList.add("is-hidden");
         $("mode-pill").classList.add("is-hidden");
@@ -5444,6 +5914,14 @@
         $("btn-overstrobe").addEventListener("click", () => { AudioEngine.unlock(); Simulation.triggerOverStrobe(); });
         $("btn-shutter-fire").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.fire(Simulation.sim, true); syncAll(); });
         $("btn-strobe-mode").addEventListener("click", cycleStrobeMode);
+        document.querySelectorAll("[data-disc]").forEach(btn => btn.addEventListener("click", () => {
+          AudioEngine.unlock(); ShutterDiscSystem.selectDisc(parseInt(btn.dataset.disc, 10));
+        }));
+        $("btn-disc-ccw").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.rotateSelected(-0.26); });
+        $("btn-disc-cw").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.rotateSelected(0.26); });
+        $("btn-disc-snap").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.snapToNearestGear(Simulation.sim); });
+        $("btn-disc-aim").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.toggleAimMode(); });
+        $("btn-disc-fire").addEventListener("click", () => { AudioEngine.unlock(); ShutterDiscSystem.fire(Simulation.sim, true); syncAll(); });
         $("btn-cancel-mode").addEventListener("click", () => { Simulation.sim.buildTool = null; syncAll(); });
 
         $("btn-result-next").addEventListener("click", () => launchGameplay(Math.min(5, Simulation.sim.activeLevelId + 1)));
@@ -5536,6 +6014,9 @@
           addRange("shutterCooldownSec", "Flash Cooldown", 0.1, 2.5, 0.05, v => `${v.toFixed(2)}s`);
           addRange("shutterEnergyCost", "Manual Flash Energy (Flux)", 0, 25, 1, v => `${Math.round(v)} Flux`);
           addCheck("shutterAutoPulse", "Auto-Pulse Shutter Disc");
+          addRange("restrictedVisibility", "Restricted Visibility (Fog)", 0, 0.92, 0.04, v => `${Math.round(v * 100)}%`);
+          addRange("spotlightSpeed", "Rotating Spotlight Speed", 0.05, 1.8, 0.05, v => `${v.toFixed(2)} rad/s`);
+          addCheck("showDirectionalShadows", "Dynamic Directional Shadows");
           addRange("strobeBPM", "Base Strobe Tempo", 30, 150, 2, v => `${v} BPM`);
           addRange("dutyCycle", "Global Duty Cycle", 0.1, 0.65, 0.02, v => `${Math.round(v * 100)}%`);
           addRange("flashIntensity", "Flash Intensity", 0.15, 1, 0.05, v => `${Math.round(v * 100)}%`);
@@ -5610,6 +6091,12 @@
         const cd = ShutterDiscSystem.getCooldown();
         $("shutter-btn-cost").textContent = cd > 0.05 ? `${cd.toFixed(1)}s` : `${sc}% SYNC`;
         $("shutter-btn-name").textContent = ShutterDiscSystem.getAimedGearId() ? "Locked" : "Shutter";
+        const selIdx = ShutterDiscSystem.getSelectedIdx();
+        document.querySelectorAll("[data-disc]").forEach(b => b.classList.toggle("is-active", parseInt(b.dataset.disc, 10) === selIdx));
+        $("btn-disc-aim").textContent = ShutterDiscSystem.getAimMode() === "cursor" ? "CURSOR" : "MANUAL";
+        const sb = $("disc-sync-badge");
+        sb.textContent = cd > 0.05 ? `CD ${cd.toFixed(1)}s` : `${sc}% SYNC`;
+        sb.classList.toggle("is-locked", sc >= 78);
         $("strobe-dot").classList.toggle("is-over", StroboscopeSystem.isOverActive());
         $("strobe-dot").classList.toggle("is-flashing", StroboscopeSystem.getFlash() > 0.65);
 
