@@ -187,13 +187,17 @@
       }
       #game-canvas.is-panning { cursor: grabbing; }
 
-      /* Subtle DSLR lens grain & optical sheen overlay */
+      /* Subtle DSLR lens grain, frosted corner snow crystals & optical sheen */
       #lens-film {
         position: fixed;
         inset: 0;
         z-index: var(--z-vignette);
         pointer-events: none;
         background:
+          radial-gradient(circle at 0% 0%, rgba(205, 240, 255, 0.14) 0%, rgba(120, 200, 245, 0.04) 14%, transparent 28%),
+          radial-gradient(circle at 100% 0%, rgba(205, 240, 255, 0.14) 0%, rgba(120, 200, 245, 0.04) 14%, transparent 28%),
+          radial-gradient(circle at 0% 100%, rgba(180, 230, 255, 0.11) 0%, transparent 24%),
+          radial-gradient(circle at 100% 100%, rgba(180, 230, 255, 0.11) 0%, transparent 24%),
           radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(1, 6, 16, 0.42) 100%),
           linear-gradient(125deg, rgba(160, 232, 255, 0.03) 0%, transparent 32%, transparent 68%, rgba(84, 210, 255, 0.035) 100%);
       }
@@ -1713,43 +1717,53 @@
           maxWaves: 6, strobeBPM: 66, iceFractureRate: 0.0, waveScale: 0.72, prepSeconds: 32,
           threat: "SAFE", accent: "#5be9ff", gradA: "#0a2f52", gradB: "#1974a8",
           hazards: { lanes: 0, cycleSec: 12.0, warnSec: 3.0, speed: 260, damage: 10, knockback: 200, width: 60 },
-          gearSpeedMul: 0.65, isTutorial: true
+          gearSpeedMul: 0.65, visibility: 0.30, spotSpeed: 0.28,
+          coord: { sections: 0, spotGrace: 2.2, minSync: 0.50, ordered: false },
+          isTutorial: true
         },
         {
           id: 2, code: "SECTOR 02", name: "Prism Archipelago",
-          subtitle: "Ice Atolls • Aurora Cyan",
-          brief: "Fragmented atolls linked by thin ice bridges. Deploy Strobe Beacons and Scouts to catch flanking Stalkers.",
+          subtitle: "Ice Atolls • Bridges & Crevasses",
+          brief: "Navigate arched ice bridges under restricted visibility. Coordinate D1/D2 shutters, spotlight sweeps, and gear freezes across 2 sections.",
           mapPreset: "archipelago", difficulty: "tactical", theme: "aurora", seed: 52814,
           maxWaves: 8, strobeBPM: 82, iceFractureRate: 0.9, waveScale: 1.0, prepSeconds: 16,
           threat: "MEDIUM", accent: "#5effc8", gradA: "#08343a", gradB: "#1d8c78",
-          hazards: { lanes: 2, cycleSec: 9.5, warnSec: 2.3, speed: 325, damage: 18, knockback: 270, width: 68 }
+          hazards: { lanes: 2, cycleSec: 9.5, warnSec: 2.3, speed: 325, damage: 18, knockback: 270, width: 68 },
+          gearSpeedMul: 0.95, visibility: 0.52, spotSpeed: 0.38,
+          coord: { sections: 2, spotGrace: 1.7, minSync: 0.62, ordered: false }
         },
         {
           id: 3, code: "SECTOR 03", name: "Shattered Caldera",
-          subtitle: "Polar Caldera • Deep Sapphire",
-          brief: "Five active geothermal vents stress the inner ring. Pair Anchor Pylons with Sapper Rigs to stop calving.",
+          subtitle: "Caldera Rift • Tight Timing",
+          brief: "Deeper twilight fog across 3 chained gear sections. Match harmonic flash frequency while dodging fast shearing snow corridors.",
           mapPreset: "caldera", difficulty: "tactical", theme: "polar", seed: 68109,
           maxWaves: 10, strobeBPM: 90, iceFractureRate: 1.25, waveScale: 1.08, prepSeconds: 15,
           threat: "HIGH", accent: "#7ec8ff", gradA: "#0a1d42", gradB: "#2d5ca8",
-          hazards: { lanes: 2, cycleSec: 8.5, warnSec: 2.1, speed: 355, damage: 22, knockback: 300, width: 72 }
+          hazards: { lanes: 2, cycleSec: 8.5, warnSec: 2.1, speed: 355, damage: 22, knockback: 300, width: 72 },
+          gearSpeedMul: 1.12, visibility: 0.64, spotSpeed: 0.48,
+          coord: { sections: 3, spotGrace: 1.4, minSync: 0.70, ordered: false }
         },
         {
           id: 4, code: "SECTOR 04", name: "Whiteknight Ridge",
-          subtitle: "Razor Ridge • Silver Storm",
-          brief: "Narrow elevated ice spine under fierce blizzards. Heavy Borer & Frost Hulk assaults require rapid shutter focus.",
+          subtitle: "Razor Ridge • Ordered Gauntlet",
+          brief: "Severe polar night and 4 sequential timing sections. Coordinate all 3 shutter discs, spotlight windows, and bridges in strict order.",
           mapPreset: "ridge", difficulty: "glacial", theme: "whiteout", seed: 77433,
           maxWaves: 12, strobeBPM: 98, iceFractureRate: 1.45, waveScale: 1.15, prepSeconds: 14,
           threat: "SEVERE", accent: "#007ea7", gradA: "#58829e", gradB: "#cbe8f7",
-          hazards: { lanes: 3, cycleSec: 7.2, warnSec: 1.9, speed: 385, damage: 26, knockback: 330, width: 74 }
+          hazards: { lanes: 3, cycleSec: 7.2, warnSec: 1.9, speed: 385, damage: 26, knockback: 330, width: 74 },
+          gearSpeedMul: 1.28, visibility: 0.74, spotSpeed: 0.58,
+          coord: { sections: 4, spotGrace: 1.15, minSync: 0.76, ordered: true }
         },
         {
           id: 5, code: "SECTOR 05", name: "Abyssal Leviathan",
-          subtitle: "Midnight Caldera • Extreme",
-          brief: "Final command sector. Multi-flank breaches and relentless Glacier Leviathans test every optic and defense tier.",
+          subtitle: "Final Exit Challenge • Extreme",
+          brief: "Intense restricted visibility, 5 chained gear sections across all 3 shutters, and a dramatic timed final extraction surge!",
           mapPreset: "caldera", difficulty: "cataclysm", theme: "obsidian", seed: 91205,
           maxWaves: 15, strobeBPM: 108, iceFractureRate: 1.65, waveScale: 1.25, prepSeconds: 12,
           threat: "EXTREME", accent: "#cf82ff", gradA: "#14102b", gradB: "#5a32a8",
-          hazards: { lanes: 3, cycleSec: 6.2, warnSec: 1.7, speed: 415, damage: 30, knockback: 360, width: 78 }
+          hazards: { lanes: 3, cycleSec: 6.2, warnSec: 1.7, speed: 415, damage: 30, knockback: 360, width: 78 },
+          gearSpeedMul: 1.45, visibility: 0.82, spotSpeed: 0.68,
+          coord: { sections: 5, spotGrace: 0.95, minSync: 0.80, ordered: true, finalSurgeSec: 18 }
         }
       ];
 
@@ -1954,6 +1968,8 @@
         state.iceFractureRate = lvl.iceFractureRate;
         state.waveScale = lvl.waveScale;
         state.prepSeconds = lvl.prepSeconds;
+        if (typeof lvl.visibility === "number") state.restrictedVisibility = lvl.visibility;
+        if (typeof lvl.spotSpeed === "number") state.spotlightSpeed = lvl.spotSpeed;
         state.endlessMode = false;
         save();
         EventBus.emit("config:change", { key: "level", value: lvl.id, config: state });
@@ -3956,8 +3972,18 @@
           if (ex.dustTimer >= 0.16) {
             ex.dustTimer = 0;
             sim.particles.push({ kind: "spark", x: ex.x - ex.facing * 5, y: ex.y + 2, vx: -ex.vx * 0.25, vy: -12, r: 2.3, life: 0.34, maxLife: 0.34, color: Config.theme().snow });
+            // Recessed fading snow boot footprint on glacier surface
+            if (!ex.footprints) ex.footprints = [];
+            ex.footprints.push({ x: ex.x, y: ex.y, z: ex.groundZ, ang: Math.atan2(ex.vy, ex.vx), life: 5.5, maxLife: 5.5 });
+            if (ex.footprints.length > 26) ex.footprints.shift();
           }
         } else ex.anim = "idle";
+        if (ex.footprints) {
+          for (let i = ex.footprints.length - 1; i >= 0; i--) {
+            ex.footprints[i].life -= dt;
+            if (ex.footprints[i].life <= 0) ex.footprints.splice(i, 1);
+          }
+        }
 
         updateScarf(ex, dt, sim.time);
       }
@@ -3986,6 +4012,18 @@
         const f = ex.facing;
 
         ctx.save();
+
+        // 0. Fading recessed snow boot footprints left by Explorer
+        if (ex.footprints && ex.footprints.length) {
+          for (const fp of ex.footprints) {
+            const fa = Utils.clamp(fp.life / fp.maxLife, 0, 1) * 0.42;
+            ctx.save();
+            ctx.translate(tx(fp.x), ty(fp.y, fp.z));
+            ctx.fillStyle = `rgba(10, 38, 64, ${fa.toFixed(3)})`;
+            ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.2, fp.ang * 0.15, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
 
         // 1. Dynamic Ground Contact Shadow (shrinks & softens accurately with jump height)
         const shScale = Utils.clamp(1 - heightAbove / 90, 0.35, 1);
@@ -5117,22 +5155,92 @@
         ctx.restore();
       }
 
-      // 9. Reusable Multi-Plane Parallax Snowfall & DSLR Bokeh Orbs
+      // Offscreen cached 6-pointed crystalline snowflake sprite (zero per-frame stroke cost!)
+      let flakeSprite = null;
+      function getFlakeSprite() {
+        if (flakeSprite) return flakeSprite;
+        const c = document.createElement("canvas");
+        c.width = 24; c.height = 24;
+        const fx = c.getContext("2d");
+        fx.translate(12, 12);
+        fx.strokeStyle = "#ffffff";
+        fx.lineWidth = 1.4;
+        fx.lineCap = "round";
+        for (let i = 0; i < 6; i++) {
+          fx.save(); fx.rotate((i * Math.PI) / 3);
+          fx.beginPath(); fx.moveTo(0, 0); fx.lineTo(0, -9); fx.stroke();
+          fx.beginPath(); fx.moveTo(-2.6, -5.5); fx.lineTo(0, -7.2); fx.lineTo(2.6, -5.5); fx.stroke();
+          fx.restore();
+        }
+        flakeSprite = c;
+        return flakeSprite;
+      }
+
+      // 9. Attractive Multi-Plane Snowfall: Crystal Flakes, Bokeh Orbs, Wind Streaks & Diamond Dust
       function drawSnowParticles(ctx, flakes, view, time, th, flash, is4K) {
+        const gust = 1 + Math.sin(time * 0.55) * 0.45 + Math.sin(time * 1.32) * 0.28;
+        const sprite = is4K ? getFlakeSprite() : null;
+
         ctx.save();
-        for (const f of flakes) {
+        // A. Diagonal icy wind-shear streaks
+        if (is4K) {
+          ctx.strokeStyle = Utils.hexToRgba(th.iceHighlight, 0.08 + flash * 0.04);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          for (let i = 0; i < 14; i++) {
+            const x = ((i * 193 + time * 260 * gust) % (view.w + 180)) - 90;
+            const y = ((i * 107 + time * 68) % view.h);
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 36 + gust * 14, y + 11);
+          }
+          ctx.stroke();
+        }
+
+        // B. Parallax snow particles (crystalline tumbling flakes, crisp powder dots, DSLR bokeh orbs)
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
           if (f.isBokeh && !is4K) continue;
-          const x = ((f.x + time * f.drift + Math.sin(time * 0.7 + f.phase) * 0.015) % 1 + 1) % 1 * view.w;
+          const x = ((f.x + time * f.drift * gust + Math.sin(time * 0.72 + f.phase) * 0.018) % 1 + 1) % 1 * view.w;
           const y = ((f.y + time * f.speedY) % 1 + 1) % 1 * view.h;
+
           if (f.isBokeh) {
             const bg = ctx.createRadialGradient(x, y, 0, x, y, f.r);
-            bg.addColorStop(0, Utils.hexToRgba(th.iceHighlight, f.alpha + flash * 0.05));
+            const tint = i % 3 === 0 ? th.strobe : th.iceHighlight;
+            bg.addColorStop(0, Utils.hexToRgba(tint, f.alpha + flash * 0.06));
+            bg.addColorStop(0.6, Utils.hexToRgba(th.iceEdge, (f.alpha * 0.35)));
             bg.addColorStop(1, "rgba(255,255,255,0)");
             ctx.fillStyle = bg;
             ctx.beginPath(); ctx.arc(x, y, f.r, 0, Math.PI * 2); ctx.fill();
+          } else if (sprite && i % 5 === 0) {
+            // Tumbling 6-pointed crystalline snowflake!
+            const sz = 7 + f.r * 3.1;
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(time * 0.9 + f.phase);
+            ctx.globalAlpha = Math.min(0.82, f.alpha + 0.14);
+            ctx.drawImage(sprite, -sz * 0.5, -sz * 0.5, sz, sz);
+            ctx.restore();
           } else {
             ctx.fillStyle = Utils.hexToRgba(th.snow, f.alpha);
             ctx.beginPath(); ctx.arc(x, y, f.r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // C. Twinkling 4-pointed diamond-dust snow glints across the alpine viewport
+        if (is4K) {
+          ctx.globalCompositeOperation = "lighter";
+          for (let i = 0; i < 16; i++) {
+            const tw = Math.pow(Math.max(0, Math.sin(time * 2.8 + i * 2.17)), 6);
+            if (tw < 0.08) continue;
+            const gx = ((i * 271.3) % 1000) / 1000 * view.w;
+            const gy = ((i * 159.7 + 290) % 1000) / 1000 * view.h;
+            const r = 3 + tw * 6.5;
+            ctx.strokeStyle = Utils.hexToRgba("#ffffff", tw * (0.72 + flash * 0.25));
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(gx - r, gy); ctx.lineTo(gx + r, gy);
+            ctx.moveTo(gx, gy - r); ctx.lineTo(gx, gy + r);
+            ctx.stroke();
           }
         }
         ctx.restore();
@@ -5850,17 +5958,26 @@
     const CoordinationSystem = (() => {
       let sections = [];
       let lockToastCd = 0;
+      let orderedChain = false;
+      let spotGrace = 1.6;
+      let minSync = 0.7;
+      let finalSurgeTimer = 0;
+      let finalSurgeActive = false;
 
       function initForLevel(level, world) {
         sections = [];
         lockToastCd = 0;
-        if (!level || level.isTutorial || !world?.gears?.length) { syncHUD(); return; }
-        const count = level.id === 2 ? 2 : level.id === 3 ? 2 : level.id === 4 ? 3 : 4;
+        finalSurgeTimer = 0;
+        finalSurgeActive = false;
+        const cc = level?.coord || { sections: 0, spotGrace: 1.6, minSync: 0.7, ordered: false };
+        orderedChain = !!cc.ordered;
+        spotGrace = cc.spotGrace || 1.6;
+        minSync = cc.minSync || 0.7;
+        if (!level || level.isTutorial || cc.sections <= 0 || !world?.gears?.length) { syncHUD(); return; }
         const discs = ShutterDiscSystem.getDiscs();
-        for (let i = 0; i < Math.min(count, world.gears.length); i++) {
+        for (let i = 0; i < Math.min(cc.sections, world.gears.length); i++) {
           const g = world.gears[i];
           const reqDiscIdx = i % Math.max(1, discs.length);
-          // Anchor safe relay checkpoint node right beside the gear
           const ang = Math.atan2(-g.y, -g.x);
           const cx = g.x + Math.cos(ang) * (g.outerR + 28);
           const cy = g.y + Math.sin(ang) * (g.outerR + 28);
@@ -5871,7 +5988,7 @@
             discIdx: reqDiscIdx,
             discShort: discs[reqDiscIdx]?.short || `D${reqDiscIdx + 1}`,
             x: cx, y: cy, z: g.elevZ,
-            discOk: false, gearOk: false, spotOk: false, linked: false,
+            discOk: false, syncOk: false, gearOk: false, spotOk: false, linked: false,
             spotWindowTimer: 0, glowPulse: 0
           });
         }
@@ -5881,6 +5998,9 @@
       const isExitUnlocked = () => sections.length === 0 || sections.every(s => s.linked);
       const getSections = () => sections;
       const getLinkedCount = () => sections.filter(s => s.linked).length;
+      const getNextSection = () => sections.find(s => !s.linked) || null;
+      const isFinalSurge = () => finalSurgeActive;
+      const getFinalSurgeTimer = () => finalSurgeTimer;
 
       function isSpotlightOn(wx, wy) {
         const spotA = VisibilityLightingSystem.getSpotAngle();
@@ -5896,28 +6016,40 @@
         const ex = sim.explorer;
         const selDisc = ShutterDiscSystem.getSelectedIdx();
         const allWereDone = isExitUnlocked();
+        const nextRequired = getNextSection();
+
+        if (finalSurgeActive && finalSurgeTimer > 0) {
+          finalSurgeTimer = Math.max(0, finalSurgeTimer - dt);
+        }
 
         for (const sec of sections) {
           sec.glowPulse += dt;
           if (sec.linked) continue;
           const g = sim.world?.gears?.find(x => x.id === sec.gearId);
           sec.discOk = selDisc === sec.discIdx;
+          sec.syncOk = !!(g && ((g.syncScore || 0) >= minSync || StroboscopeSystem.isOverActive()));
           sec.gearOk = !!(g && GearSystem.isGearFrozen(g));
           const spotNow = isSpotlightOn(sec.x, sec.y) || StroboscopeSystem.isOverActive();
-          if (spotNow) sec.spotWindowTimer = 1.6; // generous 1.6s grace window once spotlight sweeps past!
+          if (spotNow) sec.spotWindowTimer = spotGrace;
           else if (sec.spotWindowTimer > 0) sec.spotWindowTimer = Math.max(0, sec.spotWindowTimer - dt);
           sec.spotOk = sec.spotWindowTimer > 0;
 
-          // Complete section when Explorer safely reaches relay while ALL 3 optics conditions align!
           if (ex && Utils.dist(ex.x, ex.y, sec.x, sec.y) <= 46) {
+            if (orderedChain && sec !== nextRequired) {
+              if (lockToastCd <= 0) {
+                lockToastCd = 1.6;
+                EventBus.emit("toast", { text: `Complete ${nextRequired.label} first (ordered chain)!`, tone: "amber" });
+              }
+              continue;
+            }
             if (sec.discOk && sec.gearOk && sec.spotOk) {
               sec.linked = true;
-              sim.shards += 35; sim.stats.shardsEarned += 35;
-              sim.flux = Math.min(sim.maxFlux, sim.flux + 15);
+              sim.shards += 40; sim.stats.shardsEarned += 40;
+              sim.flux = Math.min(sim.maxFlux, sim.flux + 18);
               AudioEngine.crossingSuccess();
-              sim.spawnBurst(sec.x, sec.y, Config.theme().teal, 24, 150);
-              sim.particles.push({ kind: "ring", x: sec.x, y: sec.y, r: 8, maxR: 76, life: 0.58, maxLife: 0.58, color: Config.theme().amber });
-              sim.addPopup(sec.x, sec.y - 34, `✦ ${sec.label} LINKED +35`, Config.theme().teal, 1.15);
+              sim.spawnBurst(sec.x, sec.y, Config.theme().teal, 26, 158);
+              sim.particles.push({ kind: "ring", x: sec.x, y: sec.y, r: 8, maxR: 84, life: 0.62, maxLife: 0.62, color: Config.theme().amber });
+              sim.addPopup(sec.x, sec.y - 34, `✦ ${sec.label} LINKED +40`, Config.theme().teal, 1.15);
               EventBus.emit("toast", { text: `${sec.label} synchronized & linked!`, tone: "teal" });
             } else if (lockToastCd <= 0) {
               lockToastCd = 1.8;
@@ -5929,7 +6061,17 @@
 
         if (!allWereDone && isExitUnlocked()) {
           AudioEngine.victory();
-          Simulation.showBanner("✦ ALL SECTIONS LINKED — EXIT PORTAL UNLOCKED!", "teal", 3.0);
+          const surgeSec = Config.getLevel()?.coord?.finalSurgeSec || 0;
+          if (surgeSec > 0) {
+            finalSurgeActive = true;
+            finalSurgeTimer = surgeSec;
+            Config.set("spotlightSpeed", 1.1);
+            if (sim.world?.gears) for (const g of sim.world.gears) GearSystem.freezeGear(g, surgeSec, null);
+            sim.shake(6);
+            Simulation.showBanner(`⚡ FINAL EXIT SURGE — REACH PORTAL (${surgeSec}s)!`, "amber", 3.6);
+          } else {
+            Simulation.showBanner("✦ ALL SECTIONS LINKED — EXIT PORTAL UNLOCKED!", "teal", 3.0);
+          }
         }
         syncHUD();
       }
@@ -5942,10 +6084,12 @@
         if (!show) return;
 
         const linked = getLinkedCount();
-        const next = sections.find(s => !s.linked) || sections[sections.length - 1];
-        document.getElementById("coord-kicker").textContent = `SECTIONS ${linked} / ${sections.length}`;
+        const next = getNextSection() || sections[sections.length - 1];
+        document.getElementById("coord-kicker").textContent = finalSurgeActive
+          ? `FINAL SURGE • ${Math.ceil(finalSurgeTimer)}s`
+          : `SECTIONS ${linked} / ${sections.length}${orderedChain ? " • CHAIN" : ""}`;
         document.getElementById("coord-disc-tag").textContent = isExitUnlocked() ? "EXIT OPEN" : `USE ${next.discShort}`;
-        document.getElementById("coord-title").textContent = isExitUnlocked() ? "Reach Exit Portal!" : `${next.label} Relay`;
+        document.getElementById("coord-title").textContent = isExitUnlocked() ? "Sprint to Exit Portal!" : `${next.label} Relay`;
         const setPill = (id, ok, txt) => {
           const p = document.getElementById(id);
           if (!p) return;
@@ -5955,7 +6099,7 @@
         setPill("cp-disc", next.discOk || isExitUnlocked(), next.discShort);
         setPill("cp-gear", next.gearOk || isExitUnlocked(), "FREEZE");
         setPill("cp-spot", next.spotOk || isExitUnlocked(), "SPOT");
-        setPill("cp-cross", next.linked || isExitUnlocked(), "CROSS");
+        setPill("cp-cross", next.linked || isExitUnlocked(), isExitUnlocked() ? "EXIT" : "CROSS");
         document.getElementById("coord-dots").innerHTML = sections.map(s =>
           `<span class="tut-dot ${s.linked ? "is-done" : s === next ? "is-active" : ""}"></span>`
         ).join("");
@@ -5965,18 +6109,19 @@
         if (!sections.length) return;
         const TILT = Utils.TILT_Y;
         const discs = ShutterDiscSystem.getDiscs();
+        const nextReq = getNextSection();
         for (const sec of sections) {
           const cx = tx(sec.x), cy = ty(sec.y, sec.z);
           const ready = sec.discOk && sec.gearOk && sec.spotOk;
-          const col = sec.linked ? th.teal : ready ? th.amber : th.strobe;
+          const isNext = sec === nextReq;
+          const col = sec.linked ? th.teal : ready ? th.amber : isNext ? th.strobe : "rgba(130,190,235,0.45)";
 
-          // Subtle optical tether from required Shutter Disc to this section relay
           const reqDisc = discs[sec.discIdx];
           if (reqDisc && !sec.linked) {
             ctx.save();
             ctx.setLineDash([5, 7]);
-            ctx.strokeStyle = Utils.hexToRgba(sec.discOk ? th.amber : th.strobe, sec.discOk ? 0.42 : 0.16);
-            ctx.lineWidth = sec.discOk ? 1.8 : 1.0;
+            ctx.strokeStyle = Utils.hexToRgba(sec.discOk ? th.amber : th.strobe, sec.discOk ? 0.45 : isNext ? 0.24 : 0.10);
+            ctx.lineWidth = sec.discOk ? 2.0 : 1.0;
             ctx.beginPath();
             ctx.moveTo(tx(reqDisc.x), ty(reqDisc.y, reqDisc.z * 0.6));
             ctx.lineTo(cx, cy);
@@ -5985,413 +6130,26 @@
             ctx.restore();
           }
 
-          // Relay checkpoint ring on glacier shelf
           ctx.save();
+          const rad = 22 + Math.sin(sec.glowPulse * (isNext ? 5 : 3)) * 2.5;
           ctx.beginPath();
-          ctx.ellipse(cx, cy, 22 + Math.sin(sec.glowPulse * 3.5) * 2, (22 + Math.sin(sec.glowPulse * 3.5) * 2) * TILT, 0, 0, Math.PI * 2);
+          ctx.ellipse(cx, cy, rad, rad * TILT, 0, 0, Math.PI * 2);
           ctx.strokeStyle = col;
-          ctx.lineWidth = sec.linked || ready ? 3 : 1.8;
+          ctx.lineWidth = sec.linked || ready || isNext ? 3 : 1.6;
           ctx.stroke();
           ctx.font = "800 9.5px monospace";
           ctx.textAlign = "center";
           ctx.fillStyle = col;
-          ctx.fillText(sec.linked ? `✓ ${sec.label}` : `${sec.label} [${sec.discShort}]`, cx, cy - 22);
+          const tag = sec.linked ? `✓ ${sec.label}` : orderedChain && !isNext ? `🔒 ${sec.label}` : `${sec.label} [${sec.discShort}]`;
+          ctx.fillText(tag, cx, cy - 24);
           ctx.restore();
         }
-      }
-
-      return { initForLevel, update, draw, syncHUD, isExitUnlocked, getSections, getLinkedCount, isSpotlightOn };
-    })();
-
-    /* -------------------------------------------------------------------
-       9F. TUTORIAL & EXIT PORTAL SYSTEM
-           Progressive 6-step onboarding + Glowing 3D Extraction Finale
-       ------------------------------------------------------------------- */
-    const TutorialAndExitSystem = (() => {
-      const STEPS = [
-        {
-          id: "move", title: "Move & Jump",
-          body: "Press <b>A / D</b> (or Arrows) to walk and <b>SPACE</b> to leap over the snow."
-        },
-        {
-          id: "select", title: "Select & Interact",
-          body: "Click a <b>Shutter Disc (D1/D2/D3)</b>, press <b>Z</b>, or walk up to one."
-        },
-        {
-          id: "aim", title: "Aim at a Spinning Gear",
-          body: "Move your cursor or click <b>⌖ GEAR</b> / <b>J &amp; L</b> to lock onto a cryo-brass gear."
-        },
-        {
-          id: "flash", title: "Flash & Freeze Gear",
-          body: "Press <b>C</b> (or <b>⚡ FLASH</b>) to reveal gaps and <b>freeze-lock</b> the gear!"
-        },
-        {
-          id: "board", title: "Safe Gear Boarding",
-          body: "Wait until a gear glows <b>❄ FROZEN</b>, then safely step or jump onto it!"
-        },
-        {
-          id: "exit", title: "Reach the Exit Portal",
-          body: "Advance to the glowing <b>Extraction Portal</b> on the far ridge to complete the level!"
-        }
-      ];
-
-      let active = false;
-      let skipped = false;
-      let stepIdx = 0;
-      let flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
-      let exitPortal = null;
-      let completionTimer = 0;
-      let completionPending = false;
-      let startDiscIdx = 0;
-
-      function initForLevel(level, world) {
-        skipped = false;
-        active = !!level?.isTutorial;
-        stepIdx = 0;
-        flags = { moved: false, jumped: false, selected: false, aimed: false, flashed: false, boarded: false };
-        completionTimer = 0;
-        completionPending = false;
-        startDiscIdx = ShutterDiscSystem.getSelectedIdx();
-
-        // Place glowing 3D Exit Portal on an accessible solid outer ridge platform
-        const farCands = world ? world.tileList.filter(t => t.iceType !== "abyss" && t.distFromCore >= 3 && !t.structureId) : [];
-        farCands.sort((a, b) => (b.x + Math.abs(b.y) * -0.4) - (a.x + Math.abs(a.y) * -0.4));
-        const pick = farCands[0] || world?.getTile(2, 0) || null;
-        exitPortal = pick
-          ? { x: pick.x, y: pick.y, z: pick.elevZ, key: pick.key, radius: 34, pulse: 0 }
-          : { x: 180, y: 0, z: 6, key: null, radius: 34, pulse: 0 };
-
-        syncHUD();
-      }
-
-      function skip() {
-        skipped = true;
-        active = false;
-        syncHUD();
-      }
-
-      function advanceIf(cond) {
-        if (!cond || stepIdx >= STEPS.length - 1) return;
-        stepIdx++;
-        AudioEngine.pickup();
-        EventBus.emit("toast", { text: `✓ Step complete! Next: ${STEPS[stepIdx].title}`, tone: "teal" });
-        syncHUD();
-      }
-
-      function syncHUD() {
-        const el = document.getElementById("tutorial-hud");
-        if (!el) return;
-        const show = active && !skipped && Simulation.sim.mode === "playing";
-        el.classList.toggle("is-hidden", !show);
-        if (!show) return;
-        const cur = STEPS[stepIdx];
-        document.getElementById("tut-kicker").textContent = `STEP ${stepIdx + 1} / ${STEPS.length} • TRAINING`;
-        document.getElementById("tut-title").textContent = cur.title;
-        document.getElementById("tut-body").innerHTML = cur.body;
-        const dots = document.getElementById("tut-dots");
-        dots.innerHTML = STEPS.map((_, i) =>
-          `<span class="tut-dot ${i < stepIdx ? "is-done" : i === stepIdx ? "is-active" : ""}"></span>`
-        ).join("");
-      }
-
-      function triggerCompletion(sim) {
-        if (completionPending) return;
-        completionPending = true;
-        completionTimer = 1.25;
-        sim.mode = "victory";
-        ExplorerSystem.triggerVictory(sim.explorer);
-        AudioEngine.victory();
-        // Big celebratory golden-cyan burst & triple rings!
-        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().amber, 34, 185);
-        sim.spawnBurst(exitPortal.x, exitPortal.y, Config.theme().teal, 28, 155);
-        for (let i = 0; i < 3; i++) {
-          sim.particles.push({
-            kind: "ring", x: exitPortal.x, y: exitPortal.y,
-            r: 12 + i * 16, maxR: 120 + i * 34, life: 0.72 + i * 0.14, maxLife: 0.86,
-            color: i % 2 === 0 ? Config.theme().amber : Config.theme().teal
-          });
-        }
-        sim.addPopup(exitPortal.x, exitPortal.y - 48, "✦ LEVEL COMPLETE!", Config.theme().amber, 1.3);
-        Simulation.showBanner("✦ EXTRACTION COMPLETE — SECTOR CLEARED!", "teal", 2.8);
-        // Smooth celebratory camera zoom framing Explorer + Portal
-        Renderer.cam.targetX = exitPortal.x;
-        Renderer.cam.targetY = exitPortal.y;
-        Renderer.cam.targetZoom = Math.min(1.55, Math.max(1.1, Renderer.cam.zoom * 1.25));
-        syncHUD();
-      }
-
-      function update(dt, sim) {
-        if (!exitPortal) return;
-        exitPortal.pulse += dt;
-
-        // Finish celebration beat before opening Result Modal
-        if (completionPending) {
-          completionTimer -= dt;
-          if (completionTimer <= 0) {
-            completionPending = false;
-            const lvlId = sim.activeLevelId;
-            const stars = 3; // Reaching the exit awards full mastery on training/extraction clear!
-            Config.recordLevelStars(lvlId, stars);
-            EventBus.emit("game:end", { outcome: "victory", stars, levelId: lvlId, stats: { ...sim.stats }, wave: sim.wave });
-          }
-          return;
-        }
-
-        if (sim.mode !== "playing") return;
-        const ex = sim.explorer;
-
-        // Track real player actions for progressive tutorial steps
-        if (active && !skipped && ex) {
-          if (Math.hypot(ex.vx, ex.vy) > 28) flags.moved = true;
-          if (!ex.grounded && ex.vz > 60) flags.jumped = true;
-          if (ShutterDiscSystem.getSelectedIdx() !== startDiscIdx || ShutterDiscSystem.getDiscs().some(d => d.nearExplorer)) flags.selected = true;
-          if (ShutterDiscSystem.getAimedGearId()) flags.aimed = true;
-          if (sim.world?.gears?.some(g => (g.frozenTimer || 0) > 0)) flags.flashed = true;
-          if (ex.successTimer > 0) flags.boarded = true;
-
-          if (stepIdx === 0) advanceIf(flags.moved && flags.jumped);
-          else if (stepIdx === 1) advanceIf(flags.selected);
-          else if (stepIdx === 2) advanceIf(flags.aimed);
-          else if (stepIdx === 3) advanceIf(flags.flashed);
-          else if (stepIdx === 4) advanceIf(flags.boarded);
-        }
-
-        // Check Explorer reaching glowing 3D Exit Portal (requires all sections linked on Levels 2–5!)
-        if (ex && Utils.dist(ex.x, ex.y, exitPortal.x, exitPortal.y) <= exitPortal.radius + 10) {
-          if (typeof CoordinationSystem !== "undefined" && !CoordinationSystem.isExitUnlocked()) {
-            const dx = ex.x - exitPortal.x, dy = ex.y - exitPortal.y, d = Math.hypot(dx, dy) || 1;
-            ex.x = exitPortal.x + (dx / d) * (exitPortal.radius + 14);
-            ex.y = exitPortal.y + (dy / d) * (exitPortal.radius + 14);
-            ex.vx = (dx / d) * 140; ex.vy = (dy / d) * 140;
-            AudioEngine.fail();
-            EventBus.emit("toast", { text: `Link all sections (${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}) to unlock Exit!`, tone: "amber" });
-          } else {
-            triggerCompletion(sim);
-          }
-        }
-      }
-
-      function drawExitPortal(ctx, sim, th, tx, ty, is4K) {
-        if (!exitPortal) return;
-        const TILT = Utils.TILT_Y;
-        const cx = tx(exitPortal.x), baseY = ty(exitPortal.y, exitPortal.z);
-        const t = exitPortal.pulse;
-        const glowBoost = (active && stepIdx >= 5) ? 1.35 : 0.9;
-
-        ctx.save();
-        // Volumetric skyward golden-teal extraction pillar
-        ctx.save();
-        if (is4K) ctx.globalCompositeOperation = "lighter";
-        const pg = ctx.createLinearGradient(cx, baseY, cx, baseY - 210);
-        pg.addColorStop(0, Utils.hexToRgba(th.teal, 0.34 * glowBoost));
-        pg.addColorStop(0.55, Utils.hexToRgba(th.amber, 0.14 * glowBoost));
-        pg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = pg;
-        ctx.beginPath();
-        ctx.moveTo(cx - 22, baseY); ctx.lineTo(cx - 42, baseY - 210);
-        ctx.lineTo(cx + 42, baseY - 210); ctx.lineTo(cx + 22, baseY);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-
-        // Swirling ground extraction rings
-        for (let i = 0; i < 3; i++) {
-          const r = 16 + ((t * 18 + i * 11) % 30);
-          const a = (1 - (r - 16) / 30) * 0.72 * glowBoost;
-          ctx.beginPath();
-          ctx.ellipse(cx, baseY, r, r * TILT, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = Utils.hexToRgba(i % 2 === 0 ? th.teal : th.amber, a);
-          ctx.lineWidth = 2.4; ctx.stroke();
-        }
-
-        // Twin beveled ice-brass portal pylons + glowing archway
-        const drawPylon = (ox) => {
-          ctx.fillStyle = "#163854"; ctx.strokeStyle = "#e8be70"; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.roundRect(cx + ox - 4, baseY - 46, 8, 46, 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = th.teal; ctx.fillRect(cx + ox - 1.5, baseY - 40, 3, 28);
-        };
-        drawPylon(-20); drawPylon(20);
-        ctx.beginPath(); ctx.ellipse(cx, baseY - 46, 22, 10, 0, Math.PI, Math.PI * 2);
-        ctx.strokeStyle = th.amber; ctx.lineWidth = 3.2; ctx.stroke();
-
-        // Crisp floating beacon label (shows locked seal on Levels 2–5 until all sections linked!)
-        const unlocked = typeof CoordinationSystem === "undefined" || CoordinationSystem.isExitUnlocked();
-        ctx.font = "900 10px monospace";
-        ctx.textAlign = "center";
-        ctx.fillStyle = unlocked ? th.amber : th.danger;
-        const lbl = unlocked ? "EXIT PORTAL" : `LOCKED ${CoordinationSystem.getLinkedCount()}/${CoordinationSystem.getSections().length}`;
-        ctx.fillText(lbl, cx, baseY - 62 - Math.sin(t * 3.5) * 3);
-        ctx.restore();
       }
 
       return {
-        initForLevel, skip, syncHUD, update, drawExitPortal, triggerCompletion,
-        getExitPortal: () => exitPortal,
-        getStepIdx: () => stepIdx,
-        getStepCount: () => STEPS.length,
-        isActive: () => active && !skipped,
-        isCompleting: () => completionPending
+        initForLevel, update, draw, syncHUD, isExitUnlocked, getSections, getLinkedCount,
+        isSpotlightOn, isFinalSurge, getFinalSurgeTimer, getNextSection
       };
-    })();
-
-    /* -------------------------------------------------------------------
-       9G. COORDINATION SYSTEM — Multi-Section Sync Puzzle (Levels 2–5)
-           Requires: Shutter Disc Selection + Frequency/Gear Freeze +
-                     Rotating Spotlight Timing + Safe Explorer Crossing
-       ------------------------------------------------------------------- */
-    const CoordinationSystem = (() => {
-      let sections = [];
-      let lockToastCd = 0;
-
-      function initForLevel(level, world) {
-        sections = [];
-        lockToastCd = 0;
-        if (!level || level.isTutorial || !world?.gears?.length) { syncHUD(); return; }
-        const count = level.id === 2 ? 2 : level.id === 3 ? 2 : level.id === 4 ? 3 : 4;
-        const discs = ShutterDiscSystem.getDiscs();
-        for (let i = 0; i < Math.min(count, world.gears.length); i++) {
-          const g = world.gears[i];
-          const reqDiscIdx = i % Math.max(1, discs.length);
-          // Anchor safe relay checkpoint node right beside the gear
-          const ang = Math.atan2(-g.y, -g.x);
-          const cx = g.x + Math.cos(ang) * (g.outerR + 28);
-          const cy = g.y + Math.sin(ang) * (g.outerR + 28);
-          sections.push({
-            id: `sec_${i + 1}`,
-            label: `SECTION 0${i + 1}`,
-            gearId: g.id,
-            discIdx: reqDiscIdx,
-            discShort: discs[reqDiscIdx]?.short || `D${reqDiscIdx + 1}`,
-            x: cx, y: cy, z: g.elevZ,
-            discOk: false, gearOk: false, spotOk: false, linked: false,
-            spotWindowTimer: 0, glowPulse: 0
-          });
-        }
-        syncHUD();
-      }
-
-      const isExitUnlocked = () => sections.length === 0 || sections.every(s => s.linked);
-      const getSections = () => sections;
-      const getLinkedCount = () => sections.filter(s => s.linked).length;
-
-      function isSpotlightOn(wx, wy) {
-        const spotA = VisibilityLightingSystem.getSpotAngle();
-        const pa = Math.atan2(wy, wx);
-        const d1 = Math.abs(Utils.angleDiff(spotA, pa));
-        const d2 = Math.abs(Utils.angleDiff(spotA + Math.PI, pa));
-        return Math.min(d1, d2) <= 0.42;
-      }
-
-      function update(dt, sim) {
-        if (!sections.length || sim.mode !== "playing") return;
-        if (lockToastCd > 0) lockToastCd = Math.max(0, lockToastCd - dt);
-        const ex = sim.explorer;
-        const selDisc = ShutterDiscSystem.getSelectedIdx();
-        const allWereDone = isExitUnlocked();
-
-        for (const sec of sections) {
-          sec.glowPulse += dt;
-          if (sec.linked) continue;
-          const g = sim.world?.gears?.find(x => x.id === sec.gearId);
-          sec.discOk = selDisc === sec.discIdx;
-          sec.gearOk = !!(g && GearSystem.isGearFrozen(g));
-          const spotNow = isSpotlightOn(sec.x, sec.y) || StroboscopeSystem.isOverActive();
-          if (spotNow) sec.spotWindowTimer = 1.6; // generous 1.6s grace window once spotlight sweeps past!
-          else if (sec.spotWindowTimer > 0) sec.spotWindowTimer = Math.max(0, sec.spotWindowTimer - dt);
-          sec.spotOk = sec.spotWindowTimer > 0;
-
-          // Complete section when Explorer safely reaches relay while ALL 3 optics conditions align!
-          if (ex && Utils.dist(ex.x, ex.y, sec.x, sec.y) <= 46) {
-            if (sec.discOk && sec.gearOk && sec.spotOk) {
-              sec.linked = true;
-              sim.shards += 35; sim.stats.shardsEarned += 35;
-              sim.flux = Math.min(sim.maxFlux, sim.flux + 15);
-              AudioEngine.crossingSuccess();
-              sim.spawnBurst(sec.x, sec.y, Config.theme().teal, 24, 150);
-              sim.particles.push({ kind: "ring", x: sec.x, y: sec.y, r: 8, maxR: 76, life: 0.58, maxLife: 0.58, color: Config.theme().amber });
-              sim.addPopup(sec.x, sec.y - 34, `✦ ${sec.label} LINKED +35`, Config.theme().teal, 1.15);
-              EventBus.emit("toast", { text: `${sec.label} synchronized & linked!`, tone: "teal" });
-            } else if (lockToastCd <= 0) {
-              lockToastCd = 1.8;
-              const missing = !sec.discOk ? `Select ${sec.discShort}` : !sec.gearOk ? "Freeze Gear (C)" : "Wait for Spotlight";
-              EventBus.emit("toast", { text: `${sec.label}: ${missing}`, tone: "amber" });
-            }
-          }
-        }
-
-        if (!allWereDone && isExitUnlocked()) {
-          AudioEngine.victory();
-          Simulation.showBanner("✦ ALL SECTIONS LINKED — EXIT PORTAL UNLOCKED!", "teal", 3.0);
-        }
-        syncHUD();
-      }
-
-      function syncHUD() {
-        const el = document.getElementById("coord-hud");
-        if (!el) return;
-        const show = sections.length > 0 && Simulation.sim.mode === "playing";
-        el.classList.toggle("is-hidden", !show);
-        if (!show) return;
-
-        const linked = getLinkedCount();
-        const next = sections.find(s => !s.linked) || sections[sections.length - 1];
-        document.getElementById("coord-kicker").textContent = `SECTIONS ${linked} / ${sections.length}`;
-        document.getElementById("coord-disc-tag").textContent = isExitUnlocked() ? "EXIT OPEN" : `USE ${next.discShort}`;
-        document.getElementById("coord-title").textContent = isExitUnlocked() ? "Reach Exit Portal!" : `${next.label} Relay`;
-        const setPill = (id, ok, txt) => {
-          const p = document.getElementById(id);
-          if (!p) return;
-          p.textContent = txt;
-          p.className = `coord-pill ${ok ? "is-ok" : ""}`;
-        };
-        setPill("cp-disc", next.discOk || isExitUnlocked(), next.discShort);
-        setPill("cp-gear", next.gearOk || isExitUnlocked(), "FREEZE");
-        setPill("cp-spot", next.spotOk || isExitUnlocked(), "SPOT");
-        setPill("cp-cross", next.linked || isExitUnlocked(), "CROSS");
-        document.getElementById("coord-dots").innerHTML = sections.map(s =>
-          `<span class="tut-dot ${s.linked ? "is-done" : s === next ? "is-active" : ""}"></span>`
-        ).join("");
-      }
-
-      function draw(ctx, sim, th, tx, ty) {
-        if (!sections.length) return;
-        const TILT = Utils.TILT_Y;
-        const discs = ShutterDiscSystem.getDiscs();
-        for (const sec of sections) {
-          const cx = tx(sec.x), cy = ty(sec.y, sec.z);
-          const ready = sec.discOk && sec.gearOk && sec.spotOk;
-          const col = sec.linked ? th.teal : ready ? th.amber : th.strobe;
-
-          // Subtle optical tether from required Shutter Disc to this section relay
-          const reqDisc = discs[sec.discIdx];
-          if (reqDisc && !sec.linked) {
-            ctx.save();
-            ctx.setLineDash([5, 7]);
-            ctx.strokeStyle = Utils.hexToRgba(sec.discOk ? th.amber : th.strobe, sec.discOk ? 0.42 : 0.16);
-            ctx.lineWidth = sec.discOk ? 1.8 : 1.0;
-            ctx.beginPath();
-            ctx.moveTo(tx(reqDisc.x), ty(reqDisc.y, reqDisc.z * 0.6));
-            ctx.lineTo(cx, cy);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.restore();
-          }
-
-          // Relay checkpoint ring on glacier shelf
-          ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, 22 + Math.sin(sec.glowPulse * 3.5) * 2, (22 + Math.sin(sec.glowPulse * 3.5) * 2) * TILT, 0, 0, Math.PI * 2);
-          ctx.strokeStyle = col;
-          ctx.lineWidth = sec.linked || ready ? 3 : 1.8;
-          ctx.stroke();
-          ctx.font = "800 9.5px monospace";
-          ctx.textAlign = "center";
-          ctx.fillStyle = col;
-          ctx.fillText(sec.linked ? `✓ ${sec.label}` : `${sec.label} [${sec.discShort}]`, cx, cy - 22);
-          ctx.restore();
-        }
-      }
-
-      return { initForLevel, update, draw, syncHUD, isExitUnlocked, getSections, getLinkedCount, isSpotlightOn };
     })();
 
     /* -------------------------------------------------------------------
