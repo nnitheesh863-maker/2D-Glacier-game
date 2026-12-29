@@ -132,7 +132,7 @@
       .btn-play:hover { transform: translateY(-2px); filter: brightness(1.06); }
       .btn-play:hover::after { left: 150%; }
 
-      .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
       .btn-frost {
         height: 44px; padding: 0 12px; border-radius: 11px;
         background: var(--card-bg); border: 1px solid var(--border);
@@ -140,11 +140,42 @@
         display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         transition: all 0.16s ease;
       }
-      .btn-frost:hover { background: var(--card-hover); border-color: var(--border-hi); transform: translateY(-1px); }
+      .btn-frost:hover { background: var(--card-hover); border-color: var(--border-hi); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(72, 224, 255, 0.22); }
+      .btn-frost:active, .btn-play:active, .icon-btn:active, #btn-flash:active { transform: scale(0.96); }
       .menu-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--text-dim); padding-top: 6px; border-top: 1px solid rgba(154,224,255,0.12); }
       .menu-foot input { accent-color: var(--teal); width: 15px; height: 15px; vertical-align: middle; margin-right: 6px; cursor: pointer; }
       .scene-tag { justify-self: end; align-self: end; padding: 10px 15px; border-radius: 12px; text-align: right; pointer-events: none; }
       .scene-tag div:last-child { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--text); }
+
+      /* Movement Tracker Pill (Top-Left In-Game) */
+      #tracker-pill {
+        position: fixed; top: 68px; left: 12px; z-index: 24;
+        display: flex; align-items: center; gap: 10px;
+        padding: 7px 13px; border-radius: 999px;
+        font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; color: var(--text-dim);
+      }
+      #tracker-pill strong { color: var(--cyan); }
+      #tr-action { padding: 2px 7px; border-radius: 999px; background: rgba(69,245,194,0.18); color: var(--teal); border: 1px solid rgba(69,245,194,0.45); }
+
+      /* Visible Live Leaderboard Panel (Top-Right Drawer) */
+      #leaderboard-panel {
+        position: fixed; top: 68px; right: 12px; width: min(264px, calc(100vw - 24px));
+        padding: 13px 14px; border-radius: 18px; z-index: 48;
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .lb-head { display: flex; justify-content: space-between; align-items: center; }
+      .lb-head h3 { font-size: 12px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); }
+      .lb-list { display: flex; flex-direction: column; gap: 5px; }
+      .lb-row {
+        display: grid; grid-template-columns: 22px 1fr auto auto; align-items: center; gap: 7px;
+        padding: 6px 8px; border-radius: 9px; background: var(--card-bg); border: 1px solid var(--border);
+        font-family: var(--font-mono); font-size: 10.5px;
+      }
+      .lb-row.me { border-color: var(--teal); background: rgba(69,245,194,0.14); }
+      .lb-rank { color: var(--amber); font-weight: 900; }
+      .lb-name { color: var(--text); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lb-time { color: var(--cyan); }
+      .lb-stars { color: var(--amber); font-size: 10px; }
     }
 
     @layer hud {
@@ -273,10 +304,12 @@
         #hud-bottom .hint-text { display: none; }
         #touch-pad.active { display: flex; }
         .progress-wrap { width: 120px; }
+        #tracker-pill { top: 64px; left: 8px; padding: 5px 10px; gap: 7px; font-size: 9.5px; }
+        #leaderboard-panel { top: 102px; right: 8px; width: min(220px, calc(100vw - 16px)); max-height: 220px; overflow-y: auto; padding: 10px; }
       }
       @media (max-width: 480px) {
         .lvl-grid { grid-template-columns: 1fr; }
-        .btn-row { grid-template-columns: 1fr; }
+        .btn-row { grid-template-columns: repeat(2, 1fr); }
         .chip.hearts { display: none; }
       }
     }
@@ -306,11 +339,30 @@
       <span id="hud-hearts" class="chip hearts">♥♥♥</span>
       <span id="hud-energy" class="chip energy">⚡ 100</span>
       <button id="btn-pause" class="icon-btn" title="Pause (P)">⏸</button>
+      <button id="btn-lb-toggle" class="icon-btn" title="Leaderboard" style="color:var(--amber);border-color:rgba(255,190,85,0.45);">🏆</button>
       <button id="btn-audio" class="icon-btn" title="Mute (M)">🔊</button>
       <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
       <button id="btn-help" class="icon-btn" title="How to Play">?</button>
     </div>
   </header>
+
+  <!-- Live Movement Tracking Pill -->
+  <div id="tracker-pill" class="glass is-hidden">
+    <span>DIST <strong id="tr-dist">0m</strong></span>
+    <span>STEPS <strong id="tr-steps">0</strong></span>
+    <span>TIME <strong id="tr-time">00:00</strong></span>
+    <span id="tr-action">IDLE</span>
+  </div>
+
+  <!-- Visible Frosted-Glass Leaderboard -->
+  <aside id="leaderboard-panel" class="glass strong crystal">
+    <div class="lb-head">
+      <h3>🏆 Leaderboard</h3>
+      <button id="btn-lb-close" class="icon-btn" style="height:24px;min-width:24px;padding:0;font-size:11px;">✕</button>
+    </div>
+    <div class="divider"></div>
+    <div class="lb-list" id="lb-list"></div>
+  </aside>
 
   <div id="banner" class="glass crystal" role="status"></div>
 
@@ -358,7 +410,8 @@
 
       <div class="btn-row">
         <button id="btn-levels" class="btn-frost">◆ Levels</button>
-        <button id="btn-open-settings" class="btn-frost">⚙ Settings</button>
+        <button id="btn-menu-lb" class="btn-frost" style="color:var(--amber);">🏆 Ranks</button>
+        <button id="btn-open-settings" class="btn-frost">⚙ Config</button>
         <button id="btn-open-help" class="btn-frost">? Guide</button>
       </div>
 
@@ -682,41 +735,43 @@
       };
     })();
 
-    /* 4. CAMERA 3D — True Perspective Camera & Smooth Projection */
+    /* 4. CAMERA 3D — True Perspective Camera (FIXED PITCH SIGN!) */
     const Camera3D = (() => {
-      const cam = { x: 0, y: 7, z: -15, targetX: 0, targetY: 7, targetZ: -15, yaw: -0.18, pitch: 0.34, targetYaw: -0.18, targetPitch: 0.34, fov: 640 };
+      const cam = { x: 2, y: 6.2, z: -14.5, targetX: 2, targetY: 6.2, targetZ: -14.5, yaw: -0.14, pitch: 0.30, targetYaw: -0.14, targetPitch: 0.30, fov: 720 };
 
       function project(wx, wy, wz, view) {
         const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
         const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
         const rx = wx - cam.x, ry = wy - cam.y, rz = wz - cam.z;
+        // Rotate horizontally around Y
         const cx = rx * cy - rz * sy;
         const cz0 = rx * sy + rz * cy;
-        const yRot = ry * cp - cz0 * sp;
-        const zRot = ry * sp + cz0 * cp;
+        // Rotate downward around X by +pitch so points BELOW camera sit dead-center!
+        const yRot = ry * cp + cz0 * sp;
+        const zRot = -ry * sp + cz0 * cp;
         if (zRot <= 1.2) return null;
-        const scale = (cam.fov * Math.min(view.w / 1280, view.h / 720) * 1.15) / zRot;
-        return { x: view.w * 0.5 + cx * scale, y: view.h * 0.53 - yRot * scale, z: zRot, scale };
+        const scale = (cam.fov * Math.min(view.w / 1280, view.h / 720) * 1.18) / zRot;
+        return { x: view.w * 0.5 + cx * scale, y: view.h * 0.54 - yRot * scale, z: zRot, scale };
       }
 
       function follow(target, dt, mode, time) {
-        const ease = 1 - Math.exp(-dt * 5.2);
+        const ease = 1 - Math.exp(-dt * 5.6);
         if (mode === "menu") {
-          cam.targetYaw = -0.26 + Math.sin(time * 0.22) * 0.14;
-          cam.targetPitch = 0.32;
-          cam.targetX = target.x + 8;
-          cam.targetY = target.y + 8.5;
-          cam.targetZ = target.z - 19;
-        } else if (mode === "victory") {
-          cam.targetYaw = -0.18 + Math.sin(time * 0.6) * 0.22;
+          cam.targetYaw = -0.24 + Math.sin(time * 0.25) * 0.12;
           cam.targetPitch = 0.28;
-          cam.targetX = target.x;
-          cam.targetY = target.y + 5.6;
-          cam.targetZ = target.z - 12.5;
-        } else {
-          cam.targetX = target.x + 2.8;
-          cam.targetY = target.y + 7.2;
+          cam.targetX = target.x + 8;
+          cam.targetY = target.y + 6.4;
           cam.targetZ = target.z - 16.5;
+        } else if (mode === "victory") {
+          cam.targetYaw = -0.14 + Math.sin(time * 0.7) * 0.18;
+          cam.targetPitch = 0.25;
+          cam.targetX = target.x;
+          cam.targetY = target.y + 4.8;
+          cam.targetZ = target.z - 12;
+        } else {
+          cam.targetX = target.x + 3.2;
+          cam.targetY = target.y + 6.0;
+          cam.targetZ = target.z - 15.0;
         }
         cam.x = Utils.lerp(cam.x, cam.targetX, ease);
         cam.y = Utils.lerp(cam.y, cam.targetY, ease);
@@ -1032,37 +1087,49 @@
       function draw(ctx, ch, view, time) {
         const foot = Camera3D.project(ch.x, ch.y, ch.z, view);
         if (!foot) return;
-        const s = foot.scale;
+        const s = foot.scale * 1.48; // Heroic, unmistakably visible 3D scale!
         const fDir = Math.cos(ch.facing) >= 0 ? 1 : -1;
         const t = ch.animTime;
 
-        // Ground shadow projected slightly downward
+        // Subtle glowing arctic ground halo & contact shadow so character pops against snow
         const groundPt = Camera3D.project(ch.x, Math.max(ch.safePos.y, ch.y - 2.4), ch.z, view);
         if (groundPt && ch.y <= ch.safePos.y + 5) {
           const sh = Utils.clamp(1 - (ch.y - ch.safePos.y) / 6, 0.3, 1);
-          ctx.fillStyle = `rgba(1,8,20,${(0.5 * sh).toFixed(2)})`;
-          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 1, 0.65 * s * sh, 0.24 * s * sh, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(1,8,20,${(0.55 * sh).toFixed(2)})`;
+          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 2, 0.62 * s * sh, 0.22 * s * sh, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(91,233,255,0.6)"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(foot.x, foot.y + 2, 0.72 * s * sh, 0.26 * s * sh, 0, 0, Math.PI * 2); ctx.stroke();
         }
 
-        // Pose angles per animation state
-        let bob = 0, lean = 0, lLeg = 0, rLeg = 0, lArm = 0, rArm = 0, flare = false;
+        // Articulated 2-segment pose angles (upper + lower bend for arms AND legs!)
+        let bob = 0, lean = 0, lHip = 0, lKnee = 0, rHip = 0, rKnee = 0, lSho = 0, lElb = 0, rSho = 0, rElb = 0, flare = false;
         if (ch.anim === "idle") {
-          bob = Math.sin(t * 2.8) * 0.06;
-          lArm = Math.sin(t * 2.1) * 0.08; rArm = -lArm;
+          bob = Math.sin(t * 3.0) * 0.05;
+          lSho = Math.sin(t * 2.2) * 0.1; lElb = -0.25;
+          rSho = -lSho; rElb = -0.25;
         } else if (ch.anim === "walk") {
-          const w = t * 11;
-          bob = Math.abs(Math.sin(w)) * 0.14; lean = fDir * 0.14;
-          lLeg = Math.sin(w) * 0.58; rLeg = -lLeg;
-          lArm = -Math.sin(w) * 0.48; rArm = -lArm;
+          const w = t * 11.5;
+          bob = Math.abs(Math.sin(w)) * 0.15; lean = fDir * 0.14;
+          lHip = Math.sin(w) * 0.68; lKnee = Math.max(0, -Math.cos(w) * 0.65);
+          rHip = -Math.sin(w) * 0.68; rKnee = Math.max(0, Math.cos(w) * 0.65);
+          lSho = -Math.sin(w) * 0.65; lElb = -0.55 - Math.max(0, Math.sin(w)) * 0.3;
+          rSho = Math.sin(w) * 0.65; rElb = -0.55 - Math.max(0, -Math.sin(w)) * 0.3;
         } else if (ch.anim === "jump") {
-          lLeg = -0.35; rLeg = 0.46; lArm = -1.2; rArm = -1.05; lean = fDir * 0.1;
+          lean = fDir * 0.12;
+          lHip = -0.45; lKnee = 0.75; rHip = 0.55; rKnee = 0.55;
+          lSho = -1.4; lElb = -0.45; rSho = -1.25; rElb = -0.45;
         } else if (ch.anim === "fall") {
-          lLeg = 0.24; rLeg = -0.22; lArm = -1.9; rArm = -1.6;
+          lHip = 0.32; lKnee = 0.35; rHip = -0.28; rKnee = 0.42;
+          lSho = -2.1; lElb = -0.25; rSho = -1.85; rElb = -0.25;
         } else if (ch.anim === "land") {
-          bob = -0.18; lean = fDir * 0.14; lLeg = 0.32; rLeg = -0.28; lArm = 0.45; rArm = 0.35;
+          bob = -0.20; lean = fDir * 0.18;
+          lHip = -0.35; lKnee = 0.78; rHip = 0.35; rKnee = 0.78;
+          lSho = 0.5; lElb = -0.5; rSho = 0.4; rElb = -0.5;
         } else if (ch.anim === "victory") {
-          bob = Math.abs(Math.sin(t * 8.5)) * 0.28;
-          lArm = -2.45 + Math.sin(t * 10) * 0.2; rArm = -2.65 + Math.cos(t * 10) * 0.18;
+          bob = Math.abs(Math.sin(t * 9)) * 0.30;
+          lHip = -0.15; rHip = 0.15; lKnee = 0.1; rKnee = 0.1;
+          lSho = -2.45 + Math.sin(t * 10) * 0.28; lElb = -0.3;
+          rSho = -2.65 + Math.cos(t * 10) * 0.22; rElb = -0.25;
           flare = true;
         }
 
@@ -1072,69 +1139,78 @@
         ctx.translate(0, -bob * s);
         ctx.rotate(lean);
 
-        // Fluttering amber expedition scarf
-        ctx.strokeStyle = "#ffbe55"; ctx.lineWidth = Math.max(2, 0.22 * s); ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-fDir * 0.18 * s, -1.48 * s);
-        ctx.quadraticCurveTo(
-          -fDir * (0.75 + Math.sin(t * 6) * 0.16) * s, (-1.42 + Math.cos(t * 5) * 0.12) * s,
-          -fDir * (1.28 + Math.sin(t * 7) * 0.22) * s, (-1.28 + Math.sin(t * 6) * 0.16) * s
-        );
-        ctx.stroke();
-
-        const limb = (ox, oy, ang, len, th, c1, c2) => {
-          ctx.save(); ctx.translate(ox * s, oy * s); ctx.rotate(ang);
-          ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(-th * 0.5 * s, 0, th * s, len * s, th * 0.38 * s); ctx.fill();
-          ctx.fillStyle = c2; ctx.beginPath(); ctx.roundRect(-th * 0.56 * s, (len - 0.28) * s, th * 1.15 * s, 0.3 * s, 0.1 * s); ctx.fill();
+        // Two-segment articulated limb renderer (upper segment -> joint hinge -> lower + boot/glove)
+        const limb2 = (ox, oy, a1, a2, len1, len2, thick, cTop, cBot, cTip) => {
+          ctx.save(); ctx.translate(ox * s, oy * s); ctx.rotate(a1);
+          ctx.fillStyle = cTop;
+          ctx.beginPath(); ctx.roundRect(-thick * 0.5 * s, 0, thick * s, len1 * s, thick * 0.4 * s); ctx.fill();
+          ctx.translate(0, (len1 - 0.05) * s); ctx.rotate(a2 * fDir);
+          ctx.fillStyle = cBot;
+          ctx.beginPath(); ctx.roundRect(-thick * 0.46 * s, 0, thick * 0.92 * s, len2 * s, thick * 0.36 * s); ctx.fill();
+          ctx.fillStyle = cTip;
+          ctx.beginPath(); ctx.roundRect(-thick * 0.55 * s, (len2 - 0.22) * s, thick * 1.18 * s, 0.28 * s, 0.1 * s); ctx.fill();
           ctx.restore();
         };
 
-        // Back leg + back arm
-        limb(-fDir * 0.18, -0.78, lLeg, 0.80, 0.30, "#0e263c", "#061422");
-        limb(-fDir * 0.34, -1.48, lArm, 0.74, 0.26, "#143552", "#e59a3a");
+        // Fluttering bright amber scarf
+        ctx.strokeStyle = "#ffbe55"; ctx.lineWidth = Math.max(2.5, 0.20 * s); ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-fDir * 0.16 * s, -1.48 * s);
+        ctx.quadraticCurveTo(
+          -fDir * (0.78 + Math.sin(t * 6.5) * 0.18) * s, (-1.40 + Math.cos(t * 5.2) * 0.12) * s,
+          -fDir * (1.35 + Math.sin(t * 7.5) * 0.25) * s, (-1.24 + Math.sin(t * 6.4) * 0.18) * s
+        );
+        ctx.stroke();
 
-        // Twin brass/steel cryo backpack + plasma coil
-        ctx.fillStyle = "#1c3b57"; ctx.strokeStyle = "#e0b366"; ctx.lineWidth = Math.max(1, 0.06 * s);
-        ctx.beginPath(); ctx.roundRect(-fDir * 0.62 * s, -1.62 * s, 0.44 * s, 0.86 * s, 0.12 * s); ctx.fill(); ctx.stroke();
+        // Back articulated leg & arm
+        limb2(-fDir * 0.17, -0.82, lHip, lKnee, 0.44, 0.44, 0.28, "#102b44", "#0c2236", "#05111e");
+        limb2(-fDir * 0.36, -1.48, lSho, lElb, 0.40, 0.38, 0.24, "#153856", "#1d4b73", "#ffbe55");
+
+        // Twin brass/steel cryo backpack + glowing plasma tube
+        ctx.fillStyle = "#1c3b57"; ctx.strokeStyle = "#ffd380"; ctx.lineWidth = Math.max(1, 0.06 * s);
+        ctx.beginPath(); ctx.roundRect(-fDir * 0.66 * s, -1.62 * s, 0.46 * s, 0.88 * s, 0.13 * s); ctx.fill(); ctx.stroke();
         ctx.fillStyle = flare ? "#ffbe55" : "#5be9ff";
-        ctx.fillRect((-fDir * 0.5 + (fDir > 0 ? 0.04 : -0.18)) * s, -1.48 * s, 0.16 * s, 0.5 * s);
+        ctx.fillRect((-fDir * 0.54 + (fDir > 0 ? 0.04 : -0.18)) * s, -1.48 * s, 0.18 * s, 0.52 * s);
 
-        // Volumetric 3D Insulated Arctic Parka Body
+        // Bright high-contrast 3D insulated expedition parka
         const pg = ctx.createLinearGradient(-0.55 * s, -1.68 * s, 0.55 * s, -0.62 * s);
-        pg.addColorStop(0, "#f5fcff"); pg.addColorStop(0.32, "#4aa4d6"); pg.addColorStop(0.75, "#194d78"); pg.addColorStop(1, "#0b2238");
+        pg.addColorStop(0, "#ffffff"); pg.addColorStop(0.32, "#59c6ff"); pg.addColorStop(0.75, "#195282"); pg.addColorStop(1, "#0b2238");
         ctx.fillStyle = pg;
         ctx.beginPath();
-        ctx.moveTo(-0.44 * s, -1.56 * s); ctx.lineTo(0.44 * s, -1.56 * s);
-        ctx.lineTo(0.56 * s, -0.64 * s); ctx.lineTo(-0.56 * s, -0.64 * s);
+        ctx.moveTo(-0.46 * s, -1.56 * s); ctx.lineTo(0.46 * s, -1.56 * s);
+        ctx.lineTo(0.58 * s, -0.68 * s); ctx.lineTo(-0.58 * s, -0.68 * s);
         ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#dff6ff"; ctx.lineWidth = Math.max(0.8, 0.05 * s); ctx.stroke();
-        // Brass harness + amber rescue stripe
-        ctx.fillStyle = "#ffbe55"; ctx.fillRect(-0.5 * s, -1.04 * s, 1.0 * s, 0.16 * s);
+        ctx.strokeStyle = "#e8faff"; ctx.lineWidth = Math.max(1.2, 0.06 * s); ctx.stroke();
+        ctx.fillStyle = "#ffbe55"; ctx.fillRect(-0.52 * s, -1.06 * s, 1.04 * s, 0.18 * s);
 
-        // Front leg + steel crampon glint
-        limb(fDir * 0.18, -0.78, rLeg, 0.80, 0.32, "#1f5682", "#091b2e");
+        // Front articulated leg & steel crampon glint
+        limb2(fDir * 0.17, -0.82, rHip, rKnee, 0.44, 0.44, 0.30, "#236294", "#18466e", "#091b2e");
 
-        // 3D Fur-rimmed hood & glowing cyan panoramic visor
+        // Fur-trimmed insulated hood & glowing panoramic visor
         ctx.fillStyle = "#123250";
-        ctx.beginPath(); ctx.arc(0, -1.96 * s, 0.52 * s, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#f0fbff"; ctx.lineWidth = Math.max(1.5, 0.14 * s); ctx.stroke();
-        const vg = ctx.createLinearGradient(fDir * 0.05 * s, -2.1 * s, fDir * 0.48 * s, -1.8 * s);
+        ctx.beginPath(); ctx.arc(0, -1.96 * s, 0.54 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#f4fcff"; ctx.lineWidth = Math.max(1.8, 0.15 * s); ctx.stroke();
+        const vg = ctx.createLinearGradient(fDir * 0.04 * s, -2.1 * s, fDir * 0.5 * s, -1.8 * s);
         vg.addColorStop(0, "#ffffff"); vg.addColorStop(0.35, "#5be9ff"); vg.addColorStop(1, "#007ea7");
         ctx.fillStyle = vg;
-        ctx.beginPath(); ctx.ellipse(fDir * 0.22 * s, -1.96 * s, 0.29 * s, 0.18 * s, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(fDir * 0.3 * s, -2.02 * s, 0.08 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(fDir * 0.24 * s, -1.96 * s, 0.31 * s, 0.19 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(fDir * 0.32 * s, -2.02 * s, 0.08 * s, 0, Math.PI * 2); ctx.fill();
 
-        // Front arm (+ blazing cryo flare on victory!)
-        limb(fDir * 0.34, -1.48, rArm, 0.76, 0.28, "#2d76a6", "#ffbe55");
+        // Front articulated arm (+ blazing cryo flare on victory!)
+        limb2(fDir * 0.36, -1.48, rSho, rElb, 0.40, 0.38, 0.26, "#3285b8", "#20608c", "#ffbe55");
         if (flare) {
-          ctx.save(); ctx.translate(fDir * 0.34 * s, -1.48 * s); ctx.rotate(rArm);
+          ctx.save(); ctx.translate(fDir * 0.36 * s, -1.48 * s); ctx.rotate(rSho); ctx.translate(0, 0.72 * s);
           ctx.globalCompositeOperation = "lighter";
-          const fg = ctx.createRadialGradient(0, 0.9 * s, 1, 0, 0.9 * s, 1.8 * s);
-          fg.addColorStop(0, "#fff"); fg.addColorStop(0.35, "rgba(255,190,85,0.9)"); fg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0.9 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
+          const fg = ctx.createRadialGradient(0, 0, 2, 0, 0, 1.9 * s);
+          fg.addColorStop(0, "#fff"); fg.addColorStop(0.35, "rgba(255,190,85,0.92)"); fg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 1.9 * s, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
         ctx.restore();
+
+        // Subtle overhead locator chevron so player is ALWAYS unmistakably visible
+        ctx.font = "900 10px monospace"; ctx.textAlign = "center"; ctx.fillStyle = "#45f5c2";
+        ctx.fillText("▼ YOU", foot.x, foot.y - 2.68 * s - Math.sin(time * 4) * 3);
       }
 
       return { create, draw };
@@ -1351,7 +1427,17 @@
         // 4. Platforms, Bridges, Gears, Props, Home & Explorer sorted back-to-front by X/Z!
         const items = [];
         for (const pl of world.platforms) items.push({ key: pl.z + 200, fn: () => {
-          drawBox3D(pl.x1, pl.x2, pl.y, pl.y - pl.h, pl.z - pl.w * 0.5, pl.z + pl.w * 0.5, pl.isHome ? "#dff6ff" : "#b8e4f7", "#1b4e73", "#0f2e48", "#80d8f7");
+          drawBox3D(pl.x1, pl.x2, pl.y, pl.y - pl.h, pl.z - pl.w * 0.5, pl.z + pl.w * 0.5, pl.isHome ? "#eafbff" : "#d4f2ff", "#1f5a85", "#123654", "#9beaff");
+          // Luminous glowing stepping-stone lane guiding player straight to Last Home!
+          for (let sx = pl.x1 + 1.4; sx < pl.x2 - 1.2; sx += 2.2) {
+            const p0 = Camera3D.project(sx - 0.5, pl.y + 0.03, pl.z, view);
+            const p1 = Camera3D.project(sx + 0.5, pl.y + 0.03, pl.z, view);
+            if (p0 && p1) {
+              ctx.strokeStyle = pl.isHome ? "rgba(255,212,110,0.75)" : "rgba(69,245,194,0.58)";
+              ctx.lineWidth = Math.max(2, 0.14 * p0.scale);
+              ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+            }
+          }
         }});
         for (const br of world.bridges) items.push({ key: (br.z1 + br.z2) * 0.5 + 180, fn: () => {
           const steps = 6;
@@ -1531,6 +1617,9 @@
 
         $("btn-menu").onclick = Game.showMenu;
         $("btn-pause").onclick = Game.togglePause;
+        $("btn-lb-toggle").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
+        $("btn-menu-lb").onclick = () => $("leaderboard-panel").classList.toggle("is-hidden");
+        $("btn-lb-close").onclick = () => $("leaderboard-panel").classList.add("is-hidden");
         $("btn-audio").onclick = () => { Config.set("muted", !Config.get().muted); Audio.sync(); syncHUD(); };
         $("btn-flash").onclick = () => { Audio.unlock(); Game.triggerFlash(); };
 
@@ -1538,6 +1627,43 @@
         $("r-replay").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.startLevel(Config.get().levelId); };
         $("r-menu").onclick = () => { $("result-modal").classList.add("is-hidden"); Game.showMenu(); };
         syncMenu();
+        renderLeaderboard();
+      }
+
+      const LB_KEY = "glacier_3d_leaderboard_v1";
+      const SEED_LB = [
+        { name: "Nova", lvl: 5, time: 68.4, stars: 15, me: false },
+        { name: "Kael", lvl: 4, time: 52.1, stars: 11, me: false },
+        { name: "Freya", lvl: 3, time: 41.7, stars: 8, me: false },
+        { name: "Soren", lvl: 2, time: 29.3, stars: 5, me: false },
+        { name: "Lyra", lvl: 1, time: 18.6, stars: 3, me: false }
+      ];
+      function loadLB() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(LB_KEY) || "null");
+          return Array.isArray(saved) && saved.length ? saved : [...SEED_LB];
+        } catch (_) { return [...SEED_LB]; }
+      }
+      function recordRun(lvlId, timeSec, starsEarned) {
+        const list = loadLB().filter(x => !x.me);
+        list.push({ name: "YOU", lvl: lvlId, time: Number(timeSec.toFixed(1)), stars: Math.max(starsEarned, Config.totalStars()), me: true });
+        list.sort((a, b) => b.stars - a.stars || b.lvl - a.lvl || a.time - b.time);
+        const top = list.slice(0, 6);
+        try { localStorage.setItem(LB_KEY, JSON.stringify(top)); } catch (_) {}
+        renderLeaderboard();
+      }
+      function renderLeaderboard() {
+        const el = $("lb-list");
+        if (!el) return;
+        const rows = loadLB();
+        el.innerHTML = rows.map((r, i) => `
+          <div class="lb-row ${r.me ? "me" : ""}">
+            <span class="lb-rank">#${i + 1}</span>
+            <span class="lb-name">${r.name} • L${r.lvl}</span>
+            <span class="lb-time">${r.time.toFixed(1)}s</span>
+            <span class="lb-stars">${r.stars}★</span>
+          </div>
+        `).join("");
       }
 
       function openLevels() {
@@ -1600,6 +1726,12 @@
         $("btn-audio").textContent = Config.get().muted ? "🔇" : "🔊";
         $("btn-flash").disabled = st.energy < 20 || st.flashCd > 0;
         $("btn-flash").textContent = st.flashCd > 0 ? `CD ${st.flashCd.toFixed(1)}s` : "⚡ FLASH (C)";
+        const mm = String(Math.floor(st.runTime / 60)).padStart(2, "0");
+        const ss = String(Math.floor(st.runTime % 60)).padStart(2, "0");
+        $("tr-dist").textContent = `${Math.max(0, Math.round(st.ch.x - st.world.startX))}m`;
+        $("tr-steps").textContent = `${st.steps}`;
+        $("tr-time").textContent = `${mm}:${ss}`;
+        $("tr-action").textContent = st.ch.anim.toUpperCase();
       }
 
       function showBanner(txt, tone = "teal", sec = 2.4) {
@@ -1617,14 +1749,14 @@
         syncMenu();
       }
 
-      return { init, syncMenu, syncHUD, showBanner, showResult };
+      return { init, syncMenu, syncHUD, showBanner, showResult, recordRun, renderLeaderboard };
     })();
 
     /* 11. GAME — Main rAF Delta-Time Loop & State Orchestrator */
     const Game = (() => {
       const state = {
         mode: "menu", // menu | playing | paused | victory | defeat
-        world: null, ch: null, time: 0, hearts: 3, energy: 100,
+        world: null, ch: null, time: 0, runTime: 0, steps: 0, hearts: 3, energy: 100,
         flashAlpha: 0, flashCd: 0, victoryTimer: 0,
         particles: [], popups: []
       };
@@ -1651,10 +1783,12 @@
       function startLevel(id) {
         previewLevel(id);
         state.mode = "playing"; state.hearts = 3; state.energy = 100;
+        state.runTime = 0; state.steps = 0;
         state.flashAlpha = 0; state.flashCd = 0; state.victoryTimer = 0;
         document.getElementById("menu-overlay").classList.add("is-hidden");
         document.getElementById("hud-top").classList.remove("is-hidden");
         document.getElementById("hud-bottom").classList.remove("is-hidden");
+        document.getElementById("tracker-pill").classList.remove("is-hidden");
         document.getElementById("touch-pad").classList.add("active");
         UI.syncHUD();
         UI.showBanner(`LEVEL ${state.world.level.id}: ${state.world.level.name}`, "teal", 2.5);
@@ -1665,6 +1799,7 @@
         document.getElementById("menu-overlay").classList.remove("is-hidden");
         document.getElementById("hud-top").classList.add("is-hidden");
         document.getElementById("hud-bottom").classList.add("is-hidden");
+        document.getElementById("tracker-pill").classList.add("is-hidden");
         document.getElementById("touch-pad").classList.remove("active");
         previewLevel(Config.get().levelId);
         UI.syncMenu();
@@ -1696,7 +1831,7 @@
       const physCb = {
         onJump: () => { Audio.jump(); burst(state.ch.x, state.ch.y, state.ch.z, "#e8f9ff", 6); },
         onLand: (c) => { Audio.land(); burst(c.x, c.y, c.z, "#dff6ff", 8); },
-        onStep: (c) => { Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
+        onStep: (c) => { state.steps++; Audio.step(); state.particles.push({ x: c.x, y: c.y, z: c.z, vx: 0, vy: 0.4, vz: 0, r: 0.14, life: 0.3, max: 0.3, col: "#e0f6ff" }); },
         onGearFail: (g, c) => { Audio.fail(); burst(c.x, c.y + 0.5, c.z, "#ff5580", 14); popup(c.x, c.y + 2.6, c.z, "PRESS C TO FREEZE!", "#ff5580"); },
         onGearCross: (g, c) => { Audio.freeze(); burst(c.x, c.y + 1, c.z, "#ffbe55", 16); popup(c.x, c.y + 2.8, c.z, "✦ SAFE CROSS!", "#ffbe55"); },
         onFall: (c) => {
@@ -1732,9 +1867,11 @@
           if (state.victoryTimer <= 0 && document.getElementById("result-modal").classList.contains("is-hidden")) {
             const st = state.hearts >= 3 ? 3 : state.hearts === 2 ? 2 : 1;
             Config.saveStar(state.world.level.id, st);
+            UI.recordRun(state.world.level.id, state.runTime, st);
             UI.showResult(true, st, state.world.level);
           }
         } else if (state.mode === "playing") {
+          state.runTime += dt;
           state.energy = Math.min(100, state.energy + dt * 11);
           const steps = Math.min(4, Math.max(1, Math.ceil(dt / (1 / 90))));
           for (let i = 0; i < steps; i++) Physics3D.step(state.ch, state.world, Input.inp, dt / steps, physCb);
