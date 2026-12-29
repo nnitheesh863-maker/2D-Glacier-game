@@ -1056,8 +1056,8 @@
         <span class="cmd-name">Scout</span>
         <span class="cmd-cost" data-cost="scout">70</span>
       </button>
-      <button class="cmd-btn is-unit" data-train="aegis" title="Aegis Walker (W)">
-        <span class="cmd-hotkey">W</span>
+      <button class="cmd-btn is-unit" data-train="aegis" title="Aegis Walker (R)">
+        <span class="cmd-hotkey">R</span>
         <span class="cmd-icon"><svg viewBox="0 0 24 24"><path d="M12 4l7 5-3 9H8L5 9z"/><circle cx="12" cy="11" r="2.2"/></svg></span>
         <span class="cmd-name">Aegis</span>
         <span class="cmd-cost" data-cost="aegis">115</span>
@@ -1073,10 +1073,10 @@
     <div class="dock-divider"></div>
 
     <div class="dock-section">
-      <button id="btn-overstrobe" title="Over-Strobe Freeze Flash (SPACE)">
+      <button id="btn-overstrobe" title="Over-Strobe Freeze Flash (SHIFT or X)">
         <span class="over-fill" id="overstrobe-fill"></span>
         <span class="over-label">STROBE</span>
-        <span class="over-cost" id="overstrobe-cost">SPACE • 55</span>
+        <span class="over-cost" id="overstrobe-cost">SHIFT • 55</span>
       </button>
       <button class="cmd-btn" id="btn-strobe-mode" title="Cycle Strobe Optic Mode (TAB)">
         <span class="cmd-hotkey">TAB</span>
@@ -1230,15 +1230,15 @@
         </div>
         <div class="help-item">
           <strong class="tag-amber">◆ Over-Strobe Freeze Flash</strong>
-          Press <kbd>SPACE</kbd> (or click <b>STROBE</b>) when Flux is charged to unleash an arctic shutter freeze that halts every hostile on the glacier, reveals all flanks, and triggers surgical critical fire.
+          Press <kbd>SHIFT</kbd> or <kbd>X</kbd> (or click <b>STROBE</b>) when Flux is charged to unleash an arctic shutter freeze that halts every hostile on the glacier, reveals all flanks, and triggers critical fire.
         </div>
         <div class="help-item">
           <strong class="tag-teal">◆ Living 3D Glacier Ice</strong>
           Thin shelf ice and geothermal vents fracture under explosions and <b>Crevasse Borers</b>. Collapsing a tile drops enemies into the abyss for an instant kill! Stabilize key hexes with <b>Anchor Pylons</b> or <b>Sapper Rigs</b>.
         </div>
         <div class="help-item">
-          <strong>◆ Controls &amp; Hotkeys</strong>
-          <kbd>1–5</kbd> Build • <kbd>Q W E</kbd> Train Units • <kbd>Drag</kbd> Box-Select • <kbd>Right-Click</kbd> Move • <kbd>WASD</kbd>/Arrows Pan • <kbd>Wheel</kbd>/Pinch Zoom • <kbd>TAB</kbd> Optic Mode • <kbd>G</kbd> Send Wave Early • <kbd>P</kbd> Pause • <kbd>F</kbd> Fit Camera.
+          <strong>◆ Arctic Explorer &amp; Controls</strong>
+          <kbd>A/D</kbd> or <kbd>←/→</kbd> Walk • <kbd>W/S</kbd> or <kbd>↑/↓</kbd> Move Depth • <kbd>SPACE</kbd> Jump • <kbd>V</kbd> Victory Cheer • <kbd>SHIFT/X</kbd> Over-Strobe • <kbd>1–5</kbd> Build • <kbd>Q R E</kbd> Units • <kbd>Mid-Drag</kbd> Pan • <kbd>Wheel</kbd> Zoom • <kbd>P</kbd> Pause.
         </div>
       </div>
 
@@ -1252,9 +1252,9 @@
           <b>5 Anchor:</b> Shields &amp; welds neighbor ice.
         </div>
         <div class="help-item">
-          <strong class="tag-teal">Mobile Units (Q–E)</strong>
+          <strong class="tag-teal">Mobile Units (Q–R–E)</strong>
           <b>Q Scout:</b> Fast skimmer with directional strobe cone.<br>
-          <b>W Aegis:</b> Heavy armored tripod with shockwave.<br>
+          <b>R Aegis:</b> Heavy armored tripod with shockwave.<br>
           <b>E Sapper:</b> Repairs towers &amp; welds fissured ice.<br>
           Select units and right-click (or tap on touch) to deploy.
         </div>
@@ -1767,7 +1767,13 @@
         victory() {
           [440, 554, 659, 880, 1108].forEach((f, i) => setTimeout(() => tone({ freq: f, endFreq: f * 1.02, dur: 0.36, type: "triangle", vol: 0.17 }), i * 105));
         },
-        error: () => tone({ freq: 210, endFreq: 140, dur: 0.12, type: "square", vol: 0.09 })
+        error: () => tone({ freq: 210, endFreq: 140, dur: 0.12, type: "square", vol: 0.09 }),
+        jump: () => tone({ freq: 240, endFreq: 520, dur: 0.14, type: "triangle", vol: 0.11 }),
+        land: () => noise({ dur: 0.09, freq: 520, q: 1.0, vol: 0.10 }),
+        pickup: () => {
+          tone({ freq: 760, endFreq: 1180, dur: 0.10, type: "sine", vol: 0.12 });
+          setTimeout(() => tone({ freq: 1180, endFreq: 1560, dur: 0.09, type: "triangle", vol: 0.09 }), 45);
+        }
       };
     })();
 
@@ -1901,6 +1907,16 @@
                 const diff = Math.abs(Utils.angleDiff(Math.atan2(wy - u.y, wx - u.x), u.angle));
                 if (diff < u.strobeArc || d < 46) light = Math.max(light, 0.9 * (1 - d / (u.strobeRange * 1.15)));
               }
+            }
+          }
+          // Arctic Explorer Commander headlamp & cryo-beacon pack glow
+          if (sim.explorer) {
+            const ex = sim.explorer;
+            const d = Utils.dist(wx, wy, ex.x, ex.y);
+            if (d < 130) {
+              const lookA = ex.facing > 0 ? 0 : Math.PI;
+              const diff = Math.abs(Utils.angleDiff(Math.atan2(wy - ex.y, wx - ex.x), lookA));
+              if (d < 58 || diff < 0.78) light = Math.max(light, 0.86 * (1 - d / 145));
             }
           }
         }
@@ -2303,6 +2319,427 @@
     })();
 
     /* -------------------------------------------------------------------
+       8B. EXPLORER SYSTEM — Articulated 3D Canvas Arctic Explorer Sprite
+       Animations: idle, walk, jump, fall, land, victory
+       Physics: gravity, accel, snow/ice friction, coyote time, collision
+       ------------------------------------------------------------------- */
+    const ExplorerSystem = (() => {
+      const PHYS = {
+        accel: 1220,
+        airAccel: 680,
+        maxSpeed: 190,
+        snowFriction: 11.2,
+        iceFriction: 3.6,
+        airDrag: 1.35,
+        gravity: 920,
+        jumpVel: 325,
+        coyoteMax: 0.11,
+        bufferMax: 0.12,
+        stepHeight: 11,
+        radius: 12
+      };
+
+      const input = { left: false, right: false, up: false, down: false, jumpHeld: false, jumpPressed: false, cheer: false };
+
+      function create(x = 0, y = 66, z = 14) {
+        return {
+          x, y, z, vx: 0, vy: 0, vz: 0,
+          facing: 1, grounded: true, groundZ: z,
+          coyoteTimer: 0, jumpBufferTimer: 0,
+          anim: "idle", animTime: 0, landTimer: 0, cheerTimer: 0,
+          squashX: 1, squashY: 1,
+          dustTimer: 0, lastGround: { x, y, z },
+          harvestCd: new Map(),
+          scarf: Array.from({ length: 5 }, (_, i) => ({ x: -i * 4.5, y: 0 }))
+        };
+      }
+
+      function sampleGround(world, x, y) {
+        const t = world.getTileAtWorld(x, y);
+        if (t && t.iceType !== "abyss") {
+          return { z: t.elevZ, surface: t.iceType === "thin" ? "ice" : "snow", tile: t };
+        }
+        // Check arched 3D ice bridges spanning crevasses!
+        for (const br of world.bridges) {
+          if (br.a.iceType === "abyss" || br.b.iceType === "abyss") continue;
+          const ax = br.a.x, ay = br.a.y, bx = br.b.x, by = br.b.y;
+          const abx = bx - ax, aby = by - ay;
+          const len2 = abx * abx + aby * aby;
+          if (len2 < 1) continue;
+          const u = Utils.clamp(((x - ax) * abx + (y - ay) * aby) / len2, 0, 1);
+          const cx = ax + abx * u, cy = ay + aby * u;
+          if (Math.hypot(x - cx, y - cy) < br.width * 0.72) {
+            const zArch = Utils.lerp(br.a.elevZ, br.b.elevZ, u) + Math.sin(u * Math.PI) * (br.archZ - Math.max(br.a.elevZ, br.b.elevZ) + 4);
+            return { z: zArch, surface: "ice", tile: null, onBridge: true };
+          }
+        }
+        return null;
+      }
+
+      function triggerJump(ex) {
+        if (!ex) return;
+        ex.jumpBufferTimer = PHYS.bufferMax;
+      }
+
+      function triggerVictory(ex, dur = 999) {
+        if (!ex) return;
+        ex.cheerTimer = dur;
+        ex.anim = "victory";
+      }
+
+      function update(ex, dt, sim) {
+        if (!ex || !sim.world) return;
+        ex.animTime += dt;
+
+        // Smooth squash-and-stretch recovery
+        ex.squashX = Utils.lerp(ex.squashX, 1, Math.min(1, dt * 13));
+        ex.squashY = Utils.lerp(ex.squashY, 1, Math.min(1, dt * 13));
+        if (ex.landTimer > 0) ex.landTimer = Math.max(0, ex.landTimer - dt);
+        if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = Math.max(0, ex.cheerTimer - dt);
+
+        // Title / Victory diorama pose
+        if (sim.mode === "title") {
+          ex.anim = "idle";
+          const g = sampleGround(sim.world, ex.x, ex.y);
+          if (g) ex.z = ex.groundZ = g.z;
+          updateScarf(ex, dt, sim.time);
+          return;
+        }
+        if (sim.mode === "victory") {
+          ex.anim = "victory";
+          ex.vz -= PHYS.gravity * dt;
+          ex.z += ex.vz * dt;
+          if (ex.z <= ex.groundZ) {
+            ex.z = ex.groundZ;
+            ex.vz = 205; // rhythmic joyful cheer hops!
+            ex.squashX = 1.24; ex.squashY = 0.78;
+          }
+          updateScarf(ex, dt, sim.time);
+          return;
+        }
+        if (sim.mode !== "playing") return;
+
+        // Decay crystal harvest cooldowns
+        for (const [k, v] of ex.harvestCd) {
+          if (v - dt <= 0) ex.harvestCd.delete(k); else ex.harvestCd.set(k, v - dt);
+        }
+
+        // Input direction vector
+        let ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        let iy = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+        if (ix !== 0) ex.facing = ix > 0 ? 1 : -1;
+        if (ix !== 0 && iy !== 0) { const inv = 1 / Math.SQRT2; ix *= inv; iy *= inv; }
+
+        const gHere = sampleGround(sim.world, ex.x, ex.y);
+        const fric = !ex.grounded ? PHYS.airDrag : (gHere && gHere.surface === "ice" ? PHYS.iceFriction : PHYS.snowFriction);
+        const acc = ex.grounded ? PHYS.accel : PHYS.airAccel;
+
+        // Horizontal acceleration + friction
+        if (ix !== 0 || iy !== 0) {
+          ex.vx += ix * acc * dt;
+          ex.vy += iy * acc * dt;
+          const spd = Math.hypot(ex.vx, ex.vy);
+          if (spd > PHYS.maxSpeed) {
+            ex.vx = (ex.vx / spd) * PHYS.maxSpeed;
+            ex.vy = (ex.vy / spd) * PHYS.maxSpeed;
+          }
+          if (ex.cheerTimer > 0 && sim.mode === "playing") ex.cheerTimer = 0;
+        } else {
+          const damp = Math.exp(-fric * dt);
+          ex.vx *= damp;
+          ex.vy *= damp;
+          if (Math.abs(ex.vx) < 2) ex.vx = 0;
+          if (Math.abs(ex.vy) < 2) ex.vy = 0;
+        }
+
+        // Coyote time & jump buffer
+        if (ex.grounded) ex.coyoteTimer = PHYS.coyoteMax;
+        else ex.coyoteTimer = Math.max(0, ex.coyoteTimer - dt);
+
+        if (input.jumpPressed) {
+          ex.jumpBufferTimer = PHYS.bufferMax;
+          input.jumpPressed = false;
+        } else if (ex.jumpBufferTimer > 0) {
+          ex.jumpBufferTimer = Math.max(0, ex.jumpBufferTimer - dt);
+        }
+
+        if (ex.jumpBufferTimer > 0 && ex.coyoteTimer > 0) {
+          ex.vz = PHYS.jumpVel;
+          ex.grounded = false;
+          ex.coyoteTimer = 0;
+          ex.jumpBufferTimer = 0;
+          ex.squashX = 0.78;
+          ex.squashY = 1.28;
+          AudioEngine.jump();
+          sim.spawnBurst(ex.x, ex.y, Config.theme().snow, 6, 65);
+        }
+        // Variable jump height cut when Space released early
+        if (!input.jumpHeld && ex.vz > 120) ex.vz *= Math.pow(0.28, dt * 8);
+
+        // Move X/Y with platform ledge collision check
+        const tryMove = (nx, ny) => {
+          const nextG = sampleGround(sim.world, nx, ny);
+          if (nextG && nextG.z > ex.z + PHYS.stepHeight) return false; // tall cliff wall blocks walk!
+          // Soft separation vs tall structures
+          for (const s of sim.structures) {
+            if (s.type === "core" && Utils.dist(nx, ny, s.x, s.y) < 30 && ex.z < (s.elevZ || 0) + 32) return false;
+            if (s.type !== "core" && Utils.dist(nx, ny, s.x, s.y) < 20 && ex.z < (s.elevZ || 0) + 18) return false;
+          }
+          return true;
+        };
+        if (tryMove(ex.x + ex.vx * dt, ex.y)) ex.x += ex.vx * dt; else ex.vx = 0;
+        if (tryMove(ex.x, ex.y + ex.vy * dt)) ex.y += ex.vy * dt; else ex.vy = 0;
+
+        // Soft outer shelf boundary
+        const maxR = sim.world.maxRadius + 30;
+        const dr = Math.hypot(ex.x, ex.y);
+        if (dr > maxR) { ex.x = (ex.x / dr) * maxR; ex.y = (ex.y / dr) * maxR; ex.vx *= -0.2; ex.vy *= -0.2; }
+
+        // Vertical gravity & landing collision
+        const gAfter = sampleGround(sim.world, ex.x, ex.y);
+        const targetZ = gAfter ? gAfter.z : -999;
+        const wasGrounded = ex.grounded;
+
+        ex.vz -= PHYS.gravity * dt;
+        ex.z += ex.vz * dt;
+
+        if (gAfter && ex.z <= targetZ && ex.vz <= 0 && ex.z >= targetZ - 24) {
+          if (!wasGrounded && ex.vz < -95) {
+            ex.landTimer = 0.22;
+            const impact = Utils.clamp(Math.abs(ex.vz) / 380, 0.2, 1);
+            ex.squashX = 1 + impact * 0.30;
+            ex.squashY = 1 - impact * 0.26;
+            AudioEngine.land();
+            sim.spawnBurst(ex.x, ex.y, Config.theme().snow, 7, 82);
+            if (impact > 0.72) sim.shake(2.1);
+          }
+          ex.z = targetZ;
+          ex.vz = 0;
+          ex.grounded = true;
+          ex.groundZ = targetZ;
+          ex.lastGround = { x: ex.x, y: ex.y, z: targetZ };
+        } else if (gAfter && ex.grounded && Math.abs(targetZ - ex.z) <= PHYS.stepHeight && ex.vz <= 0) {
+          ex.z = ex.groundZ = targetZ;
+          ex.vz = 0;
+          ex.lastGround = { x: ex.x, y: ex.y, z: targetZ };
+        } else {
+          ex.grounded = false;
+          if (gAfter) ex.groundZ = targetZ;
+        }
+
+        // Abyssal crevasse fall recovery
+        if (ex.z < -48) {
+          ex.x = ex.lastGround.x; ex.y = ex.lastGround.y; ex.z = ex.lastGround.z + 28;
+          ex.vx = 0; ex.vy = 0; ex.vz = 0; ex.grounded = false;
+          sim.spawnBurst(ex.x, ex.y, Config.theme().strobe, 12, 95);
+          sim.addPopup(ex.x, ex.y - 26, "RESCUED!", Config.theme().strobe, 0.95);
+        }
+
+        // Bonus Crystal Vein micro-harvest when Explorer passes over glowing crystals
+        if (gAfter && gAfter.tile && gAfter.tile.feature === "crystal" && !ex.harvestCd.has(gAfter.tile.key)) {
+          ex.harvestCd.set(gAfter.tile.key, 6.0);
+          sim.shards += 8; sim.stats.shardsEarned += 8;
+          AudioEngine.pickup();
+          sim.spawnBurst(gAfter.tile.x, gAfter.tile.y, Config.theme().crystal, 8, 78);
+          sim.addPopup(ex.x, ex.y - 28, "+8 SHARDS", Config.theme().crystal, 0.95);
+        }
+
+        // Animation State Selection
+        const moveSpd = Math.hypot(ex.vx, ex.vy);
+        if (ex.cheerTimer > 0) ex.anim = "victory";
+        else if (!ex.grounded) ex.anim = ex.vz > 18 ? "jump" : "fall";
+        else if (ex.landTimer > 0) ex.anim = "land";
+        else if (moveSpd > 14) {
+          ex.anim = "walk";
+          ex.dustTimer += dt;
+          if (ex.dustTimer >= 0.16) {
+            ex.dustTimer = 0;
+            sim.particles.push({ kind: "spark", x: ex.x - ex.facing * 5, y: ex.y + 2, vx: -ex.vx * 0.25, vy: -12, r: 2.3, life: 0.34, maxLife: 0.34, color: Config.theme().snow });
+          }
+        } else ex.anim = "idle";
+
+        updateScarf(ex, dt, sim.time);
+      }
+
+      function updateScarf(ex, dt, time) {
+        const windX = -ex.facing * 12 - ex.vx * 0.08 + Math.sin(time * 5.2) * 5;
+        const windY = Math.cos(time * 6.5) * 3 - ex.vz * 0.04;
+        for (let i = 0; i < ex.scarf.length; i++) {
+          const p = ex.scarf[i];
+          const tx = i === 0 ? -ex.facing * 3 : ex.scarf[i - 1].x + windX * 0.28;
+          const ty = i === 0 ? -24 : ex.scarf[i - 1].y + windY * 0.28 + (i === 1 ? 0.5 : 0.9);
+          p.x = Utils.lerp(p.x, tx, Math.min(1, dt * 16));
+          p.y = Utils.lerp(p.y, ty, Math.min(1, dt * 16));
+        }
+      }
+
+      // Articulated Multi-Part 3D Canvas Sprite Renderer
+      function draw(ctx, ex, sim, th, flash, tx, ty) {
+        if (!ex) return;
+        const TILT = Utils.TILT_Y;
+        const cx = tx(ex.x);
+        const groundSy = ty(ex.y, Math.max(-10, ex.groundZ));
+        const bodySy = ty(ex.y, ex.z);
+        const heightAbove = Math.max(0, ex.z - ex.groundZ);
+        const t = ex.animTime;
+        const f = ex.facing;
+
+        ctx.save();
+
+        // 1. Dynamic Ground Contact Shadow (shrinks & softens accurately with jump height)
+        const shScale = Utils.clamp(1 - heightAbove / 90, 0.35, 1);
+        AlpineArt.drawContactShadow(ctx, cx, groundSy + 1, 13 * shScale, 6.5 * shScale, 0.52 * shScale);
+
+        // 2. Explorer directional arctic headlamp cone on glacier surface
+        ctx.save();
+        ctx.translate(cx, bodySy - 24);
+        ctx.scale(1, TILT);
+        ctx.globalCompositeOperation = "lighter";
+        const hg = ctx.createRadialGradient(0, 0, 4, f * 48, 0, 118);
+        hg.addColorStop(0, Utils.hexToRgba(th.strobe, 0.28 + flash * 0.08));
+        hg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        const la = f > 0 ? 0 : Math.PI;
+        ctx.arc(0, 0, 118, la - 0.56, la + 0.56);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Spring-physics fluttering arctic scarf (world-aligned behind body)
+        ctx.save();
+        ctx.translate(cx, bodySy);
+        ctx.beginPath();
+        ctx.moveTo(ex.scarf[0].x, ex.scarf[0].y);
+        for (let i = 1; i < ex.scarf.length; i++) ctx.lineTo(ex.scarf[i].x, ex.scarf[i].y);
+        ctx.strokeStyle = th.amber;
+        ctx.lineWidth = 4.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+        ctx.strokeStyle = "#ffe5a8";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Pose Angles per Animation State
+        let bob = 0, lean = 0, lLeg = 0, rLeg = 0, lArm = 0, rArm = 0, flare = false;
+        if (ex.anim === "idle") {
+          bob = Math.sin(t * 2.8) * 1.4;
+          lArm = Math.sin(t * 2.2) * 0.08;
+          rArm = -Math.sin(t * 2.2) * 0.08;
+        } else if (ex.anim === "walk") {
+          const w = t * 11.5;
+          bob = Math.abs(Math.sin(w)) * 2.8;
+          lean = f * 0.14;
+          lLeg = Math.sin(w) * 0.62;
+          rLeg = -Math.sin(w) * 0.62;
+          lArm = -Math.sin(w) * 0.52;
+          rArm = Math.sin(w) * 0.52;
+        } else if (ex.anim === "jump") {
+          lean = f * 0.10;
+          lLeg = -0.35; rLeg = 0.48;
+          lArm = -1.25; rArm = -1.1;
+        } else if (ex.anim === "fall") {
+          lean = -f * 0.08;
+          lLeg = 0.25; rLeg = -0.22;
+          lArm = -1.95; rArm = -1.65;
+        } else if (ex.anim === "land") {
+          bob = 3.5; lean = f * 0.16;
+          lLeg = 0.35; rLeg = -0.3;
+          lArm = 0.45; rArm = 0.35;
+        } else if (ex.anim === "victory") {
+          bob = -Math.abs(Math.sin(t * 8)) * 3;
+          lArm = -2.4 + Math.sin(t * 10) * 0.22;
+          rArm = -2.65 + Math.cos(t * 10) * 0.18;
+          lLeg = -0.2; rLeg = 0.2;
+          flare = true;
+        }
+
+        // Apply squash-and-stretch + lean + horizontal facing
+        ctx.translate(cx, bodySy);
+        ctx.scale(ex.squashX, ex.squashY);
+        ctx.translate(0, -bob);
+        ctx.rotate(lean);
+
+        const drawLimb = (ox, oy, ang, len, thick, col, tipCol) => {
+          ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.roundRect(-thick * 0.5, 0, thick, len, thick * 0.4); ctx.fill();
+          if (tipCol) {
+            ctx.fillStyle = tipCol;
+            ctx.beginPath(); ctx.roundRect(-thick * 0.55, len - 4.5, thick * 1.15, 5.2, 2); ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        // Back leg & boot
+        drawLimb(-f * 3, -11, lLeg, 11.5, 5, "#10283d", "#071625");
+        // Back parka arm
+        drawLimb(-f * 5, -22, lArm, 11, 4.4, "#153652", "#ffbe55");
+
+        // Expedition Cryo-Beacon Backpack
+        ctx.fillStyle = "#1a3b56";
+        ctx.strokeStyle = th.iceEdge;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(-f * 9.5, -25, 7, 13, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = flare ? th.amber : th.strobe;
+        ctx.fillRect(-f * 8 + (f > 0 ? 0.5 : -2.5), -22, 3, 6);
+
+        // Layered 3D Insulated Expedition Parka Torso
+        const pg = ctx.createLinearGradient(-8, -26, 8, -9);
+        pg.addColorStop(0, "#e6f8ff");
+        pg.addColorStop(0.35, "#3a89b8");
+        pg.addColorStop(1, "#0f2c47");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.moveTo(-6.5, -24);
+        ctx.lineTo(6.5, -24);
+        ctx.lineTo(8.5, -9);
+        ctx.lineTo(-8.5, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = th.iceHighlight; ctx.lineWidth = 0.9; ctx.stroke();
+        // High-contrast arctic rescue stripe
+        ctx.fillStyle = th.amber;
+        ctx.fillRect(-7.2, -16, 14.4, 2.8);
+
+        // Front leg & insulated ice boot
+        drawLimb(f * 3, -11, rLeg, 11.5, 5.2, "#1c4a70", "#0a1c2e");
+
+        // Fur-trimmed insulated hood & 3D helmet
+        ctx.fillStyle = "#143450";
+        ctx.beginPath(); ctx.arc(0, -30, 8.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#dff6ff"; ctx.lineWidth = 2.2; ctx.stroke();
+        // Glowing Cyan Panoramic Alpine Visor
+        ctx.fillStyle = th.strobe;
+        ctx.beginPath(); ctx.ellipse(f * 3.8, -30, 4.4, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(f * 5.0, -31, 1.2, 0, Math.PI * 2); ctx.fill();
+
+        // Front arm (+ blazing cryo flare raised high in victory pose!)
+        drawLimb(f * 5, -22, rArm, 11.5, 4.6, "#2c74a2", "#ffbe55");
+        if (flare) {
+          ctx.save();
+          ctx.translate(f * 5, -22); ctx.rotate(rArm);
+          ctx.globalCompositeOperation = "lighter";
+          const fg = ctx.createRadialGradient(0, 14, 1, 0, 14, 24);
+          fg.addColorStop(0, "#ffffff");
+          fg.addColorStop(0.35, Utils.hexToRgba(th.amber, 0.9));
+          fg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(0, 14, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      return { create, update, draw, triggerJump, triggerVictory, sampleGround, input, PHYS };
+    })();
+
+    /* -------------------------------------------------------------------
        9. SIMULATION
        ------------------------------------------------------------------- */
     const Simulation = (() => {
@@ -2356,6 +2793,9 @@
         const scout = EntityFactory.unit("scout", sp.x, sp.y);
         scout.angle = -Math.PI * 0.4;
         sim.units.push(scout);
+
+        // Spawn Hero 3D Arctic Explorer on the sunlit ledge in front of Core Spire
+        sim.explorer = ExplorerSystem.create(0, 68, 14);
 
         StroboscopeSystem.reset();
         EventBus.emit("sim:reset", sim);
@@ -2558,6 +2998,7 @@
           const core = getCore(), hpPct = core ? core.hp / core.maxHp : 0, ice = sim.world.getStability();
           stars = (hpPct >= 0.72 && ice >= 70) ? 3 : (hpPct >= 0.42 || ice >= 55) ? 2 : 1;
           Config.recordLevelStars(sim.activeLevelId, stars);
+          ExplorerSystem.triggerVictory(sim.explorer);
           AudioEngine.victory();
         } else {
           AudioEngine.calve();
@@ -2592,9 +3033,16 @@
             u.ghostTimer += dt; if (u.ghostTimer >= 0.07) { u.ghostTimer = 0; EntityFactory.pushGhost(u, Config.get()); }
           }
           for (const s of sim.structures) s.pulseAnim += dt;
+          ExplorerSystem.update(sim.explorer, dt, sim);
+          return;
+        }
+        if (sim.mode === "victory") {
+          ExplorerSystem.update(sim.explorer, dt, sim);
           return;
         }
         if (sim.mode !== "playing") return;
+
+        ExplorerSystem.update(sim.explorer, dt, sim);
 
         const cfg = Config.get(), diff = Config.diff();
         if (cfg.iceFractureRate > 0) {
@@ -3409,6 +3857,7 @@
         for (const s of sim.structures) drawList.push({ y: s.y, kind: "structure", obj: s });
         for (const u of sim.units) drawList.push({ y: u.y, kind: "unit", obj: u });
         for (const e of sim.enemies) drawList.push({ y: e.y, kind: "enemy", obj: e });
+        if (sim.explorer) drawList.push({ y: sim.explorer.y, kind: "explorer", obj: sim.explorer });
         drawList.sort((a, b) => a.y - b.y);
 
         for (const item of drawList) {
@@ -3416,6 +3865,7 @@
           else if (item.kind === "crystal") AlpineArt.drawCrystalObject(ctx, item.obj.x, item.obj.y, item.obj.elevZ, item.obj.crystalHeight, item.obj.shimmerSeed, sim, th, flash, tx, ty, is4K);
           else if (item.kind === "structure") drawStructure3D(item.obj, sim, th, flash, tx, ty, is4K);
           else if (item.kind === "unit") drawUnit3D(item.obj, sim, th, tx, ty);
+          else if (item.kind === "explorer") ExplorerSystem.draw(ctx, item.obj, sim, th, flash, tx, ty);
           else drawEnemy3D(item.obj, sim, th, isOver, tx, ty);
         }
 
@@ -3870,17 +4320,29 @@
         }, { passive: false });
         canvas.addEventListener("contextmenu", e => e.preventDefault());
         window.addEventListener("keydown", onKey);
-        window.addEventListener("keyup", e => keys.delete(e.code));
+        window.addEventListener("keyup", e => {
+          keys.delete(e.code);
+          syncExplorerInput();
+        });
+      }
+
+      function syncExplorerInput() {
+        const inp = ExplorerSystem.input;
+        inp.left = keys.has("KeyA") || keys.has("ArrowLeft");
+        inp.right = keys.has("KeyD") || keys.has("ArrowRight");
+        inp.up = keys.has("KeyW") || keys.has("ArrowUp");
+        inp.down = keys.has("KeyS") || keys.has("ArrowDown");
+        inp.jumpHeld = keys.has("Space");
       }
 
       function updateCamera(dt) {
-        const spd = 480 / Renderer.cam.zoom;
-        let dx = 0, dy = 0;
-        if (keys.has("KeyW") || keys.has("ArrowUp")) dy -= 1;
-        if (keys.has("KeyS") || keys.has("ArrowDown")) dy += 1;
-        if (keys.has("KeyA") || keys.has("ArrowLeft")) dx -= 1;
-        if (keys.has("KeyD") || keys.has("ArrowRight")) dx += 1;
-        if (dx || dy) { const l = Math.hypot(dx, dy); Renderer.cam.targetX += (dx / l) * spd * dt; Renderer.cam.targetY += (dy / l) * spd * dt; }
+        syncExplorerInput();
+        // Gently bias camera slightly toward moving Explorer without fighting manual panning
+        const ex = Simulation.sim.explorer;
+        if (ex && Simulation.sim.mode === "playing" && (ExplorerSystem.input.left || ExplorerSystem.input.right || ExplorerSystem.input.up || ExplorerSystem.input.down)) {
+          Renderer.cam.targetX = Utils.lerp(Renderer.cam.targetX, ex.x * 0.45, Math.min(1, dt * 3.2));
+          Renderer.cam.targetY = Utils.lerp(Renderer.cam.targetY, ex.y * 0.45, Math.min(1, dt * 3.2));
+        }
       }
 
       function onDown(e) {
@@ -3988,14 +4450,27 @@
         }
         if (sim.mode !== "playing" && sim.mode !== "paused") return;
         if (e.code === "KeyP") EventBus.emit("action:togglePause");
-        else if (e.code === "Space") { e.preventDefault(); Simulation.triggerOverStrobe(); }
+        else if (e.code === "Space") {
+          e.preventDefault();
+          if (sim.mode === "playing") {
+            ExplorerSystem.input.jumpPressed = true;
+            ExplorerSystem.input.jumpHeld = true;
+          }
+        }
+        else if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyX") {
+          Simulation.triggerOverStrobe();
+        }
+        else if (e.code === "KeyV" && sim.mode === "playing") {
+          ExplorerSystem.triggerVictory(sim.explorer, 1.8);
+          AudioEngine.victory();
+        }
         else if (e.code === "Tab") { e.preventDefault(); EventBus.emit("action:cycleMode"); }
         else if (e.code === "KeyF") Renderer.fitCamera(sim.world, false);
         else if (e.code === "KeyG") Simulation.sendNextWave(true);
         else if (e.code === "KeyM") { Config.set("muted", !Config.get().muted); AudioEngine.syncVolume(); }
         else if (sim.mode === "playing") {
           const bk = { Digit1: "extractor", Digit2: "beacon", Digit3: "rail", Digit4: "mortar", Digit5: "anchor" };
-          const tk = { KeyQ: "scout", KeyW: "aegis", KeyE: "sapper" };
+          const tk = { KeyQ: "scout", KeyR: "aegis", KeyE: "sapper" };
           if (bk[e.code]) { sim.buildTool = sim.buildTool === bk[e.code] ? null : bk[e.code]; EventBus.emit("hud:sync"); }
           else if (tk[e.code]) Simulation.trainUnit(tk[e.code]);
         }
@@ -4294,7 +4769,7 @@
         $("btn-overstrobe").classList.toggle("is-ready", ready);
         $("btn-overstrobe").disabled = !ready && !StroboscopeSystem.isOverActive();
         $("overstrobe-fill").style.height = `${Utils.clamp((sim.flux / cfg.overStrobeCost) * 100, 0, 100)}%`;
-        $("overstrobe-cost").textContent = `SPACE • ${cfg.overStrobeCost}`;
+        $("overstrobe-cost").textContent = `SHIFT • ${cfg.overStrobeCost}`;
 
         $("stat-wave").textContent = `${sim.wave}/${sim.endlessActive ? "∞" : cfg.maxWaves}`;
         if (sim.waveActive) {
